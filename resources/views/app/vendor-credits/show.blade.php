@@ -35,5 +35,6 @@
       </div>
 
 
+      @include('app.partials.attachments', ['attachType' => 'vendor_credit', 'attachId' => $credit->id])
       @include('app.partials.module-guide', ['guide' => 'vendor-credits'])
 @endsection

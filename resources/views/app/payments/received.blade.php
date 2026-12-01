@@ -1,17 +1,16 @@
 @extends('layouts.app')
 @section('title', 'Payments Received - Mizan')
 @section('content')
-@php($chip = ['Sent' => 'chip-n', 'Open' => 'chip-n', 'Partially Paid' => 'chip-o', 'Paid' => 'chip-c', 'Draft' => 'chip-o', 'VAT check' => 'chip-o', 'Active' => 'chip-n', 'Trial' => 'chip-c', 'Suspended' => 'chip-o', 'Invited' => 'chip-c'])
-      <div class="page-head"><div><h2>Payments Received</h2><p>Every payment your customers have made against invoices. Total received: SAR {{ number_format($total, 2) }}.</p></div><div class="sp"></div><a class="btn btn-o btn-sm" href="{{ route('app.payments.create') }}">Record Payment</a></div>
+      <div class="page-head"><div><h2>Payments Received</h2><p>Every payment your customers have made. One payment can settle several invoices, and the unused part stays as the customer's credit. Total received: SAR {{ number_format($total, 2) }}.</p></div><div class="sp"></div><a class="btn btn-o btn-sm" href="{{ route('app.payments.create', ['kind' => 'received']) }}">Record Payment</a></div>
       <div class="card"><div class="tbl-wrap"><table class="data">
-        <tr><th>Date</th><th>Payment</th><th>Customer</th><th>Invoice</th><th>Mode</th><th>Account</th><th>Amount</th><th style="text-align:right">Actions</th></tr>
+        <tr><th>Date</th><th>Payment #</th><th>Reference number</th><th>Customer name</th><th>Invoice#</th><th>Mode</th><th>Amount</th><th>Unused amount</th><th style="text-align:right">Actions</th></tr>
         @forelse($payments as $p)
-        <tr><td>{{ $p->date->format('d M Y') }}</td><td><b>#{{ $p->id }}</b></td><td>{{ $p->contact->name ?? '' }}</td><td>@if($p->invoice)<a href="{{ route('app.sales.show', $p->invoice->number) }}">{{ $p->invoice->number }}</a>@endif</td><td><span class="chip chip-n">{{ $p->mode }}</span></td><td>{{ $p->bankAccount->bank_name ?? '' }}</td><td class="num">SAR {{ number_format($p->amount, 2) }}</td><td class="num"><form method="POST" action="{{ route('app.payments.destroy', $p->id) }}" data-confirm="Delete this payment? The invoice balance and status will be recalculated.">@csrf @method('DELETE')<button type="submit" class="act-btn danger">Delete</button></form></td></tr>
+        @php $unused = $p->unused(); $docs = $p->allocations->map(fn ($a) => $a->invoice?->number)->filter()->implode(', '); @endphp
+        <tr><td>{{ $p->date->format('d M Y') }}</td><td><b>{{ $p->number ?? $p->id }}</b></td><td>{{ $p->reference }}</td><td>{{ $p->contact->display_name ?? ($p->contact->name ?? '') }}</td><td>{{ $docs ?: ($p->invoice->number ?? '') }}</td><td><span class="chip chip-n">{{ $p->mode }}</span></td><td class="num">SAR {{ number_format($p->amount, 2) }}</td><td class="num">{{ $unused > 0 ? 'SAR ' . number_format($unused, 2) : '' }}</td><td style="white-space:nowrap;text-align:right"><form method="POST" action="{{ route('app.payments.destroy', $p->id) }}" style="display:inline" data-confirm="Delete this payment? The allocations will be reversed and invoice balances recalculated.">@csrf @method('DELETE')<button type="submit" class="act-btn danger">Delete</button></form></td></tr>
         @empty
-        <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:26px">No payments received yet. Record a payment from an invoice and it will appear here.</td></tr>
+        <tr><td colspan="9" style="text-align:center;color:var(--muted);padding:26px">No payments received yet. Record a payment and it will appear here.</td></tr>
         @endforelse
       </table></div></div>
-
 
       @include('app.partials.module-guide', ['guide' => 'payments-received'])
 @endsection

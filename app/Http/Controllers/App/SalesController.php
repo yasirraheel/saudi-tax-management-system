@@ -58,14 +58,14 @@ class SalesController extends Controller
             'tax_mode' => 'required|in:exclusive,inclusive',
             'invoice_kind' => 'nullable|in:auto,standard,simplified',
             'transaction_type' => 'nullable|in:standard,nominal,export,summary',
-            'notes' => 'nullable|string|max:1000',
+            'notes' => 'nullable|string|max:1000', 'order_number' => 'nullable|string|max:60', 'terms' => 'nullable|string|max:40', 'supply_date' => 'nullable|date', 'salesperson' => 'nullable|string|max:80', 'subject' => 'nullable|string|max:255', 'terms_conditions' => 'nullable|string|max:2000',
         ]);
         $totals = DocumentCalculator::compute($rows, $data['tax_mode'], $cid);
         $number = DocumentCalculator::nextNumber(Invoice::class, 'INV', $cid);
         $invoice = Invoice::create([
             'company_id' => $cid, 'contact_id' => $data['contact_id'], 'number' => $number,
             'date' => $data['date'], 'due_date' => $data['due_date'] ?? $data['date'],
-            'tax_mode' => $data['tax_mode'], 'notes' => $data['notes'] ?? null,
+            'tax_mode' => $data['tax_mode'], 'notes' => $data['notes'] ?? null, 'order_number' => $data['order_number'] ?? null, 'terms' => $data['terms'] ?? null, 'supply_date' => $data['supply_date'] ?? null, 'salesperson' => $data['salesperson'] ?? null, 'subject' => $data['subject'] ?? null, 'terms_conditions' => $data['terms_conditions'] ?? null,
             'invoice_kind' => $data['invoice_kind'] ?? 'auto', 'transaction_type' => $data['transaction_type'] ?? 'standard',
             'net' => $totals['net'], 'vat_amount' => $totals['vat'], 'gross' => $totals['gross'],
             'tax_id' => $this->headerTaxId($totals), 'vat_rate' => $this->headerTaxRate($totals),
@@ -84,6 +84,9 @@ class SalesController extends Controller
             ->where('company_id', CurrentCompany::id())->where('number', $number)->firstOrFail();
         FatooraService::finalizeInvoice($invoice);
         $invoice->refresh();
+        $unusedPayments = $invoice->contact_id
+            ? \App\Models\Payment::where('company_id', $invoice->company_id)->where('contact_id', $invoice->contact_id)->where('type', 'received')->orderByDesc('date')->get()->filter(fn ($p) => $p->unused() > 0)->values()
+            : collect();
         $summary = [];
         foreach ($invoice->lines as $line) {
             $key = (string) (float) $line->tax_rate;
@@ -91,7 +94,7 @@ class SalesController extends Controller
             $summary[$key]['taxable'] += (float) $line->net_amount;
             $summary[$key]['tax'] += (float) $line->tax_amount;
         }
-        return view('app.sales.show', ['invoice' => $invoice, 'taxSummary' => array_values($summary)]);
+        return view('app.sales.show', ['invoice' => $invoice, 'taxSummary' => array_values($summary), 'unusedPayments' => $unusedPayments]);
     }
 
     public function edit(string $number)
@@ -133,12 +136,12 @@ class SalesController extends Controller
             'tax_mode' => 'required|in:exclusive,inclusive',
             'invoice_kind' => 'nullable|in:auto,standard,simplified',
             'transaction_type' => 'nullable|in:standard,nominal,export,summary',
-            'notes' => 'nullable|string|max:1000',
+            'notes' => 'nullable|string|max:1000', 'order_number' => 'nullable|string|max:60', 'terms' => 'nullable|string|max:40', 'supply_date' => 'nullable|date', 'salesperson' => 'nullable|string|max:80', 'subject' => 'nullable|string|max:255', 'terms_conditions' => 'nullable|string|max:2000',
         ]);
         $totals = DocumentCalculator::compute($rows, $data['tax_mode'], $cid);
         $invoice->update([
             'contact_id' => $data['contact_id'], 'date' => $data['date'], 'due_date' => $data['due_date'] ?? $data['date'],
-            'tax_mode' => $data['tax_mode'], 'notes' => $data['notes'] ?? null,
+            'tax_mode' => $data['tax_mode'], 'notes' => $data['notes'] ?? null, 'order_number' => $data['order_number'] ?? null, 'terms' => $data['terms'] ?? null, 'supply_date' => $data['supply_date'] ?? null, 'salesperson' => $data['salesperson'] ?? null, 'subject' => $data['subject'] ?? null, 'terms_conditions' => $data['terms_conditions'] ?? null,
             'invoice_kind' => $data['invoice_kind'] ?? 'auto', 'transaction_type' => $data['transaction_type'] ?? 'standard',
             'net' => $totals['net'], 'vat_amount' => $totals['vat'], 'gross' => $totals['gross'],
             'tax_id' => $this->headerTaxId($totals), 'vat_rate' => $this->headerTaxRate($totals),
@@ -167,6 +170,9 @@ class SalesController extends Controller
         $invoice = Invoice::with(['contact', 'lines.tax', 'lines.item'])->where('company_id', $cid)->where('number', $number)->firstOrFail();
         FatooraService::finalizeInvoice($invoice);
         $invoice->refresh();
+        $unusedPayments = $invoice->contact_id
+            ? \App\Models\Payment::where('company_id', $invoice->company_id)->where('contact_id', $invoice->contact_id)->where('type', 'received')->orderByDesc('date')->get()->filter(fn ($p) => $p->unused() > 0)->values()
+            : collect();
         $company = \App\Models\Company::find($cid);
         $qr = $invoice->fatoora_qr ? 'data:image/png;base64,'.base64_encode(FatooraService::qrPngBytes($invoice->fatoora_qr)) : null;
         return Pdf::loadView('app.sales.pdf', ['invoice' => $invoice, 'company' => $company, 'qr' => $qr])

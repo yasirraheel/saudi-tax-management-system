@@ -36,5 +36,6 @@
 @include('app.partials.fatoora-panel', ['doc' => $note, 'qrUrl' => route('app.credit-notes.fatoora.qr', $note->number), 'xmlUrl' => route('app.credit-notes.fatoora.xml', $note->number), 'sendUrl' => route('app.credit-notes.fatoora.send', $note->number)])
 
 
+      @include('app.partials.attachments', ['attachType' => 'credit_note', 'attachId' => $note->id])
       @include('app.partials.module-guide', ['guide' => 'credit-notes'])
 @endsection

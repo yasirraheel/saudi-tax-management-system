@@ -69,13 +69,13 @@ class VendorCreditsController extends Controller
             'date' => 'required|date',
             'reason' => 'nullable|string|max:120',
             'tax_mode' => 'required|in:exclusive,inclusive',
-            'notes' => 'nullable|string|max:1000',
+            'notes' => 'nullable|string|max:1000', 'subject' => 'nullable|string|max:250', 'terms_conditions' => 'nullable|string|max:2000',
         ]);
         $totals = DocumentCalculator::compute($rows, $data['tax_mode'], $cid);
         $number = DocumentCalculator::nextNumber(VendorCredit::class, 'VC', $cid);
         $credit = VendorCredit::create([
             'company_id' => $cid, 'contact_id' => $data['contact_id'], 'bill_id' => $data['bill_id'] ?? null,
-            'number' => $number, 'date' => $data['date'], 'reason' => $data['reason'] ?? null, 'notes' => $data['notes'] ?? null,
+            'number' => $number, 'date' => $data['date'], 'reason' => $data['reason'] ?? null, 'notes' => $data['notes'] ?? null, 'subject' => $data['subject'] ?? null, 'terms_conditions' => $data['terms_conditions'] ?? null,
             'net' => $totals['net'], 'vat_amount' => $totals['vat'], 'gross' => $totals['gross'], 'status' => 'Open',
         ]);
         $credit->lines()->createMany($totals['lines']);

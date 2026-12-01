@@ -17,7 +17,9 @@
         <div class="field"><label>Apply to bill (optional)</label><select name="bill_id"><option value="">Do not apply yet</option>@foreach($openBills as $b)<option value="{{ $b->id }}">{{ $b->number }} · {{ $b->contact->name ?? '' }} · Balance SAR {{ number_format($b->balanceDue(), 2) }}</option>@endforeach</select></div>
         @endif
 @include('app.partials.lines-editor', ['editorLines' => $prefill, 'editorItems' => $items, 'editorTaxes' => $taxes, 'editorTaxMode' => $bill->tax_mode ?? 'exclusive', 'editorPriceField' => 'cost_price'])
+        <div class="field"><label>Subject</label><input name="subject" maxlength="250" value="{{ old('subject') }}" placeholder="A line about this vendor credit"></div>
         <div class="field"><label>Notes</label><textarea name="notes" rows="2">{{ old('notes') }}</textarea></div>
+        <div class="field"><label>Terms and conditions</label><textarea name="terms_conditions" rows="2">{{ old('terms_conditions') }}</textarea></div>
         <div style="display:flex;gap:10px"><button class="btn btn-green" type="submit">Create vendor credit</button><a class="btn btn-line" href="{{ route('app.vendor-credits.index') }}">Cancel</a></div>
       </form></div>
 

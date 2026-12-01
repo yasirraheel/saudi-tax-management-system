@@ -18,7 +18,9 @@
         <div class="field"><label>Apply to invoice (optional)</label><select name="invoice_id"><option value="">Do not apply yet</option>@foreach($openInvoices as $i)<option value="{{ $i->id }}">{{ $i->number }} · {{ $i->contact->name ?? '' }} · Balance SAR {{ number_format($i->balanceDue(), 2) }}</option>@endforeach</select></div>
         @endif
 @include('app.partials.lines-editor', ['editorLines' => $prefill, 'editorItems' => $items, 'editorTaxes' => $taxes, 'editorTaxMode' => $invoice->tax_mode ?? 'exclusive', 'editorPriceField' => 'selling_price'])
-        <div class="field"><label>Notes</label><textarea name="notes" rows="2">{{ old('notes') }}</textarea></div>
+        <div class="field"><label>Subject</label><input name="subject" maxlength="255" value="{{ old('subject') }}" placeholder="A line about this credit note"></div>
+        <div class="field"><label>Customer notes</label><textarea name="notes" rows="2">{{ old('notes') }}</textarea></div>
+        <div class="field"><label>Terms and conditions</label><textarea name="terms_conditions" rows="2">{{ old('terms_conditions') }}</textarea></div>
         <div style="display:flex;gap:10px"><button class="btn btn-green" type="submit">Create credit note</button><a class="btn btn-line" href="{{ route('app.credit-notes.index') }}">Cancel</a></div>
       </form></div>
 

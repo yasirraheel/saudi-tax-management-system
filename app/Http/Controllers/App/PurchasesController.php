@@ -53,7 +53,7 @@ class PurchasesController extends Controller
         $bill = Bill::create([
             'company_id' => $cid, 'contact_id' => $data['contact_id'], 'number' => $number,
             'date' => $data['date'], 'due_date' => $data['due_date'] ?? $data['date'],
-            'tax_mode' => $data['tax_mode'], 'notes' => $data['notes'] ?? null,
+            'tax_mode' => $data['tax_mode'], 'notes' => $data['notes'] ?? null, 'order_number' => $data['order_number'] ?? null, 'permit_number' => $data['permit_number'] ?? null, 'subject' => $data['subject'] ?? null, 'terms_conditions' => $data['terms_conditions'] ?? null,
             'discount_level' => $data['discount_level'], 'discount_pct' => $data['discount_pct'] ?? 0,
             'discount_amount' => $totals['discount_amount'], 'discount_after_tax' => ! empty($data['discount_after_tax']),
             'net' => $totals['net'], 'vat_amount' => $totals['vat'], 'gross' => $totals['gross'],
@@ -70,6 +70,9 @@ class PurchasesController extends Controller
     {
         $bill = Bill::with(['contact', 'lines.tax', 'lines.item', 'payments.contact', 'payments.bankAccount', 'creditApplications.vendorCredit'])
             ->where('company_id', CurrentCompany::id())->where('number', $number)->firstOrFail();
+        $unusedPayments = $bill->contact_id
+            ? \App\Models\Payment::where('company_id', $bill->company_id)->where('contact_id', $bill->contact_id)->where('type', 'made')->orderByDesc('date')->get()->filter(fn ($p) => $p->unused() > 0)->values()
+            : collect();
         $summary = [];
         foreach ($bill->lines as $line) {
             $key = (string) (float) $line->tax_rate;
@@ -77,7 +80,7 @@ class PurchasesController extends Controller
             $summary[$key]['taxable'] += (float) $line->net_amount;
             $summary[$key]['tax'] += (float) $line->tax_amount;
         }
-        return view('app.purchases.show', ['bill' => $bill, 'taxSummary' => array_values($summary)]);
+        return view('app.purchases.show', ['bill' => $bill, 'taxSummary' => array_values($summary), 'unusedPayments' => $unusedPayments]);
     }
 
     public function edit(string $number)
@@ -110,7 +113,7 @@ class PurchasesController extends Controller
         $totals = $this->totals($rows, $data, $cid);
         $bill->update([
             'contact_id' => $data['contact_id'], 'date' => $data['date'], 'due_date' => $data['due_date'] ?? $data['date'],
-            'tax_mode' => $data['tax_mode'], 'notes' => $data['notes'] ?? null,
+            'tax_mode' => $data['tax_mode'], 'notes' => $data['notes'] ?? null, 'order_number' => $data['order_number'] ?? null, 'permit_number' => $data['permit_number'] ?? null, 'subject' => $data['subject'] ?? null, 'terms_conditions' => $data['terms_conditions'] ?? null,
             'discount_level' => $data['discount_level'], 'discount_pct' => $data['discount_pct'] ?? 0,
             'discount_amount' => $totals['discount_amount'], 'discount_after_tax' => ! empty($data['discount_after_tax']),
             'net' => $totals['net'], 'vat_amount' => $totals['vat'], 'gross' => $totals['gross'],
@@ -151,7 +154,7 @@ class PurchasesController extends Controller
             'discount_level' => 'required|in:line,transaction',
             'discount_pct' => 'nullable|numeric|min:0|max:100',
             'discount_after_tax' => 'nullable|boolean',
-            'notes' => 'nullable|string|max:1000',
+            'notes' => 'nullable|string|max:1000', 'order_number' => 'nullable|string|max:60', 'permit_number' => 'nullable|string|max:60', 'subject' => 'nullable|string|max:255', 'terms_conditions' => 'nullable|string|max:2000',
         ]);
     }
 

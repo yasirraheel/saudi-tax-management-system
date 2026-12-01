@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\BankAccount;
 use App\Models\BankTransaction;
 use App\Models\Bill;
+use App\Models\Contact;
 use App\Models\Invoice;
 use App\Models\Payment;
+use App\Models\PaymentAllocation;
 use App\Support\CurrentCompany;
 use App\Support\Poster;
 use Illuminate\Http\Request;
@@ -16,7 +18,7 @@ class PaymentsController extends Controller
 {
     public function received()
     {
-        $payments = Payment::with(['contact', 'invoice', 'bankAccount'])
+        $payments = Payment::with(['contact', 'invoice', 'bankAccount', 'allocations.invoice', 'allocations.bill'])
             ->where('company_id', CurrentCompany::id())->where('type', 'received')
             ->orderByDesc('date')->orderByDesc('id')->get();
         return view('app.payments.received', ['payments' => $payments, 'total' => $payments->sum('amount')]);
@@ -24,7 +26,7 @@ class PaymentsController extends Controller
 
     public function made()
     {
-        $payments = Payment::with(['contact', 'bill', 'bankAccount'])
+        $payments = Payment::with(['contact', 'invoice', 'bankAccount', 'allocations.invoice', 'allocations.bill'])
             ->where('company_id', CurrentCompany::id())->where('type', 'made')
             ->orderByDesc('date')->orderByDesc('id')->get();
         return view('app.payments.made', ['payments' => $payments, 'total' => $payments->sum('amount')]);
@@ -33,25 +35,40 @@ class PaymentsController extends Controller
     public function create(Request $request)
     {
         $cid = CurrentCompany::id();
-        $selected = null;
+        $kind = $request->query('kind') === 'made' ? 'made' : 'received';
+        $contactId = $request->query('contact') ? (int) $request->query('contact') : null;
+        $prefill = []; // doc id => amount
+
         if ($request->filled('invoice')) {
             $inv = Invoice::where('company_id', $cid)->where('number', $request->input('invoice'))->first();
             if ($inv) {
-                $selected = 'invoice:'.$inv->id;
+                $kind = 'received';
+                $contactId = $inv->contact_id;
+                $prefill[$inv->id] = $inv->balanceDue();
             }
         }
         if ($request->filled('bill')) {
             $bill = Bill::where('company_id', $cid)->where('number', $request->input('bill'))->first();
             if ($bill) {
-                $selected = 'bill:'.$bill->id;
+                $kind = 'made';
+                $contactId = $bill->contact_id;
+                $prefill[$bill->id] = $bill->balanceDue();
             }
         }
-        $invoices = Invoice::with('contact')->where('company_id', $cid)->where('status', '!=', 'Draft')->get()
-            ->filter(fn ($i) => $i->balanceDue() > 0)->values();
-        $bills = Bill::with('contact')->where('company_id', $cid)->where('status', '!=', 'Draft')->get()
-            ->filter(fn ($b) => $b->balanceDue() > 0)->values();
+
+        $contacts = Contact::where('company_id', $cid)
+            ->whereIn('type', $kind === 'received' ? ['Customer', 'Both'] : ['Supplier', 'Both'])
+            ->orderBy('name')->get();
+        $documents = collect();
+        if ($contactId) {
+            $documents = $kind === 'received'
+                ? Invoice::where('company_id', $cid)->where('contact_id', $contactId)->where('status', '!=', 'Draft')->orderBy('date')->get()->filter(fn ($i) => $i->balanceDue() > 0)->values()
+                : Bill::where('company_id', $cid)->where('contact_id', $contactId)->where('status', '!=', 'Draft')->orderBy('date')->get()->filter(fn ($b) => $b->balanceDue() > 0)->values();
+        }
+
         return view('app.payments.create', [
-            'invoices' => $invoices, 'bills' => $bills, 'selected' => $selected,
+            'kind' => $kind, 'contacts' => $contacts, 'contactId' => $contactId,
+            'documents' => $documents, 'prefill' => $prefill,
             'accounts' => BankAccount::where('company_id', $cid)->get(),
         ]);
     }
@@ -60,76 +77,173 @@ class PaymentsController extends Controller
     {
         $cid = CurrentCompany::id();
         $data = $request->validate([
-            'document' => 'required|string',
+            'kind' => 'required|in:received,made',
+            'contact_id' => 'required|integer',
             'amount' => 'required|numeric|min:0.01',
+            'bank_charges' => 'nullable|numeric|min:0',
             'date' => 'required|date',
             'mode' => 'required|in:Cash,Bank Transfer,Card,Cheque',
             'bank_account_id' => 'nullable|exists:bank_accounts,id',
             'reference' => 'nullable|string|max:60',
             'notes' => 'nullable|string|max:500',
+            'alloc' => 'nullable|array',
+            'alloc.*' => 'nullable|numeric|min:0',
         ]);
-        [$kind, $id] = explode(':', $data['document']);
-        $doc = $kind === 'invoice'
-            ? Invoice::where('company_id', $cid)->findOrFail($id)
-            : Bill::where('company_id', $cid)->findOrFail($id);
-        if ($doc->status === 'Draft') {
-            return back()->withInput()->with('error', 'Draft documents cannot take payments. Mark the document as sent or open first.');
+        $kind = $data['kind'];
+        $contact = Contact::where('company_id', $cid)->findOrFail($data['contact_id']);
+        $charges = $kind === 'received' ? (float) ($data['bank_charges'] ?? 0) : 0.0;
+        if ($charges >= (float) $data['amount']) {
+            return back()->withInput()->with('error', 'Bank charges must be less than the amount received.');
         }
-        if ((float) $data['amount'] > $doc->balanceDue()) {
-            return back()->withInput()->with('error', 'The amount is more than the balance due of SAR '.number_format($doc->balanceDue(), 2).'.');
+
+        // Resolve and validate the allocations against live balances.
+        $allocations = [];
+        $usedTotal = 0.0;
+        foreach ((array) ($data['alloc'] ?? []) as $docId => $amt) {
+            $amt = round((float) $amt, 2);
+            if ($amt <= 0) {
+                continue;
+            }
+            $doc = $kind === 'received'
+                ? Invoice::where('company_id', $cid)->where('contact_id', $contact->id)->find($docId)
+                : Bill::where('company_id', $cid)->where('contact_id', $contact->id)->find($docId);
+            if (! $doc) {
+                return back()->withInput()->with('error', 'One of the selected documents does not belong to this contact.');
+            }
+            if ($doc->status === 'Draft') {
+                return back()->withInput()->with('error', "Draft document {$doc->number} cannot take payments.");
+            }
+            if ($amt > $doc->balanceDue()) {
+                return back()->withInput()->with('error', "The amount for {$doc->number} is more than its balance due of SAR " . number_format($doc->balanceDue(), 2) . '.');
+            }
+            $allocations[] = [$doc, $amt];
+            $usedTotal += $amt;
         }
+        if ($usedTotal > (float) $data['amount'] + 0.001) {
+            return back()->withInput()->with('error', 'The amounts applied to documents add up to more than the payment amount.');
+        }
+
         $account = ! empty($data['bank_account_id']) ? BankAccount::where('company_id', $cid)->find($data['bank_account_id']) : null;
+        $firstDoc = $allocations[0][0] ?? null;
         $payment = Payment::create([
             'company_id' => $cid,
-            'type' => $kind === 'invoice' ? 'received' : 'made',
-            'contact_id' => $doc->contact_id,
-            'invoice_id' => $kind === 'invoice' ? $doc->id : null,
-            'bill_id' => $kind === 'bill' ? $doc->id : null,
-            'date' => $data['date'], 'amount' => $data['amount'], 'mode' => $data['mode'],
-            'bank_account_id' => $account?->id, 'reference' => $data['reference'] ?? null, 'notes' => $data['notes'] ?? null,
+            'number' => $this->nextPaymentNumber($cid),
+            'type' => $kind,
+            'contact_id' => $contact->id,
+            'invoice_id' => $kind === 'received' ? $firstDoc?->id : null,
+            'bill_id' => $kind === 'made' ? $firstDoc?->id : null,
+            'date' => $data['date'], 'amount' => $data['amount'], 'bank_charges' => $charges,
+            'mode' => $data['mode'], 'bank_account_id' => $account?->id,
+            'reference' => $data['reference'] ?? null, 'notes' => $data['notes'] ?? null,
         ]);
-        $doc->increment('amount_paid', $data['amount']);
+        foreach ($allocations as [$doc, $amt]) {
+            PaymentAllocation::create([
+                'company_id' => $cid, 'payment_id' => $payment->id,
+                'invoice_id' => $kind === 'received' ? $doc->id : null,
+                'bill_id' => $kind === 'made' ? $doc->id : null,
+                'amount' => $amt,
+            ]);
+            $doc->increment('amount_paid', $amt);
+            $doc->refresh();
+            $doc->refreshStatus();
+        }
         if ($account) {
-            $account->increment('balance', $payment->type === 'received' ? $data['amount'] : -$data['amount']);
-            // The payment also lands in the account as an already matched
-            // line, so the book balance always equals opening + counted
-            // lines, and a statement import can match against it later.
+            $net = $payment->netCash();
+            $account->increment('balance', $kind === 'received' ? $net : -$net);
             BankTransaction::create([
                 'bank_account_id' => $account->id, 'date' => $data['date'],
-                'description' => ($payment->type === 'received' ? 'Payment received' : 'Payment made').' · '.$doc->number.' · '.($doc->contact->name ?? ''),
-                'amount' => $payment->type === 'received' ? $data['amount'] : -$data['amount'],
-                'category' => $payment->type === 'received' ? 'Customer Payment' : 'Supplier Payment',
+                'description' => ($kind === 'received' ? 'Payment received' : 'Payment made') . ' · ' . ($contact->display_name ?: $contact->name) . ($allocations ? ' · ' . implode(', ', array_map(fn ($a) => $a[0]->number, array_slice($allocations, 0, 3))) : ''),
+                'amount' => $kind === 'received' ? $net : -$net,
+                'category' => $kind === 'received' ? 'Customer Payment' : 'Supplier Payment',
                 'source' => 'payment', 'counted' => true,
-                'matched_ref' => $doc->number, 'payment_id' => $payment->id,
+                'matched_ref' => $firstDoc?->number, 'payment_id' => $payment->id,
             ]);
         }
+        Poster::payment($payment);
+        if ($kind === 'received') {
+            \App\Support\Notifier::paymentReceived($payment);
+        }
+        $unused = round((float) $data['amount'] - $usedTotal, 2);
+        $msg = 'Payment of SAR ' . number_format((float) $data['amount'], 2) . ' recorded for ' . ($contact->display_name ?: $contact->name) . '.';
+        if ($unused > 0) {
+            $msg .= ' SAR ' . number_format($unused, 2) . ' is unused and stays as credit for this ' . ($kind === 'received' ? 'customer' : 'vendor') . '.';
+        }
+        return redirect()->route($kind === 'received' ? 'app.payments.received' : 'app.payments.made')->with('success', $msg);
+    }
+
+    private function nextPaymentNumber(int $cid): string
+    {
+        $max = 0;
+        foreach (Payment::where('company_id', $cid)->pluck('number') as $number) {
+            if (preg_match('/(\d+)$/', (string) $number, $m)) {
+                $max = max($max, (int) $m[1]);
+            }
+        }
+        return (string) ($max + 1);
+    }
+
+    /** Apply part of an existing payment's unused amount to one document. */
+    public function applyUnused(Request $request, int $id)
+    {
+        $cid = CurrentCompany::id();
+        $payment = Payment::where('company_id', $cid)->findOrFail($id);
+        $data = $request->validate([
+            'document' => 'required|string',
+            'amount' => 'required|numeric|min:0.01',
+        ]);
+        [$kind, $docId] = explode(':', $data['document']);
+        $doc = $kind === 'invoice'
+            ? Invoice::where('company_id', $cid)->findOrFail($docId)
+            : Bill::where('company_id', $cid)->findOrFail($docId);
+        if ((int) $doc->contact_id !== (int) $payment->contact_id) {
+            return back()->with('error', 'That document belongs to a different contact.');
+        }
+        if ((float) $data['amount'] > $payment->unused()) {
+            return back()->with('error', 'Only SAR ' . number_format($payment->unused(), 2) . ' of this payment is unused.');
+        }
+        if ((float) $data['amount'] > $doc->balanceDue()) {
+            return back()->with('error', 'The amount is more than the balance due of ' . $doc->number . '.');
+        }
+        PaymentAllocation::create([
+            'company_id' => $cid, 'payment_id' => $payment->id,
+            'invoice_id' => $kind === 'invoice' ? $doc->id : null,
+            'bill_id' => $kind === 'bill' ? $doc->id : null,
+            'amount' => $data['amount'],
+        ]);
+        $doc->increment('amount_paid', $data['amount']);
         $doc->refresh();
         $doc->refreshStatus();
-        Poster::payment($payment);
-        \App\Support\Notifier::paymentReceived($payment);
-        $route = $kind === 'invoice' ? route('app.sales.show', $doc->number) : route('app.purchases.show', $doc->number);
-        return redirect($route)->with('success', 'Payment of SAR '.number_format($data['amount'], 2)." recorded for {$doc->number}.");
+        return back()->with('success', 'SAR ' . number_format((float) $data['amount'], 2) . ' of the unused payment was applied to ' . $doc->number . '.');
     }
 
     public function destroy(int $id)
     {
         $payment = Payment::where('company_id', CurrentCompany::id())->findOrFail($id);
-        $doc = $payment->invoice ?? $payment->bill;
-        if ($doc) {
-            $doc->decrement('amount_paid', $payment->amount);
+        $touched = [];
+        foreach ($payment->allocations as $alloc) {
+            $doc = $alloc->invoice ?? $alloc->bill;
+            if ($doc) {
+                $doc->decrement('amount_paid', $alloc->amount);
+                $touched[] = $doc;
+            }
+        }
+        // Legacy payments without allocation rows fall back to their document.
+        if ($payment->allocations->isEmpty() && ($legacy = $payment->invoice ?? $payment->bill)) {
+            $legacy->decrement('amount_paid', $payment->amount);
+            $touched[] = $legacy;
         }
         if ($payment->bankAccount) {
-            $payment->bankAccount->increment('balance', $payment->type === 'received' ? -$payment->amount : $payment->amount);
+            $net = $payment->netCash();
+            $payment->bankAccount->increment('balance', $payment->type === 'received' ? -$net : $net);
             BankTransaction::where('payment_id', $payment->id)->delete();
         }
         Poster::unpost('payment', $payment->id);
+        $payment->allocations()->delete();
         $payment->delete();
-        if ($doc) {
+        foreach ($touched as $doc) {
             $doc->refresh();
             $doc->refreshStatus();
-            $route = $payment->type === 'received' ? route('app.sales.show', $doc->number) : route('app.purchases.show', $doc->number);
-            return redirect($route)->with('success', 'Payment deleted. The balance and status were recalculated.');
         }
-        return back()->with('success', 'Payment deleted.');
+        return back()->with('success', 'Payment deleted. Balances and statuses were recalculated.');
     }
 }

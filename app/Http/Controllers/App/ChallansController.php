@@ -54,7 +54,7 @@ class ChallansController extends Controller
         $challan = DeliveryChallan::create([
             'company_id' => $cid, 'contact_id' => $data['contact_id'], 'number' => $number,
             'date' => $data['date'], 'reference' => $data['reference'] ?? null,
-            'tax_mode' => $data['tax_mode'], 'notes' => $data['notes'] ?? null,
+            'tax_mode' => $data['tax_mode'], 'notes' => $data['notes'] ?? null, 'challan_type' => $data['challan_type'] ?? null, 'terms_conditions' => $data['terms_conditions'] ?? null,
             'net' => $totals['net'], 'vat_amount' => $totals['vat'], 'gross' => $totals['gross'],
             'tax_id' => $this->headerTaxId($totals), 'vat_rate' => $this->headerTaxRate($totals),
             'status' => 'Draft',
@@ -100,7 +100,7 @@ class ChallansController extends Controller
         $totals = DocumentCalculator::compute($rows, $data['tax_mode'], $cid);
         $challan->update([
             'contact_id' => $data['contact_id'], 'date' => $data['date'], 'reference' => $data['reference'] ?? null,
-            'tax_mode' => $data['tax_mode'], 'notes' => $data['notes'] ?? null,
+            'tax_mode' => $data['tax_mode'], 'notes' => $data['notes'] ?? null, 'challan_type' => $data['challan_type'] ?? null, 'terms_conditions' => $data['terms_conditions'] ?? null,
             'net' => $totals['net'], 'vat_amount' => $totals['vat'], 'gross' => $totals['gross'],
             'tax_id' => $this->headerTaxId($totals), 'vat_rate' => $this->headerTaxRate($totals),
         ]);
@@ -139,7 +139,7 @@ class ChallansController extends Controller
         $invoice = Invoice::create([
             'company_id' => $cid, 'contact_id' => $challan->contact_id, 'number' => $invNumber,
             'date' => now()->toDateString(), 'due_date' => now()->toDateString(),
-            'tax_mode' => $challan->tax_mode, 'notes' => $challan->notes,
+            'tax_mode' => $challan->tax_mode, 'notes' => $challan->notes, 'challan_type' => $challan->challan_type,
             'net' => $totals['net'], 'vat_amount' => $totals['vat'], 'gross' => $totals['gross'],
             'tax_id' => $this->headerTaxId($totals), 'vat_rate' => $this->headerTaxRate($totals),
             'status' => 'Draft',
@@ -178,7 +178,7 @@ class ChallansController extends Controller
             'date' => 'required|date',
             'reference' => 'nullable|string|max:100',
             'tax_mode' => 'required|in:exclusive,inclusive',
-            'notes' => 'nullable|string|max:1000',
+            'notes' => 'nullable|string|max:1000', 'challan_type' => 'nullable|string|max:60', 'terms_conditions' => 'nullable|string|max:2000',
         ]);
     }
 

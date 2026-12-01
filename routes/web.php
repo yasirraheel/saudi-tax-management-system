@@ -127,6 +127,10 @@ Route::prefix('app')->name('app.')->middleware('auth:web')->group(function () {
     Route::get('/payments/create', [\App\Http\Controllers\App\PaymentsController::class, 'create'])->name('payments.create');
     Route::post('/payments', [\App\Http\Controllers\App\PaymentsController::class, 'store'])->name('payments.store');
     Route::delete('/payments/{id}', [\App\Http\Controllers\App\PaymentsController::class, 'destroy'])->name('payments.destroy');
+    Route::post('/payments/{id}/apply', [\App\Http\Controllers\App\PaymentsController::class, 'applyUnused'])->name('payments.apply');
+    Route::post('/attachments', [\App\Http\Controllers\App\AttachmentsController::class, 'store'])->name('attachments.store');
+    Route::get('/attachments/{id}/download', [\App\Http\Controllers\App\AttachmentsController::class, 'download'])->name('attachments.download');
+    Route::delete('/attachments/{id}', [\App\Http\Controllers\App\AttachmentsController::class, 'destroy'])->name('attachments.destroy');
     Route::get('/credit-notes', [\App\Http\Controllers\App\CreditNotesController::class, 'index'])->name('credit-notes.index');
     Route::get('/credit-notes/create', [\App\Http\Controllers\App\CreditNotesController::class, 'create'])->name('credit-notes.create');
     Route::post('/credit-notes', [\App\Http\Controllers\App\CreditNotesController::class, 'store'])->name('credit-notes.store');
@@ -145,6 +149,8 @@ Route::prefix('app')->name('app.')->middleware('auth:web')->group(function () {
     Route::get('/expenses', [ExpensesController::class, 'index'])->name('expenses.index');
     Route::get('/expenses/create', [ExpensesController::class, 'create'])->name('expenses.create');
     Route::post('/expenses', [ExpensesController::class, 'store'])->name('expenses.store');
+    Route::get('/expenses/{number}/edit', [ExpensesController::class, 'edit'])->name('expenses.edit');
+    Route::put('/expenses/{number}', [ExpensesController::class, 'update'])->name('expenses.update');
     Route::delete('/expenses/{number}', [ExpensesController::class, 'destroy'])->name('expenses.destroy');
     Route::post('/expenses/{number}/mark-checked', [ExpensesController::class, 'markChecked'])->name('expenses.mark-checked');
     Route::get('/banking', [BankingController::class, 'index'])->name('banking.index');

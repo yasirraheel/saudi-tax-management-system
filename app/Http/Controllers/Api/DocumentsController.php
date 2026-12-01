@@ -598,9 +598,11 @@ class DocumentsController extends ApiController
             ->where('company_id', $this->cid($request))->where('type', $type)
             ->orderByDesc('date')->orderByDesc('id')->get();
         return response()->json(['data' => $payments->map(fn ($p) => [
-            'id' => $p->id, 'date' => $p->date?->format('Y-m-d'), 'amount' => (float) $p->amount, 'mode' => $p->mode,
+            'id' => $p->id, 'number' => $p->number, 'date' => $p->date?->format('Y-m-d'), 'amount' => (float) $p->amount, 'mode' => $p->mode,
             'contact' => $p->contact->name ?? null, 'reference' => $p->reference, 'notes' => $p->notes,
             'document' => $p->invoice->number ?? $p->bill->number ?? null,
+            'documents' => $p->allocations->map(fn ($a) => $a->invoice?->number ?? $a->bill?->number)->filter()->values()->all(),
+            'unused' => $p->unused(), 'bank_charges' => (float) ($p->bank_charges ?? 0),
             'bank_account' => $p->bankAccount->bank_name ?? null,
         ])->all()]);
     }
@@ -624,13 +626,24 @@ class DocumentsController extends ApiController
             return response()->json(['message' => 'The amount is more than the balance due of SAR '.number_format($doc->balanceDue(), 2).'.'], 422);
         }
         $account = ! empty($data['bank_account_id']) ? BankAccount::where('company_id', $cid)->find($data['bank_account_id']) : null;
+        $payMax = 0;
+        foreach (Payment::where('company_id', $cid)->pluck('number') as $n) {
+            if (preg_match('/(\d+)$/', (string) $n, $m)) {
+                $payMax = max($payMax, (int) $m[1]);
+            }
+        }
         $payment = Payment::create([
-            'company_id' => $cid, 'type' => $kind === 'invoice' ? 'received' : 'made', 'contact_id' => $doc->contact_id,
+            'company_id' => $cid, 'number' => (string) ($payMax + 1), 'type' => $kind === 'invoice' ? 'received' : 'made', 'contact_id' => $doc->contact_id,
             'invoice_id' => $kind === 'invoice' ? $doc->id : null, 'bill_id' => $kind === 'bill' ? $doc->id : null,
             'date' => $data['date'], 'amount' => $data['amount'], 'mode' => $data['mode'],
             'bank_account_id' => $account?->id, 'reference' => $data['reference'] ?? null, 'notes' => $data['notes'] ?? null,
         ]);
         $doc->increment('amount_paid', $data['amount']);
+        \App\Models\PaymentAllocation::create([
+            'company_id' => $cid, 'payment_id' => $payment->id,
+            'invoice_id' => $kind === 'invoice' ? $doc->id : null, 'bill_id' => $kind === 'bill' ? $doc->id : null,
+            'amount' => $data['amount'],
+        ]);
         if ($account) {
             $account->increment('balance', $payment->type === 'received' ? $data['amount'] : -$data['amount']);
             BankTransaction::create([

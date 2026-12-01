@@ -78,13 +78,13 @@ class CreditNotesController extends Controller
             'reason' => 'nullable|string|max:120',
             'transaction_type' => 'nullable|in:standard,nominal,export,summary',
             'tax_mode' => 'required|in:exclusive,inclusive',
-            'notes' => 'nullable|string|max:1000',
+            'notes' => 'nullable|string|max:1000', 'subject' => 'nullable|string|max:255', 'terms_conditions' => 'nullable|string|max:2000',
         ]);
         $totals = DocumentCalculator::compute($rows, $data['tax_mode'], $cid);
         $number = DocumentCalculator::nextNumber(CreditNote::class, 'CN', $cid);
         $note = CreditNote::create([
             'company_id' => $cid, 'contact_id' => $data['contact_id'], 'invoice_id' => $data['invoice_id'] ?? null,
-            'number' => $number, 'date' => $data['date'], 'reason' => $data['reason'] ?? null, 'notes' => $data['notes'] ?? null,
+            'number' => $number, 'date' => $data['date'], 'reason' => $data['reason'] ?? null, 'notes' => $data['notes'] ?? null, 'subject' => $data['subject'] ?? null, 'terms_conditions' => $data['terms_conditions'] ?? null,
             'transaction_type' => $data['transaction_type'] ?? 'standard',
             'net' => $totals['net'], 'vat_amount' => $totals['vat'], 'gross' => $totals['gross'], 'status' => 'Open',
         ]);

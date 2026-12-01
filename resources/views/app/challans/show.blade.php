@@ -38,5 +38,6 @@
       @endif
 
 
+      @include('app.partials.attachments', ['attachType' => 'challan', 'attachId' => $challan->id])
       @include('app.partials.module-guide', ['guide' => 'challans'])
 @endsection

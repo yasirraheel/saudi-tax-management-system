@@ -46,5 +46,7 @@
       @endif
 
 
+      @include('app.partials.unused-payments', ['doc' => $bill, 'docKind' => 'bill'])
+      @include('app.partials.attachments', ['attachType' => 'bill', 'attachId' => $bill->id])
       @include('app.partials.module-guide', ['guide' => 'purchases'])
 @endsection

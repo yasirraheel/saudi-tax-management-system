@@ -93,10 +93,26 @@ class Poster
     public static function expense(Expense $expense): void
     {
         $c = $expense->company_id;
+        $money = $expense->bankAccount
+            ? ChartDefaults::chartForBank($expense->bankAccount)
+            : self::account($c, 'Petty Cash');
+        $expenseLines = $expense->lines()->get();
+        if ($expenseLines->count()) {
+            $rows = [];
+            foreach ($expenseLines as $l) {
+                $acc = $l->account_id ? Account::find($l->account_id) : null;
+                $rows[] = [$acc ?? self::expenseAccount($c, $expense->category), (float) $l->net_amount, 0];
+            }
+            $rows[] = [self::account($c, 'Input VAT'), (float) $expense->vat_amount, 0];
+            $rows[] = [$money, 0, (float) $expense->gross];
+            self::replace($c, 'expense', $expense->id, $expense->date, 'Expense '.$expense->number.' · '.$expense->paid_to, $rows);
+            return;
+        }
+        $main = $expense->account_id ? Account::find($expense->account_id) : null;
         self::replace($c, 'expense', $expense->id, $expense->date, 'Expense '.$expense->number.' · '.$expense->paid_to, [
-            [self::expenseAccount($c, $expense->category), $expense->net, 0],
+            [$main ?? self::expenseAccount($c, $expense->category), $expense->net, 0],
             [self::account($c, 'Input VAT'), $expense->vat_amount, 0],
-            [self::account($c, 'Petty Cash'), 0, $expense->gross],
+            [$money, 0, $expense->gross],
         ]);
     }
 
@@ -108,10 +124,14 @@ class Poster
             : self::account($c, 'Petty Cash');
         $label = $payment->invoice?->number ?? $payment->bill?->number ?? ('Payment #'.$payment->id);
         if ($payment->type === 'received') {
+            $charges = round((float) ($payment->bank_charges ?? 0), 2);
             $lines = [
-                [$money, $payment->amount, 0],
+                [$money, (float) $payment->amount - $charges, 0],
                 [self::account($c, 'Accounts Receivable'), 0, $payment->amount],
             ];
+            if ($charges > 0) {
+                $lines[] = [self::expenseAccount($c, 'Bank Charges'), $charges, 0];
+            }
         } else {
             $lines = [
                 [self::account($c, 'Accounts Payable'), $payment->amount, 0],

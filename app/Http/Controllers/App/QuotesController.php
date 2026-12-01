@@ -54,7 +54,7 @@ class QuotesController extends Controller
         $quote = Quote::create([
             'company_id' => $cid, 'contact_id' => $data['contact_id'], 'number' => $number,
             'date' => $data['date'], 'expiry_date' => $data['expiry_date'] ?? null, 'reference' => $data['reference'] ?? null,
-            'tax_mode' => $data['tax_mode'], 'notes' => $data['notes'] ?? null,
+            'tax_mode' => $data['tax_mode'], 'notes' => $data['notes'] ?? null, 'salesperson' => $data['salesperson'] ?? null, 'subject' => $data['subject'] ?? null, 'terms_conditions' => $data['terms_conditions'] ?? null,
             'net' => $totals['net'], 'vat_amount' => $totals['vat'], 'gross' => $totals['gross'],
             'tax_id' => $this->headerTaxId($totals), 'vat_rate' => $this->headerTaxRate($totals),
             'status' => $request->input('action') === 'send' ? 'Sent' : 'Draft',
@@ -101,7 +101,7 @@ class QuotesController extends Controller
         $totals = DocumentCalculator::compute($rows, $data['tax_mode'], $cid);
         $quote->update([
             'contact_id' => $data['contact_id'], 'date' => $data['date'], 'expiry_date' => $data['expiry_date'] ?? null,
-            'reference' => $data['reference'] ?? null, 'tax_mode' => $data['tax_mode'], 'notes' => $data['notes'] ?? null,
+            'reference' => $data['reference'] ?? null, 'tax_mode' => $data['tax_mode'], 'notes' => $data['notes'] ?? null, 'salesperson' => $data['salesperson'] ?? null, 'subject' => $data['subject'] ?? null, 'terms_conditions' => $data['terms_conditions'] ?? null, 'salesperson' => $data['salesperson'] ?? null, 'subject' => $data['subject'] ?? null, 'terms_conditions' => $data['terms_conditions'] ?? null,
             'net' => $totals['net'], 'vat_amount' => $totals['vat'], 'gross' => $totals['gross'],
             'tax_id' => $this->headerTaxId($totals), 'vat_rate' => $this->headerTaxRate($totals),
         ]);
@@ -149,7 +149,7 @@ class QuotesController extends Controller
         $invoice = Invoice::create([
             'company_id' => $cid, 'contact_id' => $quote->contact_id, 'number' => $invNumber,
             'date' => now()->toDateString(), 'due_date' => now()->toDateString(),
-            'tax_mode' => $quote->tax_mode, 'notes' => $quote->notes,
+            'tax_mode' => $quote->tax_mode, 'notes' => $quote->notes, 'subject' => $quote->subject, 'terms_conditions' => $quote->terms_conditions, 'salesperson' => $quote->salesperson,
             'net' => $totals['net'], 'vat_amount' => $totals['vat'], 'gross' => $totals['gross'],
             'tax_id' => $this->headerTaxId($totals), 'vat_rate' => $this->headerTaxRate($totals),
             'status' => 'Draft',
@@ -189,7 +189,7 @@ class QuotesController extends Controller
             'expiry_date' => 'nullable|date',
             'reference' => 'nullable|string|max:100',
             'tax_mode' => 'required|in:exclusive,inclusive',
-            'notes' => 'nullable|string|max:1000',
+            'notes' => 'nullable|string|max:1000', 'salesperson' => 'nullable|string|max:80', 'subject' => 'nullable|string|max:255', 'terms_conditions' => 'nullable|string|max:2000',
         ]);
     }
 

@@ -49,5 +49,7 @@
 @include('app.partials.fatoora-panel', ['doc' => $invoice, 'qrUrl' => route('app.sales.fatoora.qr', $invoice->number), 'xmlUrl' => route('app.sales.fatoora.xml', $invoice->number), 'sendUrl' => route('app.sales.fatoora.send', $invoice->number)])
 
 
+      @include('app.partials.unused-payments', ['doc' => $invoice, 'docKind' => 'invoice'])
+      @include('app.partials.attachments', ['attachType' => 'invoice', 'attachId' => $invoice->id])
       @include('app.partials.module-guide', ['guide' => 'sales'])
 @endsection
