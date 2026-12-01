@@ -487,3 +487,8 @@ table.data td{padding:11px 10px;border-bottom:1px solid var(--line)}
 .auth-box .auth-sub{text-align:start;color:var(--muted);font-size:14px;margin:8px 0 22px;line-height:1.6}
 .auth-box .auth-alt{text-align:start}
 @media(max-width:900px){.auth-shell{grid-template-columns:1fr}.auth-visual{padding:26px 22px}.auth-mid{padding:22px 0 6px}.auth-mid h1{font-size:27px}.auth-mock{display:none}.auth-quote{display:none}.auth-formside{padding:18px 18px 30px}}
+
+/* theme mode: auto icon */
+.theme-btn .ic-auto{display:none}
+html[data-theme-mode="auto"] .theme-btn .ic-moon,html[data-theme-mode="auto"] .theme-btn .ic-sun{display:none}
+html[data-theme-mode="auto"] .theme-btn .ic-auto{display:block}

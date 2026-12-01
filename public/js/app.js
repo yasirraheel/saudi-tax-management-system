@@ -1,13 +1,16 @@
 
+var themeMode='light';
+function normalizeTheme(m){ return m==='system' ? 'auto' : ((m==='dark'||m==='light'||m==='auto') ? m : 'light'); }
 function applyTheme(m){
-  var dark = m==='dark' || (m==='system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  themeMode = normalizeTheme(m);
+  var dark = themeMode==='dark' || (themeMode==='auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.setAttribute('data-theme', dark?'dark':'light');
-  document.querySelectorAll('#theme button').forEach(function(b){b.classList.toggle('active', b.getAttribute('data-m')===m);});
-  try{localStorage.setItem('mizan8-theme', m);}catch(e){}
+  document.documentElement.setAttribute('data-theme-mode', themeMode);
+  document.querySelectorAll('[data-theme-toggle]').forEach(function(b){ b.title = 'Theme: ' + (themeMode==='auto' ? 'Auto (follows system)' : (themeMode==='dark' ? 'Dark' : 'Light')); });
+  try{localStorage.setItem('mizan8-theme', themeMode);}catch(e){}
 }
-document.querySelectorAll('#theme button').forEach(function(b){b.addEventListener('click',function(){applyTheme(b.getAttribute('data-m'));});});
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){var m='system';try{m=localStorage.getItem('mizan8-theme')||'system';}catch(e){} if(m==='system')applyTheme('system');});
-applyTheme('system');
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){ if(themeMode==='auto') applyTheme('auto'); });
+(function(){ var m='light'; try{ m = localStorage.getItem('mizan8-theme') || 'light'; }catch(e){} applyTheme(m); })();
 
 
 /* flash messages */
@@ -144,7 +147,7 @@ function setLang(l){
   FLASH_DATA=(l==='ar')?FLASH_AR:FLASH_EN;
 }
 document.querySelectorAll('[data-lang]').forEach(function(b){ b.addEventListener('click',function(){ setLang(b.getAttribute('data-lang')); }); });
-document.querySelectorAll('[data-theme-toggle]').forEach(function(b){ b.addEventListener('click',function(){ var cur=document.documentElement.getAttribute('data-theme'); applyTheme(cur==='dark'?'light':'dark'); }); });
+document.querySelectorAll('[data-theme-toggle]').forEach(function(b){ b.addEventListener('click',function(){ var order=['light','dark','auto']; applyTheme(order[(order.indexOf(themeMode)+1)%3]); }); });
 var _showFlash=showFlash;
 showFlash=function(type,title,msg){
   if(curLang==='ar'&&title==='Welcome back, Ahmed'){ title=I18N_AR.fw_t; msg=I18N_AR.fw_m; }
