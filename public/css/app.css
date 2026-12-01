@@ -814,3 +814,10 @@ html[data-theme="dark"] .guide-col.bad .guide-h{color:#f06ba8}
 .nav-group.closed .nav-kids{display:none}
 .nav-group.closed .nl.grp .chev{transform:rotate(-90deg)}
 html[dir="rtl"] .nav-group.closed .nl.grp .chev{transform:rotate(90deg)}
+
+/* Tabs (contact form, contact detail, and other tabbed screens) */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-bottom:18px}
+.tab-btn{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:14px;padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.on{color:var(--cyan-d);border-bottom-color:var(--cyan)}
+html[data-theme="dark"] .tab-btn.on{color:var(--cyan)}

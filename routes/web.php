@@ -116,6 +116,9 @@ Route::prefix('app')->name('app.')->middleware('auth:web')->group(function () {
     Route::get('/items', [\App\Http\Controllers\App\ItemsController::class, 'index'])->name('items.index');
     Route::get('/items/create', [\App\Http\Controllers\App\ItemsController::class, 'create'])->name('items.create');
     Route::post('/items', [\App\Http\Controllers\App\ItemsController::class, 'store'])->name('items.store');
+    Route::get('/items/{id}', [\App\Http\Controllers\App\ItemsController::class, 'show'])->name('items.show');
+    Route::post('/items/{id}/clone', [\App\Http\Controllers\App\ItemsController::class, 'cloneItem'])->name('items.clone');
+    Route::post('/items/{id}/toggle-active', [\App\Http\Controllers\App\ItemsController::class, 'toggleActive'])->name('items.toggle');
     Route::get('/items/{id}/edit', [\App\Http\Controllers\App\ItemsController::class, 'edit'])->name('items.edit');
     Route::put('/items/{id}', [\App\Http\Controllers\App\ItemsController::class, 'update'])->name('items.update');
     Route::delete('/items/{id}', [\App\Http\Controllers\App\ItemsController::class, 'destroy'])->name('items.destroy');
@@ -166,9 +169,16 @@ Route::prefix('app')->name('app.')->middleware('auth:web')->group(function () {
     Route::get('/contacts', [ContactsController::class, 'index'])->name('contacts.index');
     Route::get('/contacts/create', [ContactsController::class, 'create'])->name('contacts.create');
     Route::post('/contacts', [ContactsController::class, 'store'])->name('contacts.store');
+    Route::get('/contacts/export', [ContactsController::class, 'export'])->name('contacts.export');
+    Route::post('/contacts/import', [ContactsController::class, 'import'])->name('contacts.import');
+    Route::post('/contacts/bulk', [ContactsController::class, 'bulk'])->name('contacts.bulk');
+    Route::get('/contacts/{name}', [ContactsController::class, 'show'])->name('contacts.show');
     Route::get('/contacts/{name}/edit', [ContactsController::class, 'edit'])->name('contacts.edit');
     Route::put('/contacts/{name}', [ContactsController::class, 'update'])->name('contacts.update');
     Route::delete('/contacts/{name}', [ContactsController::class, 'destroy'])->name('contacts.destroy');
+    Route::post('/contacts/{name}/toggle-status', [ContactsController::class, 'toggleStatus'])->name('contacts.toggle');
+    Route::post('/contacts/{name}/addresses', [ContactsController::class, 'addressStore'])->name('contacts.addresses.store');
+    Route::delete('/contacts/{name}/addresses/{addressId}', [ContactsController::class, 'addressDestroy'])->name('contacts.addresses.destroy');
     Route::get('/accounting', [AccountingController::class, 'index'])->name('accounting.index');
     Route::get('/accounting/accounts', [AccountingController::class, 'accounts'])->name('accounting.accounts');
     Route::get('/accounting/accounts/create', [AccountingController::class, 'accountCreate'])->name('accounting.accounts.create');

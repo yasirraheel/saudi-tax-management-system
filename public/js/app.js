@@ -479,3 +479,19 @@ setLang(savedLang==='ar'?'ar':'en');
     });
   }catch(e){}
 })();
+
+/* Generic tabs: [data-tabs] buttons switch [data-pane] sections nearby */
+(function(){
+  document.querySelectorAll('[data-tabs]').forEach(function(bar){
+    var scope = bar.parentElement;
+    if (!scope) return;
+    bar.querySelectorAll('[data-tab]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        bar.querySelectorAll('[data-tab]').forEach(function(b){ b.classList.toggle('on', b === btn); });
+        scope.querySelectorAll('[data-pane]').forEach(function(p){
+          p.hidden = p.getAttribute('data-pane') !== btn.getAttribute('data-tab');
+        });
+      });
+    });
+  });
+})();

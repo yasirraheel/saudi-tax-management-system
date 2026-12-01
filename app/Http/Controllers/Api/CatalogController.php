@@ -22,30 +22,50 @@ class CatalogController extends ApiController
 
     private function itemArray(Item $i): array
     {
-        return ['id' => $i->id, 'name' => $i->name, 'sku' => $i->sku, 'description' => $i->description,
-            'unit' => $i->unit, 'rate' => (float) $i->rate, 'tax_id' => $i->tax_id, 'tax_name' => $i->tax->name ?? null,
+        return ['id' => $i->id, 'name' => $i->name, 'name_ar' => $i->name_ar, 'type' => $i->type,
+            'description' => $i->description, 'purchase_description' => $i->purchase_description,
+            'unit' => $i->unit, 'rate' => (float) $i->selling_price, 'selling_price' => (float) $i->selling_price,
+            'cost_price' => $i->cost_price !== null ? (float) $i->cost_price : null,
+            'sales_info' => (bool) $i->sales_info, 'purchase_info' => (bool) $i->purchase_info,
+            'sales_account_id' => $i->sales_account_id, 'purchase_account_id' => $i->purchase_account_id,
+            'tax_id' => $i->tax_id, 'tax_name' => $i->tax->name ?? null,
+            'preferred_vendor_id' => $i->preferred_vendor_id,
+            'is_digital_service' => (bool) $i->is_digital_service,
             'is_active' => (bool) $i->is_active];
+    }
+
+    private function itemData(Request $request): array
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:120', 'name_ar' => 'nullable|string|max:120',
+            'type' => 'nullable|in:Goods,Service', 'description' => 'nullable|string|max:500',
+            'purchase_description' => 'nullable|string|max:500',
+            'unit' => 'nullable|string|max:20', 'rate' => 'nullable|numeric|min:0',
+            'selling_price' => 'nullable|numeric|min:0', 'cost_price' => 'nullable|numeric|min:0',
+            'sales_account_id' => 'nullable|integer', 'purchase_account_id' => 'nullable|integer',
+            'tax_id' => 'nullable|exists:taxes,id', 'preferred_vendor_id' => 'nullable|integer',
+            'sales_info' => 'nullable|boolean', 'purchase_info' => 'nullable|boolean',
+            'is_digital_service' => 'nullable|boolean', 'is_active' => 'nullable|boolean',
+        ]);
+        if (! isset($data['selling_price']) && isset($data['rate'])) {
+            $data['selling_price'] = $data['rate'];
+        }
+        unset($data['rate']);
+        $data['type'] = $data['type'] ?? 'Service';
+        $data['selling_price'] = $data['selling_price'] ?? 0;
+        return $data;
     }
 
     public function storeItem(Request $request)
     {
-        $data = $request->validate([
-            'name' => 'required|string|max:120', 'sku' => 'nullable|string|max:60', 'description' => 'nullable|string|max:500',
-            'unit' => 'nullable|string|max:20', 'rate' => 'required|numeric|min:0', 'tax_id' => 'nullable|exists:taxes,id',
-        ]);
-        $item = Item::create($data + ['company_id' => $this->cid($request)]);
+        $item = Item::create($this->itemData($request) + ['company_id' => $this->cid($request)]);
         return response()->json(['data' => $this->itemArray($item)], 201);
     }
 
     public function updateItem(Request $request, int $id)
     {
         $item = Item::where('company_id', $this->cid($request))->findOrFail($id);
-        $data = $request->validate([
-            'name' => 'required|string|max:120', 'sku' => 'nullable|string|max:60', 'description' => 'nullable|string|max:500',
-            'unit' => 'nullable|string|max:20', 'rate' => 'required|numeric|min:0', 'tax_id' => 'nullable|exists:taxes,id',
-            'is_active' => 'nullable|boolean',
-        ]);
-        $item->update($data);
+        $item->update($this->itemData($request));
         return response()->json(['data' => $this->itemArray($item->fresh())]);
     }
 
@@ -65,19 +85,67 @@ class CatalogController extends ApiController
 
     private function contactArray(Contact $c): array
     {
-        return ['id' => $c->id, 'name' => $c->name, 'type' => $c->type, 'email' => $c->email, 'phone' => $c->phone,
-            'vat_number' => $c->vat_number, 'city' => $c->city, 'street' => $c->street, 'building_number' => $c->building_number,
-            'district' => $c->district, 'postal_code' => $c->postal_code, 'notes' => $c->notes];
+        return ['id' => $c->id, 'name' => $c->name, 'display_name' => $c->display_name, 'type' => $c->type,
+            'entity_type' => $c->entity_type, 'salutation' => $c->salutation, 'first_name' => $c->first_name,
+            'last_name' => $c->last_name, 'email' => $c->email, 'phone' => $c->phone, 'mobile' => $c->mobile,
+            'skype' => $c->skype, 'designation' => $c->designation, 'department' => $c->department,
+            'website' => $c->website, 'vat_number' => $c->vat_number, 'tax_treatment' => $c->tax_treatment,
+            'supply_place' => $c->supply_place, 'buyer_id_type' => $c->buyer_id_type, 'buyer_id_value' => $c->buyer_id_value,
+            'currency' => $c->currency, 'ledger_account_id' => $c->ledger_account_id,
+            'opening_balance' => (float) $c->opening_balance, 'payment_terms' => $c->payment_terms,
+            'portal_enabled' => (bool) $c->portal_enabled, 'language' => $c->language,
+            'remarks' => $c->remarks, 'notes' => $c->remarks, 'tags' => $c->tags, 'status' => $c->status,
+            'outstanding' => $c->outstanding(), 'unused_credits' => $c->unusedCredits(),
+            'attention' => $c->attention, 'country' => $c->country, 'city' => $c->city, 'street' => $c->street,
+            'building_number' => $c->building_number, 'additional_number' => $c->additional_number,
+            'district' => $c->district, 'state' => $c->state, 'postal_code' => $c->postal_code,
+            'address_phone' => $c->address_phone, 'fax' => $c->fax,
+            'shipping_attention' => $c->shipping_attention, 'shipping_country' => $c->shipping_country,
+            'shipping_building_number' => $c->shipping_building_number, 'shipping_street' => $c->shipping_street,
+            'shipping_additional_number' => $c->shipping_additional_number, 'shipping_district' => $c->shipping_district,
+            'shipping_city' => $c->shipping_city, 'shipping_state' => $c->shipping_state,
+            'shipping_postal_code' => $c->shipping_postal_code, 'shipping_phone' => $c->shipping_phone,
+            'shipping_fax' => $c->shipping_fax,
+            'persons' => $c->persons->map(fn ($p) => ['id' => $p->id, 'salutation' => $p->salutation,
+                'first_name' => $p->first_name, 'last_name' => $p->last_name, 'email' => $p->email,
+                'work_phone' => $p->work_phone, 'mobile' => $p->mobile])->all()];
     }
 
     private function contactData(Request $request): array
     {
-        return $request->validate([
-            'name' => 'required|string|max:120', 'type' => 'required|in:Customer,Supplier', 'email' => 'nullable|email',
-            'phone' => 'nullable|string|max:30', 'vat_number' => 'nullable|string|max:20',
-            'city' => 'nullable|string|max:60', 'street' => 'nullable|string|max:120', 'building_number' => 'nullable|string|max:20',
-            'district' => 'nullable|string|max:60', 'postal_code' => 'nullable|string|max:10', 'notes' => 'nullable|string|max:500',
+        $data = $request->validate([
+            'name' => 'required|string|max:120', 'display_name' => 'nullable|string|max:120',
+            'type' => 'required|in:Customer,Supplier,Both', 'entity_type' => 'nullable|in:Business,Individual',
+            'salutation' => 'nullable|string|max:10', 'first_name' => 'nullable|string|max:60',
+            'last_name' => 'nullable|string|max:60', 'email' => 'nullable|email',
+            'phone' => 'nullable|string|max:30', 'mobile' => 'nullable|string|max:30',
+            'skype' => 'nullable|string|max:60', 'designation' => 'nullable|string|max:60',
+            'department' => 'nullable|string|max:60', 'website' => 'nullable|string|max:120',
+            'vat_number' => 'nullable|string|max:20', 'tax_treatment' => 'nullable|string|max:30',
+            'supply_place' => 'nullable|string|max:40', 'buyer_id_type' => 'nullable|string|max:10',
+            'buyer_id_value' => 'nullable|string|max:40', 'currency' => 'nullable|string|max:8',
+            'ledger_account_id' => 'nullable|integer', 'opening_balance' => 'nullable|numeric',
+            'payment_terms' => 'nullable|string|max:40', 'portal_enabled' => 'nullable|boolean',
+            'language' => 'nullable|string|max:40', 'remarks' => 'nullable|string|max:500',
+            'notes' => 'nullable|string|max:500', 'tags' => 'nullable|string|max:255',
+            'attention' => 'nullable|string|max:120', 'country' => 'nullable|string|max:60',
+            'city' => 'nullable|string|max:60', 'street' => 'nullable|string|max:120',
+            'building_number' => 'nullable|string|max:20', 'additional_number' => 'nullable|string|max:20',
+            'district' => 'nullable|string|max:60', 'state' => 'nullable|string|max:60',
+            'postal_code' => 'nullable|string|max:10', 'address_phone' => 'nullable|string|max:30',
+            'fax' => 'nullable|string|max:30',
+            'shipping_attention' => 'nullable|string|max:120', 'shipping_country' => 'nullable|string|max:60',
+            'shipping_city' => 'nullable|string|max:60', 'shipping_street' => 'nullable|string|max:120',
+            'shipping_building_number' => 'nullable|string|max:20', 'shipping_additional_number' => 'nullable|string|max:20',
+            'shipping_district' => 'nullable|string|max:60', 'shipping_state' => 'nullable|string|max:60',
+            'shipping_postal_code' => 'nullable|string|max:10', 'shipping_phone' => 'nullable|string|max:30',
+            'shipping_fax' => 'nullable|string|max:30',
         ]);
+        if (isset($data['notes']) && ! isset($data['remarks'])) {
+            $data['remarks'] = $data['notes'];
+        }
+        unset($data['notes']);
+        return $data;
     }
 
     public function storeContact(Request $request)

@@ -3,7 +3,7 @@
   $editorTaxMode = $editorTaxMode ?? 'exclusive';
   $priceField = $editorPriceField ?? 'selling_price';
   $taxData = $editorTaxes->mapWithKeys(fn ($t) => [$t->id => ['rate' => (float) $t->rate, 'name' => $t->name]]);
-  $itemData = $editorItems->mapWithKeys(fn ($i) => [$i->id => ['name' => $i->name, 'price' => (float) ($i->{$priceField} ?? $i->selling_price ?? 0), 'desc' => $priceField === 'cost_price' ? ($i->purchase_description ?? $i->description ?? '') : ($i->description ?? '')]]);
+  $itemData = $editorItems->mapWithKeys(fn ($i) => [$i->id => ['name' => $i->name, 'price' => (float) ($i->{$priceField} ?? $i->selling_price ?? 0), 'desc' => $priceField === 'cost_price' ? ($i->purchase_description ?? $i->description ?? '') : ($i->description ?? ''), 'tax' => $i->tax_id ?? null]]);
   $defaultTaxId = $editorTaxes->firstWhere('is_default', true)?->id ?? $editorTaxes->first()?->id;
 @endphp
       <div class="field"><label>Item tax preference</label>
@@ -110,6 +110,10 @@
         row.querySelector('.dl-rate').value = it.price;
         var desc = row.querySelector('.dl-desc');
         if (!desc.value) desc.value = it.desc || it.name;
+        if (it.tax) {
+          var taxSel = row.querySelector('.dl-tax');
+          if (taxSel) { taxSel.value = it.tax; taxSel.dispatchEvent(new Event('change', { bubbles: true })); }
+        }
       }
       recalc();
     });
