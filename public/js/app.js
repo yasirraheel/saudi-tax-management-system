@@ -156,20 +156,51 @@ showFlash=function(type,title,msg){
 var savedLang='en'; try{ savedLang=localStorage.getItem('mizan-lang')||'en'; }catch(e){}
 setLang(savedLang==='ar'?'ar':'en');
 
-/* Sidebar scroll: keep position across pages and keep the active item in view, no jumps */
+/* Sidebar groups: collapse and expand, remembered per browser */
+(function(){
+  try{
+    var KEY='mizan-nav-closed';
+    var closed=[]; try{ closed=JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){}
+    document.querySelectorAll('[data-group-wrap]').forEach(function(w){
+      if(closed.indexOf(w.getAttribute('data-group-wrap'))>=0) w.classList.add('closed');
+    });
+    document.querySelectorAll('[data-group]').forEach(function(h){
+      h.addEventListener('click',function(){
+        var wrap=h.closest('[data-group-wrap]'); if(!wrap) return;
+        wrap.classList.toggle('closed');
+        var id=wrap.getAttribute('data-group-wrap');
+        var i=closed.indexOf(id);
+        if(wrap.classList.contains('closed')){ if(i<0) closed.push(id); } else if(i>=0){ closed.splice(i,1); }
+        try{ localStorage.setItem(KEY, JSON.stringify(closed)); }catch(e){}
+      });
+    });
+  }catch(e){}
+})();
+
+/* Sidebar scroll: the sidebar stays exactly where the user left it across
+   refreshes and page changes. The saved position always wins; the active item
+   is only brought into view on the very first visit, when nothing is saved. */
 (function(){
   var body=document.querySelector('.side-body'); if(!body) return;
   var KEY='mizan-side-scroll';
-  try{ var saved=sessionStorage.getItem(KEY); if(saved!==null){ body.scrollTop=parseInt(saved,10)||0; } }catch(e){}
-  var on=body.querySelector('.ni.on');
-  if(on){
-    var br=body.getBoundingClientRect(), or=on.getBoundingClientRect();
-    if(or.top<br.top+4){ body.scrollTop-= (br.top+4-or.top); }
-    else if(or.bottom>br.bottom-4){ body.scrollTop+= (or.bottom-br.bottom+4); }
+  function save(){ try{ sessionStorage.setItem(KEY,String(body.scrollTop)); }catch(e){} }
+  var saved=null;
+  try{ saved=sessionStorage.getItem(KEY); }catch(e){}
+  if(saved!==null){
+    body.scrollTop=parseInt(saved,10)||0;
+  } else {
+    var on=body.querySelector('.ni.on');
+    if(on){
+      var br=body.getBoundingClientRect(), or=on.getBoundingClientRect();
+      if(or.top<br.top+4){ body.scrollTop-= (br.top+4-or.top); }
+      else if(or.bottom>br.bottom-4){ body.scrollTop+= (or.bottom-br.bottom+4); }
+    }
+    save();
   }
   var t=null;
-  body.addEventListener('scroll',function(){ clearTimeout(t); t=setTimeout(function(){ try{ sessionStorage.setItem(KEY,String(body.scrollTop)); }catch(e){} },80); },{passive:true});
-  body.querySelectorAll('a.ni').forEach(function(a){ a.addEventListener('click',function(){ try{ sessionStorage.setItem(KEY,String(body.scrollTop)); }catch(e){} }); });
+  body.addEventListener('scroll',function(){ clearTimeout(t); t=setTimeout(save,80); },{passive:true});
+  window.addEventListener('pagehide',save);
+  body.querySelectorAll('a.ni').forEach(function(a){ a.addEventListener('click',save); });
 })();
 
 // Custom confirm dialog: any form with data-confirm asks here first,
@@ -459,26 +490,6 @@ setLang(savedLang==='ar'?'ar':'en');
   window.addEventListener('resize', closePanel);
 })();
 
-/* Sidebar groups: collapse and expand, remembered per browser */
-(function(){
-  try{
-    var KEY='mizan-nav-closed';
-    var closed=[]; try{ closed=JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){}
-    document.querySelectorAll('[data-group-wrap]').forEach(function(w){
-      if(closed.indexOf(w.getAttribute('data-group-wrap'))>=0) w.classList.add('closed');
-    });
-    document.querySelectorAll('[data-group]').forEach(function(h){
-      h.addEventListener('click',function(){
-        var wrap=h.closest('[data-group-wrap]'); if(!wrap) return;
-        wrap.classList.toggle('closed');
-        var id=wrap.getAttribute('data-group-wrap');
-        var i=closed.indexOf(id);
-        if(wrap.classList.contains('closed')){ if(i<0) closed.push(id); } else if(i>=0){ closed.splice(i,1); }
-        try{ localStorage.setItem(KEY, JSON.stringify(closed)); }catch(e){}
-      });
-    });
-  }catch(e){}
-})();
 
 /* Generic tabs: [data-tabs] buttons switch [data-pane] sections nearby */
 (function(){
