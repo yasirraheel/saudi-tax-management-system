@@ -156,4 +156,61 @@ class AdminController extends ApiController
         }
         return response()->json(['message' => 'Platform settings saved.']);
     }
+
+    /** SMTP server settings. The password itself is never sent back, only whether one is saved. */
+    public function mailSettings()
+    {
+        $s = \App\Support\SmtpMailer::settings();
+        unset($s['password']);
+        $s['password_set'] = SiteSetting::where('key', 'mail_password')->value('value') ? true : false;
+        $s['configured'] = \App\Support\SmtpMailer::configured();
+        $templates = [];
+        foreach (\App\Support\MailTemplates::definitions() as $key => $def) {
+            $templates[$key] = [
+                'label' => $def['label'],
+                'placeholders' => $def['placeholders'],
+                'subject' => SiteSetting::where('key', "tpl_{$key}_subject")->value('value') ?: $def['subject'],
+                'body' => SiteSetting::where('key', "tpl_{$key}_body")->value('value') ?: $def['body'],
+            ];
+        }
+        return response()->json(['data' => $s, 'templates' => $templates]);
+    }
+
+    public function updateMailSettings(Request $request)
+    {
+        $data = $request->validate([
+            'mail_enabled' => 'nullable|boolean',
+            'mail_host' => 'nullable|string|max:120',
+            'mail_port' => 'nullable|integer|min:1|max:65535',
+            'mail_username' => 'nullable|string|max:160',
+            'mail_password' => 'nullable|string|max:200',
+            'mail_encryption' => 'nullable|in:tls,ssl,none',
+            'mail_from_address' => 'nullable|email|max:160',
+            'mail_from_name' => 'nullable|string|max:80',
+        ]);
+        \App\Support\SmtpMailer::save($data);
+        foreach (array_keys(\App\Support\MailTemplates::definitions()) as $key) {
+            if ($request->has("tpl_{$key}_subject")) {
+                SiteSetting::updateOrCreate(['key' => "tpl_{$key}_subject"], ['value' => (string) $request->input("tpl_{$key}_subject")]);
+            }
+            if ($request->has("tpl_{$key}_body")) {
+                SiteSetting::updateOrCreate(['key' => "tpl_{$key}_body"], ['value' => (string) $request->input("tpl_{$key}_body")]);
+            }
+        }
+        return response()->json(['message' => 'Email settings saved.']);
+    }
+
+    public function testMail(Request $request)
+    {
+        $data = $request->validate(['test_email' => 'required|email']);
+        if (! \App\Support\SmtpMailer::configured()) {
+            return response()->json(['message' => 'Email is not configured yet. Save the SMTP settings first and make sure sending is enabled.'], 422);
+        }
+        try {
+            \App\Support\SmtpMailer::send($data['test_email'], 'Mizan test email', "Hello,\n\nThis is a test email from your Mizan platform. If you received it, your SMTP server settings are working.\n\nThe Mizan team");
+            return response()->json(['message' => 'Test email sent to '.$data['test_email'].'.']);
+        } catch (\Throwable $e) {
+            return response()->json(['message' => 'Test email failed: '.$e->getMessage()], 422);
+        }
+    }
 }

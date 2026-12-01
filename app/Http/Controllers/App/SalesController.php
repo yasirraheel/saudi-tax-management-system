@@ -173,6 +173,14 @@ class SalesController extends Controller
             ->setPaper('a4')->download("mizan-{$number}.pdf");
     }
 
+    /** Email the invoice PDF to the customer on the contact record. */
+    public function email(Request $request, string $number)
+    {
+        $invoice = Invoice::where('company_id', CurrentCompany::id())->where('number', $number)->firstOrFail();
+        [$ok, $message] = \App\Support\Notifier::invoice($invoice, $request->input('email') ?: null);
+        return back()->with($ok ? 'success' : 'error', $message);
+    }
+
     public function destroy(string $number)
     {
         $invoice = Invoice::where('company_id', CurrentCompany::id())->where('number', $number)->firstOrFail();

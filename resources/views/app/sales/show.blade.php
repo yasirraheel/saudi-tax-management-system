@@ -8,6 +8,7 @@
         @if($invoice->status !== 'Draft')<a class="btn btn-line btn-sm" href="{{ route('app.credit-notes.create', ['invoice' => $invoice->number]) }}">Create Credit Note</a>@endif
         <a class="btn btn-line btn-sm" href="{{ route('app.sales.edit', $invoice->number) }}">Edit</a>
         <a class="btn btn-line btn-sm" href="{{ route('app.sales.pdf', $invoice->number) }}">Download PDF</a>
+        @if($invoice->status !== 'Draft')<form method="POST" action="{{ route('app.sales.email', $invoice->number) }}">@csrf<button class="btn btn-line btn-sm" type="submit">Email Invoice</button></form>@endif
         <form method="POST" action="{{ route('app.sales.destroy', $invoice->number) }}" data-confirm="Delete invoice {{ $invoice->number }}? Its payments and credit applications are removed too.">@csrf @method('DELETE')<button class="btn btn-line btn-sm" type="submit">Delete</button></form>
       </div>
       <div class="kpis">

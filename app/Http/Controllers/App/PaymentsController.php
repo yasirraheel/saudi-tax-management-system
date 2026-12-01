@@ -106,6 +106,7 @@ class PaymentsController extends Controller
         $doc->refresh();
         $doc->refreshStatus();
         Poster::payment($payment);
+        \App\Support\Notifier::paymentReceived($payment);
         $route = $kind === 'invoice' ? route('app.sales.show', $doc->number) : route('app.purchases.show', $doc->number);
         return redirect($route)->with('success', 'Payment of SAR '.number_format($data['amount'], 2)." recorded for {$doc->number}.");
     }

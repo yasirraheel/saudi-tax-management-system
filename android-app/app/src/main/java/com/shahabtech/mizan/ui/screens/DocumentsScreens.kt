@@ -309,6 +309,9 @@ fun DocDetailScreen(
                     if (d.status == "Draft") {
                         MizanButton("Mark as sent", { act("Mark sent") { vm.api().markInvoiceSent(number); "Invoice marked as sent." } }, Modifier.fillMaxWidth(), loading = busy)
                     }
+                    if (d.status != "Draft") {
+                        MizanButton("Email invoice", { act("Email") { vm.api().emailInvoice(number).str("message").ifBlank { "Invoice emailed." } } }, Modifier.fillMaxWidth(), kind = BtnKind.Ghost, loading = busy)
+                    }
                     MizanButton("Edit", onEdit, Modifier.fillMaxWidth(), kind = BtnKind.Ghost)
                 }
                 "bill" -> {

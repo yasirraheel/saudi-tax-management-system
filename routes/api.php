@@ -18,6 +18,11 @@ use Illuminate\Support\Facades\Route;
  */
 
 Route::post('/auth/login', [AuthController::class, 'login']);
+Route::post('/auth/register', [AuthController::class, 'register']);
+Route::post('/auth/verify-otp', [AuthController::class, 'verifyOtp']);
+Route::post('/auth/resend-otp', [AuthController::class, 'resendOtp']);
+Route::post('/auth/forgot-password', [AuthController::class, 'forgotPassword']);
+Route::post('/auth/reset-password', [AuthController::class, 'resetPassword']);
 Route::post('/admin/auth/login', [AuthController::class, 'adminLogin']);
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -33,6 +38,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/invoices/{number}', [DocumentsController::class, 'updateInvoice']);
     Route::delete('/invoices/{number}', [DocumentsController::class, 'destroyInvoice']);
     Route::post('/invoices/{number}/mark-sent', [DocumentsController::class, 'markInvoiceSent']);
+    Route::post('/invoices/{number}/email', [DocumentsController::class, 'emailInvoice']);
     Route::post('/invoices/{number}/fatoora/send', [SettingsController::class, 'fatooraSendInvoice']);
 
     Route::get('/bills', [DocumentsController::class, 'bills']);
@@ -162,5 +168,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/content', [AdminController::class, 'updateContent']);
         Route::get('/settings', [AdminController::class, 'settings']);
         Route::put('/settings', [AdminController::class, 'updateSettings']);
+        Route::get('/mail-settings', [AdminController::class, 'mailSettings']);
+        Route::put('/mail-settings', [AdminController::class, 'updateMailSettings']);
+        Route::post('/mail-settings/test', [AdminController::class, 'testMail']);
     });
 });

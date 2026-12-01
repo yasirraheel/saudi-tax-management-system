@@ -51,6 +51,8 @@ Route::post('/forgot-password', [AuthController::class, 'forgotSubmit'])->name('
 Route::get('/reset-password', [AuthController::class, 'reset'])->name('reset');
 Route::post('/reset-password', [AuthController::class, 'resetSubmit'])->name('reset.submit');
 Route::get('/verify-email', [AuthController::class, 'verify'])->name('verify');
+Route::post('/verify-email', [AuthController::class, 'verifySubmit'])->name('verify.submit');
+Route::post('/verify-email/resend', [AuthController::class, 'verifyResend'])->name('verify.resend');
 
 /* Tenant app (company users only) */
 Route::prefix('app')->name('app.')->middleware('auth:web')->group(function () {
@@ -64,6 +66,7 @@ Route::prefix('app')->name('app.')->middleware('auth:web')->group(function () {
     Route::post('/sales/{number}/mark-sent', [SalesController::class, 'markSent'])->name('sales.mark-sent');
     Route::delete('/sales/{number}', [SalesController::class, 'destroy'])->name('sales.destroy');
     Route::get('/sales/{number}/pdf', [SalesController::class, 'pdf'])->name('sales.pdf');
+    Route::post('/sales/{number}/email', [SalesController::class, 'email'])->name('sales.email');
     Route::post('/sales/{number}/fatoora/send', [\App\Http\Controllers\App\FatooraController::class, 'sendInvoice'])->name('sales.fatoora.send');
     Route::get('/sales/{number}/fatoora/xml', [\App\Http\Controllers\App\FatooraController::class, 'xmlInvoice'])->name('sales.fatoora.xml');
     Route::get('/sales/{number}/fatoora/qr', [\App\Http\Controllers\App\FatooraController::class, 'qrInvoice'])->name('sales.fatoora.qr');
@@ -233,5 +236,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::put('/content', [AdminContentController::class, 'update'])->name('content.update');
     Route::get('/settings', [AdminSettingsController::class, 'index'])->name('settings.index');
     Route::put('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
+    Route::get('/mail', [\App\Http\Controllers\Admin\MailController::class, 'index'])->name('mail.index');
+    Route::put('/mail', [\App\Http\Controllers\Admin\MailController::class, 'update'])->name('mail.update');
+    Route::put('/mail/templates', [\App\Http\Controllers\Admin\MailController::class, 'updateTemplates'])->name('mail.templates');
+    Route::post('/mail/test', [\App\Http\Controllers\Admin\MailController::class, 'test'])->name('mail.test');
     });
 });

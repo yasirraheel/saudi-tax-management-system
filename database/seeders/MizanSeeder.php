@@ -34,9 +34,9 @@ class MizanSeeder extends Seeder
         $jeddah = Company::create(['name' => 'Jeddah Foods Group', 'vat_number' => '300155443300003', 'city' => 'Jeddah', 'plan_id' => $starter->id, 'status' => 'Active']);
 
         Admin::create(['name' => 'Platform Admin', 'email' => 'admin@mizan.sa', 'password' => Hash::make('password')]);
-        User::create(['name' => 'Ahmed Al Noor', 'email' => 'ahmed@alnoor.sa', 'password' => Hash::make('password'), 'company_id' => $alNoor->id, 'role' => 'Owner']);
-        User::create(['name' => 'Fatima Zahra', 'email' => 'fatima@alnoor.sa', 'password' => Hash::make('password'), 'company_id' => $alNoor->id, 'role' => 'Accountant']);
-        User::create(['name' => 'Sara Khan', 'email' => 'sara@jeddahfoods.sa', 'password' => Hash::make('password'), 'company_id' => $jeddah->id, 'role' => 'Owner']);
+        User::create(['name' => 'Ahmed Al Noor', 'email' => 'ahmed@alnoor.sa', 'password' => Hash::make('password'), 'company_id' => $alNoor->id, 'role' => 'Owner', 'email_verified_at' => now()]);
+        User::create(['name' => 'Fatima Zahra', 'email' => 'fatima@alnoor.sa', 'password' => Hash::make('password'), 'company_id' => $alNoor->id, 'role' => 'Accountant', 'email_verified_at' => now()]);
+        User::create(['name' => 'Sara Khan', 'email' => 'sara@jeddahfoods.sa', 'password' => Hash::make('password'), 'company_id' => $jeddah->id, 'role' => 'Owner', 'email_verified_at' => now()]);
 
         $riyadh = Contact::create(['company_id' => $alNoor->id, 'name' => 'Riyadh Retail Co', 'type' => 'Customer', 'vat_number' => '300122345600003', 'email' => 'accounts@riyadhretail.sa',
             'city' => 'Riyadh', 'street' => 'Tahlia Street', 'building_number' => '55', 'district' => 'Al Malaz', 'postal_code' => '11411']);

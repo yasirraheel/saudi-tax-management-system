@@ -37,6 +37,7 @@ interface ApiService {
     @DELETE("invoices/{n}") suspend fun deleteInvoice(@Path("n") n: String): JsonObject
     @POST("invoices/{n}/mark-sent") suspend fun markInvoiceSent(@Path("n") n: String): ObjectResponse<Doc>
     @POST("invoices/{n}/fatoora/send") suspend fun sendInvoice(@Path("n") n: String): JsonObject
+    @POST("invoices/{n}/email") suspend fun emailInvoice(@Path("n") n: String): JsonObject
 
     @GET("bills") suspend fun bills(): ListResponse<Doc>
     @POST("bills") suspend fun createBill(@Body body: JsonObject): ObjectResponse<Doc>

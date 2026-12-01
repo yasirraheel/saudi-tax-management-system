@@ -129,6 +129,14 @@ class DocumentsController extends ApiController
         return response()->json(['data' => $this->docArray($invoice->fresh(), true)]);
     }
 
+    /** Email the invoice PDF to the customer on the contact record. */
+    public function emailInvoice(Request $request, string $number)
+    {
+        $invoice = Invoice::where('company_id', $this->cid($request))->where('number', $number)->firstOrFail();
+        [$ok, $message] = \App\Support\Notifier::invoice($invoice, $request->input('email') ?: null);
+        return response()->json(['message' => $message], $ok ? 200 : 422);
+    }
+
     public function destroyInvoice(Request $request, string $number)
     {
         $invoice = Invoice::where('company_id', $this->cid($request))->where('number', $number)->firstOrFail();
@@ -636,6 +644,7 @@ class DocumentsController extends ApiController
         $doc->refresh();
         $doc->refreshStatus();
         Poster::payment($payment);
+        \App\Support\Notifier::paymentReceived($payment);
         return response()->json(['data' => ['id' => $payment->id, 'amount' => (float) $payment->amount]], 201);
     }
 
