@@ -492,3 +492,25 @@ table.data td{padding:11px 10px;border-bottom:1px solid var(--line)}
 .theme-btn .ic-auto{display:none}
 html[data-theme-mode="auto"] .theme-btn .ic-moon,html[data-theme-mode="auto"] .theme-btn .ic-sun{display:none}
 html[data-theme-mode="auto"] .theme-btn .ic-auto{display:block}
+
+/* fixes: list spacing, full width forms, integrated sidebar panels, light sidebar */
+.kpis + .card{margin-top:20px}
+.form-card{max-width:none}
+.co{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13)}
+.mini{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13);color:#c2e8d2}
+.meter{background:rgba(255,255,255,.16)}
+.side-foot{border-top:1px solid rgba(255,255,255,.10);margin-top:14px;padding-top:14px}
+html[data-theme="light"] .side{background:var(--surface);color:var(--ink);border-inline-end:1px solid var(--line)}
+html[data-theme="light"] .side .logo{color:var(--ink)}
+html[data-theme="light"] .side .logo small{color:var(--muted)}
+html[data-theme="light"] .co{background:var(--surface2);border-color:var(--line)}
+html[data-theme="light"] .co b{color:var(--ink)}
+html[data-theme="light"] .co span{color:var(--muted)}
+html[data-theme="light"] .nl{color:var(--muted)}
+html[data-theme="light"] .ni{color:var(--ink2)}
+html[data-theme="light"] .ni:hover{background:var(--surface2);color:var(--ink)}
+html[data-theme="light"] .ni.on{background:var(--orange);color:#fff}
+html[data-theme="light"] .mini{background:var(--surface2);border-color:var(--line);color:var(--ink2)}
+html[data-theme="light"] .mini b{color:var(--ink)}
+html[data-theme="light"] .meter{background:var(--line)}
+html[data-theme="light"] .side-foot{border-top-color:var(--line)}

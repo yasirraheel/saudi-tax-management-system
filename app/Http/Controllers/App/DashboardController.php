@@ -51,6 +51,8 @@ class DashboardController extends Controller
             'latest' => Invoice::where('company_id', $cid)->orderByDesc('date')->orderByDesc('number')->first(),
             'revenue' => Invoice::where('company_id', $cid)->sum('net'),
             'invoiceCount' => Invoice::where('company_id', $cid)->count(),
+            'company' => CurrentCompany::get(),
+            'ownerName' => optional(\App\Models\User::where('company_id', $cid)->where('role', 'Owner')->first())->name,
         ]);
     }
 }

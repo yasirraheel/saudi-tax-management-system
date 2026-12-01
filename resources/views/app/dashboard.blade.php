@@ -5,7 +5,7 @@
       @if($latest)
       <div class="flash-inline success" id="inlineFlash"><span class="fi" style="width:30px;height:30px;border-radius:9px;background:#04e762;color:#053523;display:grid;place-items:center;flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Invoice {{ $latest->number }} saved</b><p>VAT of SAR {{ number_format($latest->vat_amount) }} is included in the current return.</p></span><button class="fx" onclick="document.getElementById('inlineFlash').style.display='none'" aria-label="Dismiss">✕</button></div>
       @endif
-      <div class="phead"><div><h2 data-i18n="ph_h2">Good morning, Ahmed</h2><p data-i18n="ph_p">Al Noor Trading LLC · Cash and accrual are always shown separately.</p></div><div class="sp"></div><span class="pill" data-i18n="pill">This quarter ▾</span></div>
+      <div class="phead"><div><h2>Good morning, {{ $ownerName ? explode(' ', $ownerName)[0] : 'there' }}</h2><p>{{ $company->name ?? '' }} · Cash and accrual are always shown separately.</p></div><div class="sp"></div><span class="pill" data-i18n="pill">This quarter ▾</span></div>
       <div class="kpis">
         <div class="kpi"><div class="lbl" data-i18n="k1">Cash received</div><div class="val num">SAR {{ number_format($cashIn) }}</div><div class="sub">From matched bank lines</div></div>
         <div class="kpi"><div class="lbl" data-i18n="k2">Revenue, accrual</div><div class="val num">SAR {{ number_format($revenue) }}</div><div class="sub">{{ $invoiceCount }} sales invoices</div></div>

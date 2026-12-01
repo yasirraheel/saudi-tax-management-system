@@ -19,6 +19,48 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        \Illuminate\Support\Facades\View::composer('partials.app-sidebar', function ($view) {
+            try {
+                $company = \App\Support\CurrentCompany::get();
+                $company->loadMissing('plan');
+                $used = \App\Models\Invoice::where('company_id', $company->id)->count()
+                    + \App\Models\Bill::where('company_id', $company->id)->count()
+                    + \App\Models\Expense::where('company_id', $company->id)->count();
+                $quota = $company->plan->scans_quota ?? 100;
+                $initials = collect(explode(' ', $company->name))->filter()->take(2)->map(fn ($w) => strtoupper(substr($w, 0, 1)))->implode('');
+                $view->with([
+                    'currentCompany' => $company,
+                    'companyInitials' => $initials !== '' ? $initials : 'M',
+                    'planName' => $company->plan->name ?? 'Professional',
+                    'scansUsed' => $used,
+                    'scansQuota' => $quota,
+                    'meterPct' => $quota > 0 ? min(100, (int) round($used / $quota * 100)) : 0,
+                    'expenseChecks' => \App\Models\Expense::where('company_id', $company->id)->where('status', 'VAT check')->count(),
+                    'unmatchedLines' => \App\Models\BankTransaction::whereIn('bank_account_id', \App\Models\BankAccount::where('company_id', $company->id)->pluck('id'))->whereNull('matched_ref')->count(),
+                ]);
+            } catch (\Throwable $e) {
+                // Database not ready yet; the view falls back to its defaults.
+            }
+        });
+
+        \Illuminate\Support\Facades\View::composer('partials.app-topbar', function ($view) {
+            try {
+                $owner = \App\Models\User::where('company_id', \App\Support\CurrentCompany::id())->where('role', 'Owner')->first();
+                $initials = $owner ? collect(explode(' ', $owner->name))->filter()->take(2)->map(fn ($w) => strtoupper(substr($w, 0, 1)))->implode('') : 'AS';
+                $view->with(['ownerName' => $owner->name ?? '', 'ownerInitials' => $initials !== '' ? $initials : 'AS']);
+            } catch (\Throwable $e) {
+            }
+        });
+
+        \Illuminate\Support\Facades\View::composer(['partials.site-header', 'partials.site-footer', 'partials.admin-sidebar'], function ($view) {
+            try {
+                $settings = \App\Models\SiteSetting::pluck('value', 'key');
+                $view->with([
+                    'platformName' => $settings['platform_name'] ?? 'Mizan',
+                    'footerAbout' => $settings['footer_about'] ?? null,
+                ]);
+            } catch (\Throwable $e) {
+            }
+        });
     }
 }
