@@ -8,7 +8,7 @@
         @csrf
         <div class="field"><label>Company or person name</label><input class="input" type="text" name="name" value=""></div>
         <div class="grid2">
-          <div class="field"><label>Type</label><select name="type"><option>Customer</option><option>Supplier</option><option>Both</option></select></div>
+          <div class="field"><label>Type</label><select name="type"><option {{ ($presetType ?? 'Customer') === 'Customer' ? 'selected' : '' }}>Customer</option><option {{ ($presetType ?? '') === 'Supplier' ? 'selected' : '' }}>Supplier</option><option {{ ($presetType ?? '') === 'Both' ? 'selected' : '' }}>Both</option></select></div>
           <div class="field"><label>VAT number</label><input class="input" type="text" name="vat" value="" maxlength="15"></div>
         </div>
         <div class="grid2">

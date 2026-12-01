@@ -4,9 +4,9 @@
 @endphp
         <div class="grid2">
           <div class="field"><label>Recurring type</label><select name="type" id="recType">
-            <option value="invoice" {{ ($p->type ?? 'invoice') === 'invoice' ? 'selected' : '' }}>Recurring Invoice</option>
-            <option value="bill" {{ ($p->type ?? '') === 'bill' ? 'selected' : '' }}>Recurring Bill</option>
-            <option value="expense" {{ ($p->type ?? '') === 'expense' ? 'selected' : '' }}>Recurring Expense</option>
+            <option value="invoice" {{ ($p->type ?? ($presetType ?? 'invoice')) === 'invoice' ? 'selected' : '' }}>Recurring Invoice</option>
+            <option value="bill" {{ ($p->type ?? ($presetType ?? '')) === 'bill' ? 'selected' : '' }}>Recurring Bill</option>
+            <option value="expense" {{ ($p->type ?? ($presetType ?? '')) === 'expense' ? 'selected' : '' }}>Recurring Expense</option>
           </select></div>
           <div class="field"><label>Profile name</label><input name="name" required value="{{ old('name', $p->name ?? '') }}" placeholder="For example: Monthly hosting retainer"></div>
         </div>

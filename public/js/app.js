@@ -458,3 +458,24 @@ setLang(savedLang==='ar'?'ar':'en');
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); });
   window.addEventListener('resize', closePanel);
 })();
+
+/* Sidebar groups: collapse and expand, remembered per browser */
+(function(){
+  try{
+    var KEY='mizan-nav-closed';
+    var closed=[]; try{ closed=JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){}
+    document.querySelectorAll('[data-group-wrap]').forEach(function(w){
+      if(closed.indexOf(w.getAttribute('data-group-wrap'))>=0) w.classList.add('closed');
+    });
+    document.querySelectorAll('[data-group]').forEach(function(h){
+      h.addEventListener('click',function(){
+        var wrap=h.closest('[data-group-wrap]'); if(!wrap) return;
+        wrap.classList.toggle('closed');
+        var id=wrap.getAttribute('data-group-wrap');
+        var i=closed.indexOf(id);
+        if(wrap.classList.contains('closed')){ if(i<0) closed.push(id); } else if(i>=0){ closed.splice(i,1); }
+        try{ localStorage.setItem(KEY, JSON.stringify(closed)); }catch(e){}
+      });
+    });
+  }catch(e){}
+})();

@@ -2,7 +2,12 @@
 @section('title', 'Contacts - Mizan')
 @section('content')
 
-      <div class="page-head"><div><h2>Contacts</h2><p>Customers and suppliers, with VAT numbers and open balances.</p></div><div class="sp"></div><a class="btn btn-o btn-sm" href="{{ route('app.contacts.create') }}">+ New contact</a></div>
+      <div class="page-head"><div><h2>{{ $type === 'Customer' ? 'Customers' : ($type === 'Supplier' ? 'Vendors' : 'Contacts') }}</h2><p>{{ $type === 'Customer' ? 'Everyone you sell to, with VAT numbers and open receivables.' : ($type === 'Supplier' ? 'Everyone you buy from, with VAT numbers and open payables.' : 'Customers and suppliers, with VAT numbers and open balances.') }}</p></div><div class="sp"></div><a class="btn btn-o btn-sm" href="{{ route('app.contacts.create', $type ? ['type' => $type] : []) }}">+ New {{ $type === 'Customer' ? 'customer' : ($type === 'Supplier' ? 'vendor' : 'contact') }}</a></div>
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <a class="btn btn-sm {{ !$type ? 'btn-o' : 'btn-line' }}" href="{{ route('app.contacts.index') }}">All contacts</a>
+        <a class="btn btn-sm {{ $type === 'Customer' ? 'btn-o' : 'btn-line' }}" href="{{ route('app.contacts.index', ['type' => 'Customer']) }}">Customers</a>
+        <a class="btn btn-sm {{ $type === 'Supplier' ? 'btn-o' : 'btn-line' }}" href="{{ route('app.contacts.index', ['type' => 'Supplier']) }}">Vendors</a>
+      </div>
       <div class="card"><div class="tbl-wrap"><table class="data">
         <tr><th>Name</th><th>Type</th><th>VAT number</th><th>Email</th><th>Open balance</th><th style="text-align:right">Actions</th></tr>
         @foreach($contacts as $c)

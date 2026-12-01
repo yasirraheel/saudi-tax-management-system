@@ -34,10 +34,11 @@ class RecurringController extends Controller
         return view('app.recurring.index', ['profiles' => $profiles, 'stats' => $stats, 'type' => $type]);
     }
 
-    public function create()
+    public function create(Request $request)
     {
         $cid = CurrentCompany::id();
-        return view('app.recurring.create', $this->formData($cid));
+        $preset = $request->query('type');
+        return view('app.recurring.create', $this->formData($cid) + ['presetType' => in_array($preset, ['invoice', 'bill', 'expense'], true) ? $preset : 'invoice']);
     }
 
     public function store(Request $request)

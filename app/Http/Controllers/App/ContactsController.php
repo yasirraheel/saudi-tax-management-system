@@ -11,21 +11,29 @@ use Illuminate\Http\Request;
 
 class ContactsController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $cid = CurrentCompany::id();
-        $contacts = Contact::where('company_id', $cid)->orderBy('name')->get()->map(function ($c) use ($cid) {
+        $type = $request->query('type');
+        if (! in_array($type, ['Customer', 'Supplier'], true)) {
+            $type = null;
+        }
+        $contacts = Contact::where('company_id', $cid)
+            ->when($type === 'Customer', fn ($q) => $q->whereIn('type', ['Customer', 'Both']))
+            ->when($type === 'Supplier', fn ($q) => $q->whereIn('type', ['Supplier', 'Both']))
+            ->orderBy('name')->get()->map(function ($c) use ($cid) {
             $balance = $c->type === 'Supplier'
                 ? -1 * Bill::where('company_id', $cid)->where('contact_id', $c->id)->sum('gross')
                 : Invoice::where('company_id', $cid)->where('contact_id', $c->id)->sum('gross');
             return ['name' => $c->name, 'type' => $c->type, 'vat' => $c->vat_number, 'email' => $c->email, 'balance' => $balance];
         });
-        return view('app.contacts.index', ['contacts' => $contacts]);
+        return view('app.contacts.index', ['contacts' => $contacts, 'type' => $type]);
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return view('app.contacts.create');
+        $preset = $request->query('type');
+        return view('app.contacts.create', ['presetType' => in_array($preset, ['Customer', 'Supplier', 'Both'], true) ? $preset : 'Customer']);
     }
 
     public function store(Request $request)
