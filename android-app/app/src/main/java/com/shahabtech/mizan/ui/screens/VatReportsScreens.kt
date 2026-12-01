@@ -1,7 +1,9 @@
 package com.shahabtech.mizan.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,8 +23,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.gson.JsonArray
@@ -166,29 +171,140 @@ fun ReportDetailScreen(vm: MizanViewModel, slug: String) {
     Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
         val d = data
         if (d == null) { LoadingBox(); return@Column }
-        Text(d.str("title"), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = c.ink)
-        Text(d.str("subtitle"), color = c.inkSoft, fontSize = 12.sp)
-        Text("${d.str("company")} · ${d.str("period")}", color = c.inkSoft, fontSize = 11.5.sp)
-        Spacer(Modifier.height(12.dp))
+        // One compact info card at the top instead of loose lines of text.
+        MizanCard {
+            Text(d.str("title"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = c.ink)
+            if (d.str("subtitle").isNotBlank()) {
+                Spacer(Modifier.height(3.dp))
+                Text(d.str("subtitle"), color = c.inkSoft, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            Spacer(Modifier.height(9.dp))
+            Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
+            Spacer(Modifier.height(9.dp))
+            Row(Modifier.fillMaxWidth()) {
+                Text(d.str("company"), color = c.inkSoft, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(d.str("period"), color = c.inkSoft, fontSize = 11.5.sp, maxLines = 1, softWrap = false)
+            }
+        }
+        Spacer(Modifier.height(14.dp))
         val sections = d.getAsJsonArray("sections") ?: JsonArray()
-        sections.forEach { s ->
-            val section = s.asJsonObject
-            val headers = section.getAsJsonArray("headers")?.map { it.asString } ?: emptyList()
-            if (headers.isNotEmpty()) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    headers.forEach { h -> Text(h, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = c.inkSoft) }
+        if (sections.size() == 0) EmptyText("No data for this report yet.")
+        sections.forEach { s -> ReportSection(s.asJsonObject) }
+    }
+}
+
+/** One report section: a proper aligned table for up to 4 columns, categorized cards for wider data. */
+@Composable
+private fun ReportSection(section: JsonObject) {
+    val c = MizanTheme.colors
+    val heading = section.str("heading")
+    val headers = section.getAsJsonArray("headers")?.map { it.asString } ?: emptyList()
+    val rawRows = section.getAsJsonArray("rows") ?: JsonArray()
+    // A trailing "b" in a row is the API's bold/total flag, never a visible cell.
+    val rows: List<Pair<List<String>, Boolean>> = rawRows.map { r ->
+        val cells = if (r.isJsonArray) r.asJsonArray.map { if (it.isJsonNull) "" else it.asString } else listOf(r.toString())
+        val bold = cells.lastOrNull() == "b"
+        (if (bold) cells.dropLast(1) else cells) to bold
+    }
+    if (heading.isNotBlank()) {
+        Text(heading, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = c.ink)
+        Spacer(Modifier.height(8.dp))
+    }
+    if (rows.isEmpty()) {
+        EmptyText("No entries.")
+    } else if (headers.size <= 4) {
+        ReportTable(headers, rows)
+    } else {
+        ReportCards(headers, rows)
+    }
+    Spacer(Modifier.height(16.dp))
+}
+
+private fun isMoneyCell(s: String): Boolean =
+    s.startsWith("SAR") || s.matches(Regex("^-?[\\d,]+(\\.\\d+)?%?$"))
+
+private fun isNumericColumn(index: Int, rows: List<Pair<List<String>, Boolean>>): Boolean {
+    if (index == 0) return false
+    val cells = rows.map { it.first.getOrElse(index) { "" } }.filter { it.isNotBlank() }
+    return cells.isNotEmpty() && cells.count { isMoneyCell(it) } * 2 >= cells.size
+}
+
+@Composable
+private fun ReportTable(headers: List<String>, rows: List<Pair<List<String>, Boolean>>) {
+    val c = MizanTheme.colors
+    val cols = maxOf(headers.size, rows.maxOfOrNull { it.first.size } ?: 0)
+    if (cols == 0) return
+    fun colWeight(i: Int): Float = if (i == 0) 1.5f else 1f
+    MizanCard {
+        if (headers.any { it.isNotBlank() }) {
+            Row(Modifier.fillMaxWidth()) {
+                for (i in 0 until cols) {
+                    Text(
+                        headers.getOrElse(i) { "" },
+                        fontWeight = FontWeight.Bold, fontSize = 11.5.sp, color = c.inkSoft,
+                        maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+                        textAlign = if (isNumericColumn(i, rows)) TextAlign.End else TextAlign.Start,
+                        modifier = Modifier.weight(colWeight(i)).padding(horizontal = 4.dp)
+                    )
                 }
             }
-            val rows = section.getAsJsonArray("rows") ?: JsonArray()
-            rows.forEach { r ->
-                val cells = if (r.isJsonArray) r.asJsonArray.map { if (it.isJsonNull) "" else it.asString } else listOf(r.toString())
-                Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    cells.forEachIndexed { i, cell ->
-                        Text(cell, fontSize = 12.5.sp, color = c.ink, fontWeight = if (i == cells.lastIndex && cells.size > 1) FontWeight.SemiBold else FontWeight.Normal)
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
+        }
+        rows.forEachIndexed { idx, (cells, bold) ->
+            if (bold && idx > 0) {
+                Spacer(Modifier.height(6.dp))
+                Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = if (bold) 8.dp else 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                for (i in 0 until cols) {
+                    val numeric = isNumericColumn(i, rows)
+                    Text(
+                        cells.getOrElse(i) { "" },
+                        fontSize = 12.5.sp, color = c.ink,
+                        fontWeight = if (bold || numeric) FontWeight.SemiBold else FontWeight.Normal,
+                        maxLines = if (i == 0) 2 else 1, softWrap = i == 0, overflow = TextOverflow.Ellipsis,
+                        textAlign = if (numeric) TextAlign.End else TextAlign.Start,
+                        modifier = Modifier.weight(colWeight(i)).padding(horizontal = 4.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReportCards(headers: List<String>, rows: List<Pair<List<String>, Boolean>>) {
+    val c = MizanTheme.colors
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        rows.forEach { (cells, bold) ->
+            MizanCard {
+                Text(
+                    cells.getOrElse(0) { "" },
+                    fontWeight = FontWeight.Bold, fontSize = 13.5.sp, color = c.ink,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.height(6.dp))
+                val last = maxOf(headers.size, cells.size)
+                for (i in 1 until last) {
+                    val label = headers.getOrElse(i) { "" }
+                    val value = cells.getOrElse(i) { "" }
+                    if (label.isBlank() && value.isBlank()) continue
+                    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                        Text(label, color = c.inkSoft, fontSize = 12.sp, maxLines = 1, softWrap = false)
+                        Text(
+                            value, color = c.ink, fontSize = 12.5.sp,
+                            fontWeight = if (bold) FontWeight.Bold else FontWeight.SemiBold,
+                            maxLines = 2, overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.End,
+                            modifier = Modifier.weight(1f).padding(start = 12.dp)
+                        )
                     }
                 }
             }
-            Spacer(Modifier.height(12.dp))
         }
     }
 }
