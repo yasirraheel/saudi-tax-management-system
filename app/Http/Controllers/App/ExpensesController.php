@@ -48,4 +48,13 @@ class ExpensesController extends Controller
         $expense->delete();
         return redirect()->route('app.expenses.index')->with('success', "Expense {$number} deleted.");
     }
+
+    public function markChecked(string $number)
+    {
+        $expense = Expense::where('company_id', CurrentCompany::id())->where('number', $number)->firstOrFail();
+        if ($expense->status === 'VAT check') {
+            $expense->update(['status' => 'Posted']);
+        }
+        return redirect()->route('app.expenses.index')->with('success', "Expense {$number} checked and posted. The sidebar counter has been updated.");
+    }
 }

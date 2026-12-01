@@ -4,6 +4,7 @@ namespace App\Http\Controllers\App;
 
 use App\Http\Controllers\Controller;
 use App\Models\BankAccount;
+use App\Models\BankTransaction;
 use App\Models\Bill;
 use App\Models\Invoice;
 use App\Models\Payment;
@@ -89,6 +90,17 @@ class PaymentsController extends Controller
         $doc->increment('amount_paid', $data['amount']);
         if ($account) {
             $account->increment('balance', $payment->type === 'received' ? $data['amount'] : -$data['amount']);
+            // The payment also lands in the account as an already matched
+            // line, so the book balance always equals opening + counted
+            // lines, and a statement import can match against it later.
+            BankTransaction::create([
+                'bank_account_id' => $account->id, 'date' => $data['date'],
+                'description' => ($payment->type === 'received' ? 'Payment received' : 'Payment made').' · '.$doc->number.' · '.($doc->contact->name ?? ''),
+                'amount' => $payment->type === 'received' ? $data['amount'] : -$data['amount'],
+                'category' => $payment->type === 'received' ? 'Customer Payment' : 'Supplier Payment',
+                'source' => 'payment', 'counted' => true,
+                'matched_ref' => $doc->number, 'payment_id' => $payment->id,
+            ]);
         }
         $doc->refresh();
         $doc->refreshStatus();
@@ -105,6 +117,7 @@ class PaymentsController extends Controller
         }
         if ($payment->bankAccount) {
             $payment->bankAccount->increment('balance', $payment->type === 'received' ? -$payment->amount : $payment->amount);
+            BankTransaction::where('payment_id', $payment->id)->delete();
         }
         $payment->delete();
         if ($doc) {

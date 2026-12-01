@@ -36,7 +36,7 @@ class AppServiceProvider extends ServiceProvider
                     'scansQuota' => $quota,
                     'meterPct' => $quota > 0 ? min(100, (int) round($used / $quota * 100)) : 0,
                     'expenseChecks' => \App\Models\Expense::where('company_id', $company->id)->where('status', 'VAT check')->count(),
-                    'unmatchedLines' => \App\Models\BankTransaction::whereIn('bank_account_id', \App\Models\BankAccount::where('company_id', $company->id)->pluck('id'))->whereNull('matched_ref')->count(),
+                    'unmatchedLines' => \App\Models\BankTransaction::whereIn('bank_account_id', \App\Models\BankAccount::where('company_id', $company->id)->pluck('id'))->whereNull('matched_ref')->whereNull('category')->count(),
                 ]);
             } catch (\Throwable $e) {
                 // Database not ready yet; the view falls back to its defaults.
