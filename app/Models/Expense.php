@@ -8,4 +8,5 @@ class Expense extends Model
 {
     protected $table = 'expenses';
     protected $guarded = [];
+    public function tax() { return $this->belongsTo(Tax::class); }
 }

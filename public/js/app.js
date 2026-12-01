@@ -155,3 +155,19 @@ showFlash=function(type,title,msg){
 };
 var savedLang='en'; try{ savedLang=localStorage.getItem('mizan-lang')||'en'; }catch(e){}
 setLang(savedLang==='ar'?'ar':'en');
+
+/* Sidebar scroll: keep position across pages and keep the active item in view, no jumps */
+(function(){
+  var body=document.querySelector('.side-body'); if(!body) return;
+  var KEY='mizan-side-scroll';
+  try{ var saved=sessionStorage.getItem(KEY); if(saved!==null){ body.scrollTop=parseInt(saved,10)||0; } }catch(e){}
+  var on=body.querySelector('.ni.on');
+  if(on){
+    var br=body.getBoundingClientRect(), or=on.getBoundingClientRect();
+    if(or.top<br.top+4){ body.scrollTop-= (br.top+4-or.top); }
+    else if(or.bottom>br.bottom-4){ body.scrollTop+= (or.bottom-br.bottom+4); }
+  }
+  var t=null;
+  body.addEventListener('scroll',function(){ clearTimeout(t); t=setTimeout(function(){ try{ sessionStorage.setItem(KEY,String(body.scrollTop)); }catch(e){} },80); },{passive:true});
+  body.querySelectorAll('a.ni').forEach(function(a){ a.addEventListener('click',function(){ try{ sessionStorage.setItem(KEY,String(body.scrollTop)); }catch(e){} }); });
+})();

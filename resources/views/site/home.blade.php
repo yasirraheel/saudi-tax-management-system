@@ -56,5 +56,4 @@
   </div>
 </div>
 </div>
-<script>window.addEventListener('DOMContentLoaded',function(){ setTimeout(function(){ showFlash('success', 'Welcome back, Ahmed', '3 documents are waiting in your review queue.'); },700); });</script>
 @endsection

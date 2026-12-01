@@ -4,6 +4,7 @@ namespace App\Http\Controllers\App;
 
 use App\Http\Controllers\Controller;
 use App\Models\Expense;
+use App\Models\Tax;
 use App\Support\CurrentCompany;
 use Illuminate\Http\Request;
 
@@ -22,20 +23,21 @@ class ExpensesController extends Controller
 
     public function create()
     {
-        return view('app.expenses.create');
+        return view('app.expenses.create', ['taxes' => Tax::where('company_id', CurrentCompany::id())->where('is_active', true)->orderByDesc('is_default')->get()]);
     }
 
     public function store(Request $request)
     {
         $cid = CurrentCompany::id();
         $gross = (float) $request->input('gross', 0);
-        $rate = (float) $request->input('vat_rate', 0);
+        $tax = Tax::where('company_id', $cid)->find($request->input('tax_id'));
+        $rate = $tax ? (float) $tax->rate : 0;
         $net = $rate > 0 ? round($gross / (1 + $rate / 100), 2) : $gross;
         $number = 'EXP-'.(1043 + Expense::where('company_id', $cid)->count());
         Expense::create([
             'company_id' => $cid, 'number' => $number, 'paid_to' => $request->input('contact', 'Unknown'),
             'date' => $request->input('date', now()->toDateString()), 'category' => $request->input('category', 'Other'),
-            'net' => $net, 'vat_amount' => $gross - $net, 'gross' => $gross, 'status' => 'Posted',
+            'net' => $net, 'vat_amount' => $gross - $net, 'tax_id' => $tax?->id, 'gross' => $gross, 'status' => 'Posted',
         ]);
         return redirect()->route('app.expenses.index')->with('success', "Expense {$number} saved.");
     }

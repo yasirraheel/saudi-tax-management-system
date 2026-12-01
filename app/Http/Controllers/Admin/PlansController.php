@@ -17,6 +17,23 @@ class PlansController extends Controller
         return view('admin.plans.index', ['plans' => $plans]);
     }
 
+    public function create() { return view('admin.plans.create'); }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:40|unique:plans,name', 'price' => 'required|integer|min:0',
+            'companies' => 'required|integer|min:0', 'users' => 'required|integer|min:0', 'scans' => 'required|integer|min:0',
+        ]);
+        $features = collect(explode("\n", (string) $request->input('features', '')))->map(fn ($f) => trim($f))->filter()->values()->all();
+        Plan::create([
+            'name' => $data['name'], 'price' => $data['price'],
+            'companies_limit' => $data['companies'], 'users_limit' => $data['users'], 'scans_quota' => $data['scans'],
+            'features' => json_encode($features),
+        ]);
+        return redirect()->route('admin.plans.index')->with('success', 'Plan created. It is live on the pricing page and in the app.');
+    }
+
     public function edit(string $name)
     {
         return view('admin.plans.edit', ['plan' => Plan::where('name', $name)->firstOrFail()]);

@@ -13,7 +13,7 @@
         </div>
         <div class="grid2">
           <div class="field"><label>Total paid (SAR, incl. VAT)</label><input class="input" type="number" name="gross" min="0" step="0.01"></div>
-          <div class="field"><label>VAT treatment</label><select name="vat_rate"><option value="15">VAT included at 15%</option><option value="0">No VAT</option></select></div>
+          <div class="field"><label>Tax</label><select name="tax_id">@foreach($taxes as $t)<option value="{{ $t->id }}" {{ $t->is_default ? 'selected' : '' }}>{{ $t->name }} ({{ rtrim(rtrim(number_format($t->rate, 2), '0'), '.') }}%)</option>@endforeach</select></div>
         </div>
         <div class="field"><label>Receipt</label><input class="input" type="file" name="receipt"></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-o" type="submit">Save expense</button><a class="btn btn-line" href="{{ route('app.expenses.index') }}">Cancel</a></div>

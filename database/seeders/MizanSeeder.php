@@ -12,6 +12,7 @@ use App\Models\Invoice;
 use App\Models\JournalEntry;
 use App\Models\Plan;
 use App\Models\SiteSetting;
+use App\Models\Tax;
 use App\Models\User;
 use App\Models\VatReturn;
 use Illuminate\Database\Seeder;
@@ -39,12 +40,19 @@ class MizanSeeder extends Seeder
         $stc = Contact::create(['company_id' => $alNoor->id, 'name' => 'Saudi Telecom', 'type' => 'Supplier', 'vat_number' => '300100200300003', 'email' => 'billing@stc.sa']);
 
         // Demo fixture: sales 20,000 + VAT 3,000 = 23,000. Purchases 12,000 + VAT 1,800 = 13,800. Net VAT due 1,200.
-        Invoice::create(['company_id' => $alNoor->id, 'contact_id' => $riyadh->id, 'number' => 'INV-2087', 'date' => '2026-09-28', 'net' => 20000, 'vat_rate' => 15, 'vat_amount' => 3000, 'gross' => 23000, 'status' => 'Draft']);
-        Invoice::create(['company_id' => $alNoor->id, 'contact_id' => $riyadh->id, 'number' => 'INV-2086', 'date' => '2026-09-21', 'net' => 8400, 'vat_rate' => 15, 'vat_amount' => 1260, 'gross' => 9660, 'status' => 'Ready to post']);
-        Bill::create(['company_id' => $alNoor->id, 'contact_id' => $gulf->id, 'number' => 'BILL-331', 'date' => '2026-09-25', 'net' => 12000, 'vat_rate' => 15, 'vat_amount' => 1800, 'gross' => 13800, 'status' => 'Ready to post']);
-        Bill::create(['company_id' => $alNoor->id, 'contact_id' => $stc->id, 'number' => 'BILL-330', 'date' => '2026-09-18', 'net' => 2400, 'vat_rate' => 15, 'vat_amount' => 360, 'gross' => 2760, 'status' => 'Posted']);
-        Expense::create(['company_id' => $alNoor->id, 'number' => 'EXP-1042', 'paid_to' => 'Saudi Telecom', 'date' => '2026-09-27', 'category' => 'Utilities', 'net' => 1000, 'vat_amount' => 150, 'gross' => 1150, 'status' => 'VAT check']);
-        Expense::create(['company_id' => $alNoor->id, 'number' => 'EXP-1041', 'paid_to' => 'Office Depot KSA', 'date' => '2026-09-20', 'category' => 'Office supplies', 'net' => 640, 'vat_amount' => 96, 'gross' => 736, 'status' => 'Posted']);
+        $alNoorVat = Tax::create(['company_id' => $alNoor->id, 'name' => 'VAT 15%', 'rate' => 15, 'category' => 'standard', 'is_default' => true]);
+        Tax::create(['company_id' => $alNoor->id, 'name' => 'Zero rated', 'rate' => 0, 'category' => 'zero']);
+        Tax::create(['company_id' => $alNoor->id, 'name' => 'Exempt', 'rate' => 0, 'category' => 'exempt']);
+        Tax::create(['company_id' => $jeddah->id, 'name' => 'VAT 15%', 'rate' => 15, 'category' => 'standard', 'is_default' => true]);
+        Tax::create(['company_id' => $jeddah->id, 'name' => 'Zero rated', 'rate' => 0, 'category' => 'zero']);
+        Tax::create(['company_id' => $jeddah->id, 'name' => 'Exempt', 'rate' => 0, 'category' => 'exempt']);
+
+        Invoice::create(['company_id' => $alNoor->id, 'contact_id' => $riyadh->id, 'number' => 'INV-2087', 'date' => '2026-09-28', 'net' => 20000, 'vat_rate' => 15, 'tax_id' => $alNoorVat->id, 'vat_amount' => 3000, 'gross' => 23000, 'status' => 'Draft']);
+        Invoice::create(['company_id' => $alNoor->id, 'contact_id' => $riyadh->id, 'number' => 'INV-2086', 'date' => '2026-09-21', 'net' => 8400, 'vat_rate' => 15, 'tax_id' => $alNoorVat->id, 'vat_amount' => 1260, 'gross' => 9660, 'status' => 'Ready to post']);
+        Bill::create(['company_id' => $alNoor->id, 'contact_id' => $gulf->id, 'number' => 'BILL-331', 'date' => '2026-09-25', 'net' => 12000, 'vat_rate' => 15, 'tax_id' => $alNoorVat->id, 'vat_amount' => 1800, 'gross' => 13800, 'status' => 'Ready to post']);
+        Bill::create(['company_id' => $alNoor->id, 'contact_id' => $stc->id, 'number' => 'BILL-330', 'date' => '2026-09-18', 'net' => 2400, 'vat_rate' => 15, 'tax_id' => $alNoorVat->id, 'vat_amount' => 360, 'gross' => 2760, 'status' => 'Posted']);
+        Expense::create(['company_id' => $alNoor->id, 'number' => 'EXP-1042', 'paid_to' => 'Saudi Telecom', 'date' => '2026-09-27', 'category' => 'Utilities', 'tax_id' => $alNoorVat->id, 'net' => 1000, 'vat_amount' => 150, 'gross' => 1150, 'status' => 'VAT check']);
+        Expense::create(['company_id' => $alNoor->id, 'number' => 'EXP-1041', 'paid_to' => 'Office Depot KSA', 'date' => '2026-09-20', 'category' => 'Office supplies', 'tax_id' => $alNoorVat->id, 'net' => 640, 'vat_amount' => 96, 'gross' => 736, 'status' => 'Posted']);
 
         $account = BankAccount::create(['company_id' => $alNoor->id, 'bank_name' => 'Al Rajhi Bank', 'account_last4' => '4417', 'balance' => 184250]);
         BankTransaction::create(['bank_account_id' => $account->id, 'date' => '2026-09-29', 'description' => 'Transfer from Riyadh Retail Co', 'amount' => 23000, 'matched_ref' => 'INV-2087']);

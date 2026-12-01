@@ -4,9 +4,9 @@
 @php($chip = ['Posted' => 'chip-n', 'Ready to post' => 'chip-n', 'Draft' => 'chip-c', 'VAT check' => 'chip-o', 'Active' => 'chip-n', 'Trial' => 'chip-c', 'Suspended' => 'chip-o', 'Invited' => 'chip-c'])
       <div class="page-head"><div><h2>Users</h2><p>Every user across every tenant.</p></div></div>
       <div class="card"><div class="tbl-wrap"><table class="data">
-        <tr><th>Name</th><th>Email</th><th>Company</th><th>Role</th><th>Status</th></tr>
+        <tr><th>Name</th><th>Email</th><th>Company</th><th>Role</th><th>Status</th><th></th></tr>
         @foreach($users as $u)
-        <tr><td><b>{{ $u['name'] }}</b></td><td>{{ $u['email'] }}</td><td>{{ $u['company'] }}</td><td>{{ $u['role'] }}</td><td><span class="chip {{ $chip[$u['status']] ?? 'chip-c' }}">{{ $u['status'] }}</span></td></tr>
+        <tr><td><b>{{ $u['name'] }}</b></td><td>{{ $u['email'] }}</td><td>{{ $u['company'] }}</td><td>{{ $u['role'] }}</td><td><span class="chip {{ $chip[$u['status']] ?? 'chip-c' }}">{{ $u['status'] }}</span></td><td class="num"><a href="{{ route('admin.users.edit', $u['id']) }}">Edit</a></td></tr>
         @endforeach
       </table></div></div>
 

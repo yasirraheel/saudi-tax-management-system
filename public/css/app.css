@@ -514,3 +514,47 @@ html[data-theme="light"] .mini{background:var(--surface2);border-color:var(--lin
 html[data-theme="light"] .mini b{color:var(--ink)}
 html[data-theme="light"] .meter{background:var(--line)}
 html[data-theme="light"] .side-foot{border-top-color:var(--line)}
+
+/* ===== BATCH 2: reports, VAT summary, contact, auth light ===== */
+.rep-card{display:flex;flex-direction:column}
+.rep-fig{margin:12px 0 14px;display:flex;flex-direction:column;gap:2px}
+.rep-fig b{font-size:22px}
+.rep-fig span{color:var(--muted);font-size:12.5px}
+.rep-actions{display:flex;gap:10px;margin-top:auto}
+.rep-meta{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:13px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:6px}
+.rep-meta b{color:var(--ink)}
+.rep-note{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:12px}
+.vatbox .vb-rows{margin:16px 0 4px}
+.vatbox .vb-row{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.25);font-size:14px}
+.vatbox .vb-check{list-style:none;margin:14px 0 18px;display:grid;gap:7px;font-size:13.5px}
+.vatbox .vb-check li{padding-left:24px;position:relative}
+.vatbox .vb-check li::before{content:"";position:absolute;left:0;top:1px;width:15px;height:15px;border-radius:50%;background:rgba(255,255,255,.22) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4'%3E%3Cpath d='M5 13l4 4 10-11'/%3E%3C/svg%3E") center/9px no-repeat}
+.vatbox a.btn{background:#fff;color:var(--cyan-d)}
+.contact-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:20px;align-items:start}
+.cinfo{background:linear-gradient(150deg,var(--navy) 55%,#04503a);color:#fff;border-radius:20px;padding:28px;position:relative;overflow:hidden}
+.cinfo::after{content:"";position:absolute;inset:auto -70px -90px auto;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(4,231,98,.35),transparent 70%)}
+.cinfo h3{color:#fff;font-size:21px}
+.cinfo-sub{color:#cfe3d8;margin:6px 0 18px}
+.crow{display:flex;flex-direction:column;gap:2px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.16);position:relative;z-index:1}
+.crow span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#9fc6ae}
+.crow b{font-size:15.5px}
+.cnote{margin-top:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:12px 14px;font-size:13.5px;position:relative;z-index:1}
+@media(max-width:900px){.contact-grid{grid-template-columns:1fr}}
+html[data-theme="light"] .auth-visual{background:linear-gradient(155deg,#fdfdf4,#e9f7ec 55%,#d9f0e2);color:var(--ink)}
+html[data-theme="light"] .auth-visual::before{background-image:repeating-linear-gradient(115deg,rgba(4,60,35,.16) 0 26px,transparent 26px 52px)}
+html[data-theme="light"] .auth-visual::after{background:radial-gradient(circle,rgba(0,161,228,.28),transparent 70%)}
+html[data-theme="light"] .auth-visual .logo{color:var(--ink)}
+html[data-theme="light"] .auth-visual .logo small{color:var(--muted)}
+html[data-theme="light"] .auth-mid p{color:var(--ink2)}
+html[data-theme="light"] .auth-mid h1 em{color:#078647}
+html[data-theme="light"] .auth-mock{background:#fff;border-color:var(--line);box-shadow:0 18px 36px rgba(20,50,35,.14)}
+html[data-theme="light"] .auth-mock .mrow{border-top-color:var(--line)}
+html[data-theme="light"] .auth-stats div b{color:var(--ink)}
+html[data-theme="light"] .auth-stats div span{color:var(--muted)}
+html[data-theme="light"] .auth-quote{color:var(--ink2)}
+html[data-theme="light"] .auth-quote span{color:var(--muted)}
+.field input{width:100%;background:var(--surface);border:1.5px solid var(--line2);border-radius:11px;padding:11px 13px;font:inherit;font-size:14px;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.field input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(4,231,98,.25)}
+html[data-theme="light"] .auth-visual .logo small{color:#5c7264}
+html[data-theme="light"] .auth-visual .auth-quote span{color:#41604e;font-weight:600}
+html[data-theme="light"] .auth-visual .auth-stats div span{color:#5c7264}

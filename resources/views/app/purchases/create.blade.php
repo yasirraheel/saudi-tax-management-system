@@ -9,7 +9,7 @@
         <div class="field"><label>Supplier</label><select name="contact_id">@foreach($contacts as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select></div>
         <div class="grid2">
           <div class="field"><label>Bill date</label><input class="input" type="date" name="date" value="2026-10-01"></div>
-          <div class="field"><label>VAT treatment</label><select name="vat_rate"><option value="15">Standard rated 15%</option><option value="0">Zero rated 0%</option><option value="exempt">Exempt</option></select></div>
+          <div class="field"><label>Tax</label><select name="tax_id">@foreach($taxes as $t)<option value="{{ $t->id }}" {{ $t->is_default ? 'selected' : '' }}>{{ $t->name }} ({{ rtrim(rtrim(number_format($t->rate, 2), '0'), '.') }}%)</option>@endforeach</select></div>
         </div>
         <div class="field"><label>Net amount (SAR)</label><input class="input" type="number" name="net" min="0" step="0.01"></div>
         <div class="field"><label>Notes</label><textarea class="input" name="notes" rows="3"></textarea></div>
