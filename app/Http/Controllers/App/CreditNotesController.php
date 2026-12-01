@@ -10,6 +10,7 @@ use App\Models\Invoice;
 use App\Models\Item;
 use App\Models\Tax;
 use App\Support\CurrentCompany;
+use App\Support\Poster;
 use App\Support\DocumentCalculator;
 use Illuminate\Http\Request;
 
@@ -91,6 +92,7 @@ class CreditNotesController extends Controller
                 $this->applyToInvoice($note, $invoice, min($invoice->balanceDue(), $note->balance()));
             }
         }
+        Poster::creditNote($note);
         return redirect()->route('app.credit-notes.show', $number)->with('success', "Credit note {$number} created.");
     }
 
@@ -124,6 +126,7 @@ class CreditNotesController extends Controller
     public function destroy(string $number)
     {
         $note = CreditNote::with('applications.invoice')->where('company_id', CurrentCompany::id())->where('number', $number)->firstOrFail();
+        Poster::unpost('credit_note', $note->id);
         foreach ($note->applications as $app) {
             $app->invoice->decrement('credit_applied', $app->amount);
             $app->invoice->refresh();

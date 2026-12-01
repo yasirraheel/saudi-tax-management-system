@@ -2,13 +2,24 @@
 @section('title', 'Accounting - Mizan')
 @section('content')
 
-      <div class="page-head"><div><h2>Accounting</h2><p>The double entry journal behind every screen. Debits always equal credits.</p></div></div>
-      <div class="card"><h3>Journal · September 2026</h3><div class="tbl-wrap"><table class="data">
-        <tr><th>Date</th><th>Reference</th><th>Account</th><th>Debit</th><th>Credit</th></tr>
-        @foreach($journal as $j)
-        <tr><td>{{ $j['date'] }}</td><td><b>{{ $j['ref'] }}</b></td><td>{{ $j['account'] }}</td><td class="num">{{ $j['debit'] ? 'SAR '.number_format($j['debit']) : '' }}</td><td class="num">{{ $j['credit'] ? 'SAR '.number_format($j['credit']) : '' }}</td></tr>
-        @endforeach
-        <tr><td colspan="3"><b>Total</b></td><td class="num"><b>SAR {{ number_format($totalDebit) }}</b></td><td class="num"><b>SAR {{ number_format($totalCredit) }}</b></td></tr>
+      <div class="page-head"><div><h2>Accounting</h2><p>The double entry ledger behind every screen. Every invoice, bill, expense, payment and credit posts here on its own, and manual journals must balance before they save.</p></div></div>
+      <div class="kpis">
+        <div class="kpi"><div class="lbl">Chart accounts</div><div class="val num">{{ $accountCount }}</div><div class="sub">Saudi default chart plus your own</div></div>
+        <div class="kpi"><div class="lbl">Journal entries</div><div class="val num">{{ $entryCount }}</div><div class="sub">{{ $manualCount }} manual, the rest posted by documents</div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3 style="margin-top:0">Chart of Accounts</h3><p style="color:var(--muted)">Every account with its live balance from the journal, and a ledger behind each one.</p><a class="btn btn-green btn-sm" href="{{ route('app.accounting.accounts') }}">Open the chart</a></div>
+        <div class="card"><h3 style="margin-top:0">Manual Journals</h3><p style="color:var(--muted)">Adjustments and corrections in your own words. Debits must equal credits, like Zoho.</p><a class="btn btn-green btn-sm" href="{{ route('app.accounting.journals') }}">Open journals</a> <a class="btn btn-line btn-sm" href="{{ route('app.accounting.journals.create') }}">+ New journal</a></div>
+        <div class="card"><h3 style="margin-top:0">Trial Balance</h3><p style="color:var(--muted)">Every account on one page. If the two sides match, the books are in balance.</p><a class="btn btn-green btn-sm" href="{{ route('app.accounting.trial-balance') }}">Open trial balance</a></div>
+        <div class="card"><h3 style="margin-top:0">Taxes</h3><p style="color:var(--muted)">Your VAT rates and categories, used by documents and the VAT return.</p><a class="btn btn-green btn-sm" href="{{ route('app.taxes.index') }}">Open taxes</a></div>
+      </div>
+      <div class="card" style="margin-top:16px"><h3 style="margin-top:0">Latest journal entries</h3><div class="tbl-wrap"><table class="data">
+        <tr><th>Date</th><th>Journal</th><th>Source</th><th>Debit</th><th>Credit</th></tr>
+        @forelse($entries as $e)
+        <tr><td>{{ $e->date->format('d M Y') }}</td><td><a href="{{ route('app.accounting.journals.show', $e->number) }}"><b>{{ $e->number }}</b></a><br><span style="color:var(--muted)">{{ $e->notes }}</span></td><td><span class="chip {{ $e->source === 'manual' ? 'chip-o' : 'chip-n' }}">{{ $e->sourceLabel() }}</span></td><td class="num">SAR {{ number_format($e->totalDebit(), 2) }}</td><td class="num">SAR {{ number_format($e->totalCredit(), 2) }}</td></tr>
+        @empty
+        <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px">No journal entries yet. Create an invoice or a manual journal and the first entry appears here.</td></tr>
+        @endforelse
       </table></div></div>
 
 @endsection

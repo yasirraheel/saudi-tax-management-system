@@ -73,20 +73,25 @@ class MizanSeeder extends Seeder
         $bill330->lines()->createMany([
             ['description' => 'Monthly business fibre line', 'quantity' => 1, 'rate' => 2400, 'tax_id' => $alNoorVat->id, 'tax_rate' => 15, 'net_amount' => 2400, 'tax_amount' => 360, 'total_amount' => 2760, 'sort' => 0],
         ]);
-        Expense::create(['company_id' => $alNoor->id, 'number' => 'EXP-1042', 'paid_to' => 'Saudi Telecom', 'date' => '2026-09-27', 'category' => 'Utilities', 'tax_id' => $alNoorVat->id, 'net' => 1000, 'vat_amount' => 150, 'gross' => 1150, 'status' => 'VAT check']);
-        Expense::create(['company_id' => $alNoor->id, 'number' => 'EXP-1041', 'paid_to' => 'Office Depot KSA', 'date' => '2026-09-20', 'category' => 'Office supplies', 'tax_id' => $alNoorVat->id, 'net' => 640, 'vat_amount' => 96, 'gross' => 736, 'status' => 'Posted']);
+        $exp1042 = Expense::create(['company_id' => $alNoor->id, 'number' => 'EXP-1042', 'paid_to' => 'Saudi Telecom', 'date' => '2026-09-27', 'category' => 'Utilities', 'tax_id' => $alNoorVat->id, 'net' => 1000, 'vat_amount' => 150, 'gross' => 1150, 'status' => 'VAT check']);
+        $exp1041 = Expense::create(['company_id' => $alNoor->id, 'number' => 'EXP-1041', 'paid_to' => 'Office Depot KSA', 'date' => '2026-09-20', 'category' => 'Office supplies', 'tax_id' => $alNoorVat->id, 'net' => 640, 'vat_amount' => 96, 'gross' => 736, 'status' => 'Posted']);
 
         $account = BankAccount::create(['company_id' => $alNoor->id, 'bank_name' => 'Al Rajhi Bank', 'account_last4' => '4417', 'balance' => 184250, 'type' => 'Bank', 'opening_balance' => 168630]);
         BankTransaction::create(['bank_account_id' => $account->id, 'date' => '2026-09-29', 'description' => 'Transfer from Riyadh Retail Co', 'amount' => 23000, 'matched_ref' => 'INV-2087']);
         BankTransaction::create(['bank_account_id' => $account->id, 'date' => '2026-09-26', 'description' => 'POS settlement batch 441', 'amount' => 6420]);
         BankTransaction::create(['bank_account_id' => $account->id, 'date' => '2026-09-24', 'description' => 'Gulf Supplies payment', 'amount' => -13800, 'matched_ref' => 'BILL-331']);
 
-        JournalEntry::create(['company_id' => $alNoor->id, 'date' => '2026-09-28', 'ref' => 'INV-2087', 'account' => 'Accounts Receivable', 'debit' => 23000, 'credit' => 0]);
-        JournalEntry::create(['company_id' => $alNoor->id, 'date' => '2026-09-28', 'ref' => 'INV-2087', 'account' => 'Sales Revenue', 'debit' => 0, 'credit' => 20000]);
-        JournalEntry::create(['company_id' => $alNoor->id, 'date' => '2026-09-28', 'ref' => 'INV-2087', 'account' => 'Output VAT', 'debit' => 0, 'credit' => 3000]);
-        JournalEntry::create(['company_id' => $alNoor->id, 'date' => '2026-09-25', 'ref' => 'BILL-331', 'account' => 'Purchases', 'debit' => 12000, 'credit' => 0]);
-        JournalEntry::create(['company_id' => $alNoor->id, 'date' => '2026-09-25', 'ref' => 'BILL-331', 'account' => 'Input VAT', 'debit' => 1800, 'credit' => 0]);
-        JournalEntry::create(['company_id' => $alNoor->id, 'date' => '2026-09-25', 'ref' => 'BILL-331', 'account' => 'Accounts Payable', 'debit' => 0, 'credit' => 13800]);
+        // Part 4: the Saudi chart for both companies, the bank account's
+        // chart link, and the real ledger postings behind the demo
+        // documents (INV-2087 stays a draft, so it posts nothing yet).
+        \App\Support\ChartDefaults::seedFor($alNoor->id);
+        \App\Support\ChartDefaults::seedFor($jeddah->id);
+        \App\Support\ChartDefaults::chartForBank($account);
+        \App\Support\Poster::invoice($inv2086);
+        \App\Support\Poster::bill($bill331);
+        \App\Support\Poster::bill($bill330);
+        \App\Support\Poster::expense($exp1042);
+        \App\Support\Poster::expense($exp1041);
 
         VatReturn::create(['company_id' => $alNoor->id, 'period' => 'Q3 2026', 'output_vat' => 3000, 'input_vat' => 1800, 'net_due' => 1200, 'status' => 'Prepared']);
 

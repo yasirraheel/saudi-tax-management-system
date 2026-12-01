@@ -9,6 +9,7 @@ use App\Models\Bill;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Support\CurrentCompany;
+use App\Support\Poster;
 use Illuminate\Http\Request;
 
 class PaymentsController extends Controller
@@ -104,6 +105,7 @@ class PaymentsController extends Controller
         }
         $doc->refresh();
         $doc->refreshStatus();
+        Poster::payment($payment);
         $route = $kind === 'invoice' ? route('app.sales.show', $doc->number) : route('app.purchases.show', $doc->number);
         return redirect($route)->with('success', 'Payment of SAR '.number_format($data['amount'], 2)." recorded for {$doc->number}.");
     }
@@ -119,6 +121,7 @@ class PaymentsController extends Controller
             $payment->bankAccount->increment('balance', $payment->type === 'received' ? -$payment->amount : $payment->amount);
             BankTransaction::where('payment_id', $payment->id)->delete();
         }
+        Poster::unpost('payment', $payment->id);
         $payment->delete();
         if ($doc) {
             $doc->refresh();

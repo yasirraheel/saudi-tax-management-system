@@ -34,17 +34,19 @@ class ExpensesController extends Controller
         $rate = $tax ? (float) $tax->rate : 0;
         $net = $rate > 0 ? round($gross / (1 + $rate / 100), 2) : $gross;
         $number = 'EXP-'.(1043 + Expense::where('company_id', $cid)->count());
-        Expense::create([
+        $expense = Expense::create([
             'company_id' => $cid, 'number' => $number, 'paid_to' => $request->input('contact', 'Unknown'),
             'date' => $request->input('date', now()->toDateString()), 'category' => $request->input('category', 'Other'),
             'net' => $net, 'vat_amount' => $gross - $net, 'tax_id' => $tax?->id, 'gross' => $gross, 'status' => 'Posted',
         ]);
+        \App\Support\Poster::expense($expense);
         return redirect()->route('app.expenses.index')->with('success', "Expense {$number} saved.");
     }
 
     public function destroy(string $number)
     {
         $expense = \App\Models\Expense::where('company_id', CurrentCompany::id())->where('number', $number)->firstOrFail();
+        \App\Support\Poster::unpost('expense', $expense->id);
         $expense->delete();
         return redirect()->route('app.expenses.index')->with('success', "Expense {$number} deleted.");
     }

@@ -18,6 +18,8 @@ class CompanyProvisioner
         Tax::create(['company_id' => $company->id, 'name' => 'Zero rated', 'rate' => 0, 'category' => 'zero']);
         Tax::create(['company_id' => $company->id, 'name' => 'Exempt', 'rate' => 0, 'category' => 'exempt']);
 
-        BankAccount::create(['company_id' => $company->id, 'bank_name' => 'Petty Cash', 'account_last4' => null, 'balance' => 0, 'type' => 'Cash', 'opening_balance' => 0]);
+        ChartDefaults::seedFor($company->id);
+        $petty = BankAccount::create(['company_id' => $company->id, 'bank_name' => 'Petty Cash', 'account_last4' => null, 'balance' => 0, 'type' => 'Cash', 'opening_balance' => 0]);
+        ChartDefaults::chartForBank($petty);
     }
 }

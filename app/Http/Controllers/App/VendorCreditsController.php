@@ -10,6 +10,7 @@ use App\Models\Tax;
 use App\Models\VendorCredit;
 use App\Models\VendorCreditApplication;
 use App\Support\CurrentCompany;
+use App\Support\Poster;
 use App\Support\DocumentCalculator;
 use Illuminate\Http\Request;
 
@@ -84,6 +85,7 @@ class VendorCreditsController extends Controller
                 $this->applyToBill($credit, $bill, min($bill->balanceDue(), $credit->balance()));
             }
         }
+        Poster::vendorCredit($credit);
         return redirect()->route('app.vendor-credits.show', $number)->with('success', "Vendor credit {$number} created.");
     }
 
@@ -117,6 +119,7 @@ class VendorCreditsController extends Controller
     public function destroy(string $number)
     {
         $credit = VendorCredit::with('applications.bill')->where('company_id', CurrentCompany::id())->where('number', $number)->firstOrFail();
+        Poster::unpost('vendor_credit', $credit->id);
         foreach ($credit->applications as $app) {
             $app->bill->decrement('credit_applied', $app->amount);
             $app->bill->refresh();

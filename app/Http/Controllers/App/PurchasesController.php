@@ -8,6 +8,7 @@ use App\Models\Contact;
 use App\Models\Item;
 use App\Models\Tax;
 use App\Support\CurrentCompany;
+use App\Support\Poster;
 use App\Support\DocumentCalculator;
 use Illuminate\Http\Request;
 
@@ -60,6 +61,7 @@ class PurchasesController extends Controller
             'status' => $request->input('action') === 'open' ? 'Open' : 'Draft',
         ]);
         $bill->lines()->createMany($totals['lines']);
+        Poster::bill($bill);
         $msg = $bill->status === 'Open' ? "Bill {$number} saved as open." : "Bill {$number} saved as draft.";
         return redirect()->route('app.purchases.show', $number)->with('success', $msg);
     }
@@ -117,6 +119,7 @@ class PurchasesController extends Controller
         $bill->lines()->delete();
         $bill->lines()->createMany($totals['lines']);
         $bill->refreshStatus();
+        Poster::bill($bill->fresh());
         return redirect()->route('app.purchases.show', $number)->with('success', 'Bill updated successfully.');
     }
 
@@ -125,6 +128,7 @@ class PurchasesController extends Controller
         $bill = Bill::where('company_id', CurrentCompany::id())->where('number', $number)->firstOrFail();
         if ($bill->status === 'Draft') {
             $bill->update(['status' => 'Open']);
+            Poster::bill($bill->fresh());
         }
         return redirect()->route('app.purchases.show', $number)->with('success', "Bill {$number} marked as open.");
     }
@@ -132,6 +136,7 @@ class PurchasesController extends Controller
     public function destroy(string $number)
     {
         $bill = Bill::where('company_id', CurrentCompany::id())->where('number', $number)->firstOrFail();
+        Poster::unpost('bill', $bill->id);
         $bill->delete();
         return redirect()->route('app.purchases.index')->with('success', "Bill {$number} deleted.");
     }

@@ -8,6 +8,7 @@ use App\Models\Invoice;
 use App\Models\Item;
 use App\Models\Tax;
 use App\Support\CurrentCompany;
+use App\Support\Poster;
 use App\Support\DocumentCalculator;
 use Illuminate\Http\Request;
 
@@ -66,6 +67,7 @@ class SalesController extends Controller
             'status' => $request->input('action') === 'send' ? 'Sent' : 'Draft',
         ]);
         $invoice->lines()->createMany($totals['lines']);
+        Poster::invoice($invoice);
         $msg = $invoice->status === 'Sent' ? "Invoice {$number} saved and marked as sent." : "Invoice {$number} saved as draft.";
         return redirect()->route('app.sales.show', $number)->with('success', $msg);
     }
@@ -127,6 +129,7 @@ class SalesController extends Controller
         $invoice->lines()->delete();
         $invoice->lines()->createMany($totals['lines']);
         $invoice->refreshStatus();
+        Poster::invoice($invoice->fresh());
         return redirect()->route('app.sales.show', $number)->with('success', 'Invoice updated successfully.');
     }
 
@@ -135,6 +138,7 @@ class SalesController extends Controller
         $invoice = Invoice::where('company_id', CurrentCompany::id())->where('number', $number)->firstOrFail();
         if ($invoice->status === 'Draft') {
             $invoice->update(['status' => 'Sent']);
+            Poster::invoice($invoice->fresh());
         }
         return redirect()->route('app.sales.show', $number)->with('success', "Invoice {$number} marked as sent.");
     }
@@ -142,6 +146,7 @@ class SalesController extends Controller
     public function destroy(string $number)
     {
         $invoice = Invoice::where('company_id', CurrentCompany::id())->where('number', $number)->firstOrFail();
+        Poster::unpost('invoice', $invoice->id);
         $invoice->delete();
         return redirect()->route('app.sales.index')->with('success', "Invoice {$number} deleted.");
     }
