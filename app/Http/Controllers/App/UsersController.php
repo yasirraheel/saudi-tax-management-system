@@ -51,4 +51,14 @@ class UsersController extends Controller
         $user->update($data);
         return redirect()->route('app.users.index')->with('success', 'User updated successfully.');
     }
+
+    public function destroy(int $id)
+    {
+        if ((int) auth('web')->id() === $id) {
+            return redirect()->route('app.users.index')->with('error', 'You cannot delete your own account.');
+        }
+        $user = User::where('company_id', CurrentCompany::id())->findOrFail($id);
+        $user->delete();
+        return redirect()->route('app.users.index')->with('success', 'User deleted.');
+    }
 }

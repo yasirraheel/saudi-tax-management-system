@@ -569,3 +569,19 @@ html[data-theme="light"] .auth-visual .auth-stats div span{color:#5c7264}
 .top .search{min-width:0}
 .top .search span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top .search kbd{flex:none}
+
+/* Part 2 (Zoho adoption): document line editor and totals */
+.dl-wrap{overflow-x:auto;margin:4px 0 10px}
+.dl{min-width:760px}
+.dl-row{display:grid;grid-template-columns:1.15fr 1.6fr .55fr .8fr .55fr 1.05fr .9fr 30px;gap:8px;align-items:center;padding:5px 0}
+.dl-head{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border-bottom:1.5px solid var(--line);padding-bottom:8px}
+.dl-row input,.dl-row select{width:100%;min-width:0;background:var(--surface);border:1.5px solid var(--line2);border-radius:10px;padding:9px 10px;font:inherit;font-size:13.5px;color:var(--ink)}
+.dl-row input:focus,.dl-row select:focus{outline:none;border-color:var(--cyan)}
+.dl-amt{text-align:end;font-weight:700;font-size:13.5px}
+.dl-remove{background:none;border:0;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:2px}
+.dl-remove:hover{color:#dc0073}
+.dl-totals{max-width:430px;margin:14px 0 0 auto}
+.dl-trow{display:flex;justify-content:space-between;gap:18px;padding:6px 2px;font-size:14px}
+.dl-trow span{color:var(--muted)}
+.dl-grand{border-top:2px solid var(--line);margin-top:6px;padding-top:11px;font-size:16px}
+.dl-grand span{color:var(--ink);font-weight:800}

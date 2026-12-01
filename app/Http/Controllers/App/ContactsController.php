@@ -50,4 +50,11 @@ class ContactsController extends Controller
         $contact->update(['name' => $request->input('name'), 'type' => $request->input('type'), 'vat_number' => $request->input('vat'), 'email' => $request->input('email'), 'phone' => $request->input('phone')]);
         return redirect()->route('app.contacts.index')->with('success', 'Contact updated successfully.');
     }
+
+    public function destroy(string $name)
+    {
+        $contact = Contact::where('company_id', CurrentCompany::id())->where('name', $name)->firstOrFail();
+        $contact->delete();
+        return redirect()->route('app.contacts.index')->with('success', 'Contact deleted.');
+    }
 }

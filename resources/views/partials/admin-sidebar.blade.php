@@ -12,5 +12,5 @@
     <a class="ni" href="{{ route('home') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span data-i18n="ni_site">View website</span></a>
     <a class="ni" href="{{ route('app.dashboard') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 0 2 2h13"/></svg><span>Open Tenant App</span></a>
     </div>
-    <div class="side-foot"><div class="mini"><b>Mizan Platform</b><br>Static demo data<div class="meter"><i style="width:38%"></i></div>128 active tenants</div></div>
+    <div class="side-foot"><div class="mini"><b>{{ $platformName ?? 'Mizan' }} Platform</b><br><span>Tenants active</span><div class="meter"><i style="width:{{ $tenantActivePct ?? 0 }}%"></i></div><span>{{ $tenantActive ?? 0 }} of {{ $tenantTotal ?? 0 }} tenants active</span></div></div>
   </aside>

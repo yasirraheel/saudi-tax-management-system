@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Dashboard - Mizan')
 @section('content')
-@php($chip = ['Posted' => 'chip-n', 'Ready to post' => 'chip-n', 'Draft' => 'chip-c', 'VAT check' => 'chip-o'])
+@php($chip = ['Sent' => 'chip-n', 'Open' => 'chip-n', 'Partially Paid' => 'chip-o', 'Paid' => 'chip-c', 'Draft' => 'chip-o', 'Posted' => 'chip-n', 'VAT check' => 'chip-o'])
       @if($latest)
       <div class="flash-inline success" id="inlineFlash"><span class="fi" style="width:30px;height:30px;border-radius:9px;background:#04e762;color:#053523;display:grid;place-items:center;flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Invoice {{ $latest->number }} saved</b><p>VAT of SAR {{ number_format($latest->vat_amount) }} is included in the current return.</p></span><button class="fx" onclick="document.getElementById('inlineFlash').style.display='none'" aria-label="Dismiss">✕</button></div>
       @endif

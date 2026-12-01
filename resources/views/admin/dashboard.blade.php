@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('title', 'Admin Dashboard - Mizan')
 @section('content')
-@php($chip = ['Posted' => 'chip-n', 'Ready to post' => 'chip-n', 'Draft' => 'chip-c', 'VAT check' => 'chip-o', 'Active' => 'chip-n', 'Trial' => 'chip-c', 'Suspended' => 'chip-o', 'Invited' => 'chip-c'])
+@php($chip = ['Sent' => 'chip-n', 'Open' => 'chip-n', 'Partially Paid' => 'chip-o', 'Paid' => 'chip-c', 'Draft' => 'chip-o', 'Posted' => 'chip-n', 'VAT check' => 'chip-o', 'Active' => 'chip-n', 'Trial' => 'chip-c', 'Suspended' => 'chip-o', 'Invited' => 'chip-c', 'Closed' => 'chip-c'])
       <div class="page-head"><div><h2>Platform overview</h2><p>All tenants on Mizan, at a glance.</p></div><div class="sp"></div><a class="btn btn-o btn-sm" href="{{ route('admin.tenants.create') }}">+ New tenant</a></div>
       <div class="kpis">
         <div class="kpi"><div class="lbl">Active tenants</div><div class="val num">{{ $tenantCount }}</div><div class="sub">Companies on the platform</div></div>

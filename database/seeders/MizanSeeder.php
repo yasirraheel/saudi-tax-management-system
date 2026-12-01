@@ -10,6 +10,7 @@ use App\Models\Company;
 use App\Models\Contact;
 use App\Models\Expense;
 use App\Models\Invoice;
+use App\Models\Item;
 use App\Models\JournalEntry;
 use App\Models\Plan;
 use App\Models\SiteSetting;
@@ -48,10 +49,30 @@ class MizanSeeder extends Seeder
         Tax::create(['company_id' => $jeddah->id, 'name' => 'Zero rated', 'rate' => 0, 'category' => 'zero']);
         Tax::create(['company_id' => $jeddah->id, 'name' => 'Exempt', 'rate' => 0, 'category' => 'exempt']);
 
-        Invoice::create(['company_id' => $alNoor->id, 'contact_id' => $riyadh->id, 'number' => 'INV-2087', 'date' => '2026-09-28', 'net' => 20000, 'vat_rate' => 15, 'tax_id' => $alNoorVat->id, 'vat_amount' => 3000, 'gross' => 23000, 'status' => 'Draft']);
-        Invoice::create(['company_id' => $alNoor->id, 'contact_id' => $riyadh->id, 'number' => 'INV-2086', 'date' => '2026-09-21', 'net' => 8400, 'vat_rate' => 15, 'tax_id' => $alNoorVat->id, 'vat_amount' => 1260, 'gross' => 9660, 'status' => 'Ready to post']);
-        Bill::create(['company_id' => $alNoor->id, 'contact_id' => $gulf->id, 'number' => 'BILL-331', 'date' => '2026-09-25', 'net' => 12000, 'vat_rate' => 15, 'tax_id' => $alNoorVat->id, 'vat_amount' => 1800, 'gross' => 13800, 'status' => 'Ready to post']);
-        Bill::create(['company_id' => $alNoor->id, 'contact_id' => $stc->id, 'number' => 'BILL-330', 'date' => '2026-09-18', 'net' => 2400, 'vat_rate' => 15, 'tax_id' => $alNoorVat->id, 'vat_amount' => 360, 'gross' => 2760, 'status' => 'Posted']);
+        $inv2087 = Invoice::create(['company_id' => $alNoor->id, 'contact_id' => $riyadh->id, 'number' => 'INV-2087', 'date' => '2026-09-28', 'due_date' => '2026-10-12', 'net' => 20000, 'vat_rate' => 15, 'tax_id' => $alNoorVat->id, 'vat_amount' => 3000, 'gross' => 23000, 'status' => 'Draft']);
+        $inv2086 = Invoice::create(['company_id' => $alNoor->id, 'contact_id' => $riyadh->id, 'number' => 'INV-2086', 'date' => '2026-09-21', 'due_date' => '2026-10-05', 'net' => 8400, 'vat_rate' => 15, 'tax_id' => $alNoorVat->id, 'vat_amount' => 1260, 'gross' => 9660, 'status' => 'Sent']);
+        $bill331 = Bill::create(['company_id' => $alNoor->id, 'contact_id' => $gulf->id, 'number' => 'BILL-331', 'date' => '2026-09-25', 'due_date' => '2026-10-09', 'net' => 12000, 'vat_rate' => 15, 'tax_id' => $alNoorVat->id, 'vat_amount' => 1800, 'gross' => 13800, 'status' => 'Open']);
+        $bill330 = Bill::create(['company_id' => $alNoor->id, 'contact_id' => $stc->id, 'number' => 'BILL-330', 'date' => '2026-09-18', 'due_date' => '2026-10-02', 'net' => 2400, 'vat_rate' => 15, 'tax_id' => $alNoorVat->id, 'vat_amount' => 360, 'gross' => 2760, 'status' => 'Open']);
+
+        // Part 2: catalogue items and the line items behind the demo documents.
+        $wifi = Item::create(['company_id' => $alNoor->id, 'name' => 'Managed Wi-Fi rollout', 'type' => 'Service', 'unit' => 'site', 'selling_price' => 1200, 'cost_price' => 700, 'description' => 'Full site Wi-Fi design, install and handover', 'purchase_description' => 'Subcontracted Wi-Fi install work']);
+        $cabling = Item::create(['company_id' => $alNoor->id, 'name' => 'Structured cabling', 'type' => 'Service', 'unit' => 'point', 'selling_price' => 500, 'cost_price' => 260, 'description' => 'Cat6 data point, terminated and tested', 'purchase_description' => 'Cabling labour per point']);
+        $cableRoll = Item::create(['company_id' => $alNoor->id, 'name' => 'Cat6 cable roll 305m', 'type' => 'Goods', 'unit' => 'roll', 'selling_price' => 620, 'cost_price' => 300, 'description' => '305 metre Cat6 UTP roll', 'purchase_description' => '305 metre Cat6 UTP roll']);
+        Item::create(['company_id' => $alNoor->id, 'name' => 'Business internet line', 'type' => 'Service', 'unit' => 'month', 'selling_price' => 2400, 'cost_price' => 2400, 'description' => 'Monthly business fibre line', 'purchase_description' => 'Monthly business fibre line']);
+
+        $inv2087->lines()->createMany([
+            ['item_id' => $wifi->id, 'description' => 'Full site Wi-Fi design, install and handover', 'quantity' => 10, 'rate' => 1200, 'tax_id' => $alNoorVat->id, 'tax_rate' => 15, 'net_amount' => 12000, 'tax_amount' => 1800, 'total_amount' => 13800, 'sort' => 0],
+            ['item_id' => $cabling->id, 'description' => 'Cat6 data point, terminated and tested', 'quantity' => 16, 'rate' => 500, 'tax_id' => $alNoorVat->id, 'tax_rate' => 15, 'net_amount' => 8000, 'tax_amount' => 1200, 'total_amount' => 9200, 'sort' => 1],
+        ]);
+        $inv2086->lines()->createMany([
+            ['item_id' => $wifi->id, 'description' => 'Full site Wi-Fi design, install and handover', 'quantity' => 7, 'rate' => 1200, 'tax_id' => $alNoorVat->id, 'tax_rate' => 15, 'net_amount' => 8400, 'tax_amount' => 1260, 'total_amount' => 9660, 'sort' => 0],
+        ]);
+        $bill331->lines()->createMany([
+            ['item_id' => $cableRoll->id, 'description' => '305 metre Cat6 UTP roll', 'quantity' => 40, 'rate' => 300, 'tax_id' => $alNoorVat->id, 'tax_rate' => 15, 'net_amount' => 12000, 'tax_amount' => 1800, 'total_amount' => 13800, 'sort' => 0],
+        ]);
+        $bill330->lines()->createMany([
+            ['description' => 'Monthly business fibre line', 'quantity' => 1, 'rate' => 2400, 'tax_id' => $alNoorVat->id, 'tax_rate' => 15, 'net_amount' => 2400, 'tax_amount' => 360, 'total_amount' => 2760, 'sort' => 0],
+        ]);
         Expense::create(['company_id' => $alNoor->id, 'number' => 'EXP-1042', 'paid_to' => 'Saudi Telecom', 'date' => '2026-09-27', 'category' => 'Utilities', 'tax_id' => $alNoorVat->id, 'net' => 1000, 'vat_amount' => 150, 'gross' => 1150, 'status' => 'VAT check']);
         Expense::create(['company_id' => $alNoor->id, 'number' => 'EXP-1041', 'paid_to' => 'Office Depot KSA', 'date' => '2026-09-20', 'category' => 'Office supplies', 'tax_id' => $alNoorVat->id, 'net' => 640, 'vat_amount' => 96, 'gross' => 736, 'status' => 'Posted']);
 

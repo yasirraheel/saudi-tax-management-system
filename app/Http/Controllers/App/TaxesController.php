@@ -64,4 +64,14 @@ class TaxesController extends Controller
         $tax->update($data + ['is_default' => $request->boolean('is_default'), 'is_active' => $request->boolean('is_active')]);
         return redirect()->route('app.taxes.index')->with('success', 'Tax updated successfully.');
     }
+
+    public function destroy(int $id)
+    {
+        $tax = Tax::where('company_id', CurrentCompany::id())->findOrFail($id);
+        if ($tax->is_default) {
+            return redirect()->route('app.taxes.index')->with('error', 'The default tax cannot be deleted. Make another tax the default first.');
+        }
+        $tax->delete();
+        return redirect()->route('app.taxes.index')->with('success', 'Tax deleted.');
+    }
 }

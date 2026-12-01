@@ -41,4 +41,11 @@ class ExpensesController extends Controller
         ]);
         return redirect()->route('app.expenses.index')->with('success', "Expense {$number} saved.");
     }
+
+    public function destroy(string $number)
+    {
+        $expense = \App\Models\Expense::where('company_id', CurrentCompany::id())->where('number', $number)->firstOrFail();
+        $expense->delete();
+        return redirect()->route('app.expenses.index')->with('success', "Expense {$number} deleted.");
+    }
 }

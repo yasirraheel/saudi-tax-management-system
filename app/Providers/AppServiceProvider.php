@@ -58,9 +58,14 @@ class AppServiceProvider extends ServiceProvider
         \Illuminate\Support\Facades\View::composer(['partials.site-header', 'partials.site-footer', 'partials.admin-sidebar'], function ($view) {
             try {
                 $settings = \App\Models\SiteSetting::pluck('value', 'key');
+                $tenantTotal = \App\Models\Company::count();
+                $tenantActive = \App\Models\Company::where('status', 'Active')->count();
                 $view->with([
                     'platformName' => $settings['platform_name'] ?? 'Mizan',
                     'footerAbout' => $settings['footer_about'] ?? null,
+                    'tenantTotal' => $tenantTotal,
+                    'tenantActive' => $tenantActive,
+                    'tenantActivePct' => $tenantTotal > 0 ? (int) round($tenantActive * 100 / $tenantTotal) : 0,
                 ]);
             } catch (\Throwable $e) {
             }
