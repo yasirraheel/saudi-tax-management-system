@@ -40,19 +40,20 @@ Route::get('/terms-of-service', [PageController::class, 'terms'])->name('terms')
 Route::get('/refund-policy', [PageController::class, 'refund'])->name('refund');
 Route::get('/cookie-policy', [PageController::class, 'cookies'])->name('cookies');
 
-/* Auth (static demo flow: submits redirect into the app with a flash) */
-Route::get('/login', [AuthController::class, 'login'])->name('login');
-Route::post('/login', [AuthController::class, 'loginSubmit'])->name('login.submit');
-Route::get('/register', [AuthController::class, 'register'])->name('register');
-Route::post('/register', [AuthController::class, 'registerSubmit'])->name('register.submit');
+/* Company user auth (guard: web) */
+Route::get('/login', [AuthController::class, 'login'])->name('login')->middleware('guest:web');
+Route::post('/login', [AuthController::class, 'loginSubmit'])->name('login.submit')->middleware('guest:web');
+Route::get('/register', [AuthController::class, 'register'])->name('register')->middleware('guest:web');
+Route::post('/register', [AuthController::class, 'registerSubmit'])->name('register.submit')->middleware('guest:web');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth:web');
 Route::get('/forgot-password', [AuthController::class, 'forgot'])->name('forgot');
 Route::post('/forgot-password', [AuthController::class, 'forgotSubmit'])->name('forgot.submit');
 Route::get('/reset-password', [AuthController::class, 'reset'])->name('reset');
 Route::post('/reset-password', [AuthController::class, 'resetSubmit'])->name('reset.submit');
 Route::get('/verify-email', [AuthController::class, 'verify'])->name('verify');
 
-/* Tenant app */
-Route::prefix('app')->name('app.')->group(function () {
+/* Tenant app (company users only) */
+Route::prefix('app')->name('app.')->middleware('auth:web')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/sales', [SalesController::class, 'index'])->name('sales.index');
     Route::get('/sales/create', [SalesController::class, 'create'])->name('sales.create');
@@ -92,8 +93,12 @@ Route::prefix('app')->name('app.')->group(function () {
     Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
 });
 
-/* Super admin */
+/* Platform admin (guard: admin, fully separate from company users) */
 Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/login', [\App\Http\Controllers\Admin\AuthController::class, 'login'])->name('login')->middleware('guest:admin');
+    Route::post('/login', [\App\Http\Controllers\Admin\AuthController::class, 'loginSubmit'])->name('login.submit')->middleware('guest:admin');
+    Route::post('/logout', [\App\Http\Controllers\Admin\AuthController::class, 'logout'])->name('logout')->middleware('auth:admin');
+    Route::middleware('auth:admin')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::get('/tenants', [AdminTenantsController::class, 'index'])->name('tenants.index');
     Route::get('/tenants/create', [AdminTenantsController::class, 'create'])->name('tenants.create');
@@ -110,4 +115,5 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::put('/content', [AdminContentController::class, 'update'])->name('content.update');
     Route::get('/settings', [AdminSettingsController::class, 'index'])->name('settings.index');
     Route::put('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
+    });
 });

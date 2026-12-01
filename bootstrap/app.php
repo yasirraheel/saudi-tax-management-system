@@ -12,7 +12,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Two separate areas, two separate sign-ins: company users go to
+        // /login, platform admins to /admin/login, and both sessions can
+        // live in one browser at the same time.
+        $middleware->redirectGuestsTo(fn (Request $request) => ($request->is('admin') || $request->is('admin/*')) ? route('admin.login') : route('login'));
+        $middleware->redirectUsersTo(fn (Request $request) => ($request->is('admin') || $request->is('admin/*')) ? route('admin.dashboard') : route('app.dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

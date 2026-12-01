@@ -42,16 +42,16 @@ For MySQL: create an empty database, set `DB_CONNECTION=mysql` and the `DB_HOST`
 
 Seeded demo accounts (password for all: `password`):
 
-| Email | Role |
-| --- | --- |
-| admin@mizan.sa | Super Admin |
-| ahmed@alnoor.sa | Tenant Owner (Al Noor Trading LLC) |
-| fatima@alnoor.sa | Accountant |
-| sara@jeddahfoods.sa | Tenant Owner (Jeddah Foods Group) |
+| Email | Role | Signs in at |
+| --- | --- | --- |
+| admin@mizan.sa | Platform Admin | `/admin/login` |
+| ahmed@alnoor.sa | Company Owner (Al Noor Trading LLC) | `/login` |
+| fatima@alnoor.sa | Accountant | `/login` |
+| sara@jeddahfoods.sa | Company Owner (Jeddah Foods Group) | `/login` |
 
 Demo fixture used everywhere: sales SAR 20,000 + VAT 3,000 = 23,000; purchases SAR 12,000 + VAT 1,800 = 13,800; **net VAT due SAR 1,200**.
 
-Note: the auth pages currently run the approved static demo flow - submitting a form redirects into the app with a flash message. Wiring Laravel's real authentication is the next phase and does not change any view design.
+Authentication is real (Part 1 of the Zoho adoption). Company users and platform admins use two separate guards (`web` and `admin`), two separate tables (`users` and `admins`) and two separate route areas (`/app` and `/admin`), so an admin and a company user can be signed in at the same time in two tabs of one browser. Registering at `/register` creates the user (role Owner) plus their own company, seeded with the default taxes (VAT 15%, Zero rated, Exempt), a Petty Cash account and the Starter plan. Every tenant query resolves its company from the signed-in user (`App\Support\CurrentCompany`), so companies only ever see their own data. The forgot/reset password pages are still a demo flow (no mail server configured yet).
 
 ## Project map
 

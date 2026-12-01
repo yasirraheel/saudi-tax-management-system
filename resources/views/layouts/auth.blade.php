@@ -40,6 +40,9 @@
 @if(session('success'))
 <script>window.addEventListener('DOMContentLoaded',function(){ showFlash('success', @json(session('success'))); });</script>
 @endif
+@if(session('error'))
+<script>window.addEventListener('DOMContentLoaded',function(){ showFlash('error', @json(session('error'))); });</script>
+@endif
 <script src="{{ asset('js/app.js') }}"></script>
 </body>
 </html>

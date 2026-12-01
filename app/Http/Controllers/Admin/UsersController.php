@@ -12,7 +12,7 @@ class UsersController extends Controller
     public function index()
     {
         $users = User::with('company')->orderBy('name')->get()->map(fn ($u) => [
-            'name' => $u->name, 'email' => $u->email, 'company' => $u->company->name ?? 'Platform',
+            'name' => $u->name, 'email' => $u->email, 'company' => $u->company->name ?? 'No company',
             'id' => $u->id, 'role' => $u->role ?? 'User', 'status' => $u->status ?? 'Active',
         ]);
         return view('admin.users.index', ['users' => $users]);
@@ -28,7 +28,7 @@ class UsersController extends Controller
         $user = User::findOrFail($id);
         $data = $request->validate([
             'name' => 'required|string|max:80', 'email' => 'required|email|unique:users,email,'.$id,
-            'role' => 'required|string|max:30', 'status' => 'required|in:Active,Inactive',
+            'role' => 'required|in:Owner,Admin,Accountant,Viewer', 'status' => 'required|in:Active,Inactive',
             'company_id' => 'nullable|exists:companies,id',
         ]);
         $user->update($data);

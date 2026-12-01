@@ -45,9 +45,12 @@ class AppServiceProvider extends ServiceProvider
 
         \Illuminate\Support\Facades\View::composer('partials.app-topbar', function ($view) {
             try {
-                $owner = \App\Models\User::where('company_id', \App\Support\CurrentCompany::id())->where('role', 'Owner')->first();
-                $initials = $owner ? collect(explode(' ', $owner->name))->filter()->take(2)->map(fn ($w) => strtoupper(substr($w, 0, 1)))->implode('') : 'AS';
-                $view->with(['ownerName' => $owner->name ?? '', 'ownerInitials' => $initials !== '' ? $initials : 'AS']);
+                $person = auth('web')->user() ?? auth('admin')->user();
+                if (! $person) {
+                    $person = \App\Models\User::where('company_id', \App\Support\CurrentCompany::id())->where('role', 'Owner')->first();
+                }
+                $initials = $person ? collect(explode(' ', $person->name))->filter()->take(2)->map(fn ($w) => strtoupper(substr($w, 0, 1)))->implode('') : 'AS';
+                $view->with(['ownerName' => $person->name ?? '', 'ownerInitials' => $initials !== '' ? $initials : 'AS']);
             } catch (\Throwable $e) {
             }
         });

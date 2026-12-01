@@ -9,7 +9,7 @@
           <div class="field"><label>Email</label><input name="email" type="email" required value="{{ $user->email }}"></div>
         </div>
         <div class="grid2">
-          <div class="field"><label>Role</label><select name="role">@foreach(['Owner','Admin','Accountant','Viewer','Super Admin'] as $r)<option {{ $user->role === $r ? 'selected' : '' }}>{{ $r }}</option>@endforeach</select></div>
+          <div class="field"><label>Role</label><select name="role">@foreach(['Owner','Admin','Accountant','Viewer'] as $r)<option {{ $user->role === $r ? 'selected' : '' }}>{{ $r }}</option>@endforeach</select></div>
           <div class="field"><label>Status</label><select name="status"><option {{ $user->status === 'Active' ? 'selected' : '' }}>Active</option><option {{ $user->status === 'Inactive' ? 'selected' : '' }}>Inactive</option></select></div>
         </div>
         <div class="field"><label>Company</label><select name="company_id"><option value="">Platform (no company)</option>@foreach($companies as $c)<option value="{{ $c->id }}" {{ $user->company_id === $c->id ? 'selected' : '' }}>{{ $c->name }}</option>@endforeach</select></div>

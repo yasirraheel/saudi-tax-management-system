@@ -5,14 +5,21 @@ namespace App\Support;
 use App\Models\Company;
 
 /**
- * The tenant workspace the demo session is working in.
- * When real authentication lands, this resolves from the signed-in user.
+ * The tenant workspace of the signed-in company user.
+ * Resolves from the authenticated web user, never from a fixed record,
+ * so every company only ever sees its own data.
  */
 class CurrentCompany
 {
     public static function get(): Company
     {
-        return Company::query()->orderBy('id')->firstOrFail();
+        $user = auth('web')->user();
+
+        if ($user && $user->company) {
+            return $user->company;
+        }
+
+        abort(403, 'No company workspace is linked to this account.');
     }
 
     public static function id(): int
