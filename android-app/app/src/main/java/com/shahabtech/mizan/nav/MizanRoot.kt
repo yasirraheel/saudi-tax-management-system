@@ -8,54 +8,74 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Business
 import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Inventory
+import androidx.compose.material.icons.filled.LocalOffer
 import androidx.compose.material.icons.filled.LocalShipping
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.MonetizationOn
 import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Percent
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.TrendingDown
 import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.Wallet
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -104,8 +124,11 @@ import com.shahabtech.mizan.ui.screens.ReportsScreen
 import com.shahabtech.mizan.ui.screens.SubscriptionScreen
 import com.shahabtech.mizan.ui.screens.TaxesScreen
 import com.shahabtech.mizan.ui.screens.VatScreen
+import kotlinx.coroutines.launch
 
 data class Tab(val route: String, val label: Int, val icon: ImageVector)
+
+data class DrawerEntry(val route: String, val label: String, val icon: ImageVector)
 
 @Composable
 fun MizanRoot(appVm: AppViewModel) {
@@ -154,7 +177,7 @@ private fun BottomBar(tabs: List<Tab>, current: String?, onSelect: (String) -> U
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Icon(tab.icon, contentDescription = null, tint = if (selected) c.ink else c.inkSoft, modifier = Modifier.height(21.dp))
-                        Text(stringResource(tab.label), fontSize = 10.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, color = if (selected) c.ink else c.inkSoft)
+                        Text(stringResource(tab.label), fontSize = 10.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, color = if (selected) c.ink else c.inkSoft, maxLines = 1, softWrap = false)
                     }
                 }
             }
@@ -162,11 +185,198 @@ private fun BottomBar(tabs: List<Tab>, current: String?, onSelect: (String) -> U
     }
 }
 
+/** The one top bar used on every screen: drawer/back on the left, title, three-dot menu on the right. */
+@Composable
+private fun MizanTopBar(title: String, isDetail: Boolean, onNavIcon: () -> Unit, menuItems: List<Pair<String, () -> Unit>>) {
+    val c = MizanTheme.colors
+    var menuOpen by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().background(c.surface)) {
+        Row(
+            Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onNavIcon) {
+                Icon(if (isDetail) Icons.Filled.ArrowBack else Icons.Filled.Menu, contentDescription = null, tint = c.ink)
+            }
+            Text(
+                title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = c.ink,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
+            )
+            Box {
+                IconButton(onClick = { menuOpen = true }) {
+                    Icon(Icons.Filled.MoreVert, contentDescription = null, tint = c.ink)
+                }
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, modifier = Modifier.background(c.surface)) {
+                    menuItems.forEach { (label, action) ->
+                        DropdownMenuItem(
+                            text = { Text(label, color = c.ink, maxLines = 1) },
+                            onClick = { menuOpen = false; action() }
+                        )
+                    }
+                }
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(3.dp).background(c.gold))
+    }
+}
+
+/** Drawer body: brand header, grouped module links, sign out pinned at the bottom. */
+@Composable
+private fun MizanDrawerContent(
+    headerTitle: String,
+    headerSub: String,
+    groups: List<Pair<String?, List<DrawerEntry>>>,
+    currentKey: String?,
+    onNavigate: (String) -> Unit,
+    onSignOut: () -> Unit
+) {
+    val c = MizanTheme.colors
+    Column(Modifier.fillMaxHeight()) {
+        Column(Modifier.fillMaxWidth().background(c.background).padding(18.dp)) {
+            Box(Modifier.clip(RoundedCornerShape(14.dp)).background(c.green).padding(horizontal = 12.dp, vertical = 8.dp)) {
+                Text(stringResource(R.string.app_name), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = c.ink)
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(headerTitle, fontWeight = FontWeight.Bold, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (headerSub.isNotBlank()) {
+                Text(headerSub, color = c.inkSoft, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
+        LazyColumn(Modifier.weight(1f).padding(vertical = 8.dp)) {
+            groups.forEach { (header, entries) ->
+                if (header != null) {
+                    item {
+                        Text(
+                            header.uppercase(), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = c.inkSoft,
+                            modifier = Modifier.padding(start = 22.dp, end = 16.dp, top = 14.dp, bottom = 4.dp), maxLines = 1
+                        )
+                    }
+                }
+                items(entries) { e ->
+                    val selected = e.route == currentKey
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (selected) c.blueSoft else c.surface)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = ripple(color = c.blueSoft)
+                            ) { onNavigate(e.route) }
+                            .padding(horizontal = 12.dp, vertical = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(e.icon, contentDescription = null, tint = if (selected) c.blueDark else c.inkSoft, modifier = Modifier.height(20.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            e.label, fontSize = 14.sp,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                            color = if (selected) c.blueDark else c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
+        Row(
+            Modifier.fillMaxWidth()
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = ripple(color = c.blueSoft)
+                ) { onSignOut() }
+                .padding(horizontal = 22.dp, vertical = 15.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Filled.ExitToApp, contentDescription = null, tint = c.magentaDark, modifier = Modifier.height(20.dp))
+            Spacer(Modifier.width(12.dp))
+            Text(stringResource(R.string.sign_out), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = c.magentaDark, maxLines = 1)
+        }
+    }
+}
+
+/**
+ * The single shared shell for the whole app. Every screen lives inside it, so the
+ * top bar, the navigation drawer and the bottom bar are present and identical everywhere.
+ */
+@Composable
+private fun MizanShell(
+    tabs: List<Tab>,
+    drawerGroups: List<Pair<String?, List<DrawerEntry>>>,
+    headerTitle: String,
+    headerSub: String,
+    title: String,
+    isDetail: Boolean,
+    currentTab: String?,
+    currentDrawerKey: String?,
+    onTopNavigate: (String) -> Unit,
+    onBack: () -> Unit,
+    menuItems: List<Pair<String, () -> Unit>>,
+    onSignOut: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    val c = MizanTheme.colors
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            ModalDrawerSheet(
+                modifier = Modifier.width(300.dp),
+                drawerContainerColor = c.surface,
+                drawerContentColor = c.ink
+            ) {
+                MizanDrawerContent(
+                    headerTitle, headerSub, drawerGroups, currentDrawerKey,
+                    onNavigate = { route -> scope.launch { drawerState.close() }; onTopNavigate(route) },
+                    onSignOut = { scope.launch { drawerState.close() }; onSignOut() }
+                )
+            }
+        }
+    ) {
+        Scaffold(
+            containerColor = c.background,
+            topBar = {
+                MizanTopBar(title, isDetail, onNavIcon = {
+                    if (isDetail) onBack() else scope.launch { drawerState.open() }
+                }, menuItems)
+            },
+            bottomBar = { BottomBar(tabs, currentTab, onTopNavigate) }
+        ) { pad ->
+            Box(Modifier.fillMaxSize().padding(pad)) { content() }
+        }
+    }
+}
+
+private fun docPlural(kind: String): String = when (kind) {
+    "invoice" -> "Invoices"
+    "bill" -> "Bills"
+    "credit" -> "Credit Notes"
+    "vendorcredit" -> "Vendor Credits"
+    "quote" -> "Quotes"
+    "challan" -> "Delivery Challans"
+    else -> "Documents"
+}
+
+private fun docSingular(kind: String): String = when (kind) {
+    "invoice" -> "Invoice"
+    "bill" -> "Bill"
+    "credit" -> "Credit Note"
+    "vendorcredit" -> "Vendor Credit"
+    "quote" -> "Quote"
+    "challan" -> "Delivery Challan"
+    else -> "Document"
+}
+
 @Composable
 private fun UserShell(vm: MizanViewModel) {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
-    val current = entry?.destination?.route
+    val pattern = entry?.destination?.route
+    val kind = entry?.arguments?.getString("kind")
+    val number = entry?.arguments?.getString("number")
+    val payType = entry?.arguments?.getString("type")
+    val session by vm.session.collectAsState()
+
     val tabs = listOf(
         Tab("dashboard", R.string.dashboard, Icons.Filled.Home),
         Tab("docs/invoice", R.string.sales, Icons.Filled.TrendingUp),
@@ -174,66 +384,189 @@ private fun UserShell(vm: MizanViewModel) {
         Tab("banking", R.string.banking, Icons.Filled.AccountBalance),
         Tab("more", R.string.more, Icons.Filled.MoreHoriz)
     )
-    val topRoutes = tabs.map { it.route } + listOf("docs/credit", "docs/vendorcredit", "docs/quote", "docs/challan")
-    Scaffold(
-        containerColor = MizanTheme.colors.background,
-        bottomBar = {
-            if (current in topRoutes || current == "more") {
-                BottomBar(tabs, if (current in tabs.map { it.route }) current else "more") { route ->
-                    nav.navigate(route) { popUpTo("dashboard") { inclusive = false }; launchSingleTop = true }
-                }
-            }
+
+    fun goTop(route: String) {
+        nav.navigate(route) {
+            popUpTo(nav.graph.startDestinationId) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
         }
-    ) { pad ->
-        Box(Modifier.fillMaxSize().padding(pad)) {
-            NavHost(nav, startDestination = "dashboard") {
-                composable("dashboard") { DashboardScreen(vm) { n -> nav.navigate("doc/invoice/$n") } }
-                composable("docs/{kind}", arguments = listOf(navArgument("kind") { type = NavType.StringType })) { e ->
-                    val kind = e.arguments!!.getString("kind")!!
-                    DocListScreen(vm, kind, onOpen = { n -> nav.navigate("doc/$kind/$n") }, onNew = { nav.navigate("docform/$kind") })
-                }
-                composable("doc/{kind}/{number}", arguments = listOf(navArgument("kind") { type = NavType.StringType }, navArgument("number") { type = NavType.StringType })) { e ->
-                    val kind = e.arguments!!.getString("kind")!!
-                    val number = e.arguments!!.getString("number")!!
-                    DocDetailScreen(vm, kind, number,
-                        onEdit = { nav.navigate("docform/$kind/$number") },
-                        onBack = { nav.popBackStack() },
-                        onOpenDoc = { k, n -> nav.navigate("doc/$k/$n") })
-                }
-                composable("docform/{kind}", arguments = listOf(navArgument("kind") { type = NavType.StringType })) { e ->
-                    DocFormScreen(vm, e.arguments!!.getString("kind")!!, null) { nav.popBackStack() }
-                }
-                composable("docform/{kind}/{number}", arguments = listOf(navArgument("kind") { type = NavType.StringType }, navArgument("number") { type = NavType.StringType })) { e ->
-                    DocFormScreen(vm, e.arguments!!.getString("kind")!!, e.arguments!!.getString("number")) { nav.popBackStack() }
-                }
-                composable("items") { ItemsScreen(vm, onNew = { nav.navigate("itemform") }, onEdit = { nav.navigate("itemform/$it") }) }
-                composable("itemform") { ItemFormScreen(vm, null) { nav.popBackStack() } }
-                composable("itemform/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) { e -> ItemFormScreen(vm, e.arguments!!.getInt("id")) { nav.popBackStack() } }
-                composable("contacts") { ContactsScreen(vm, onNew = { nav.navigate("contactform") }, onEdit = { nav.navigate("contactform/$it") }) }
-                composable("contactform") { ContactFormScreen(vm, null) { nav.popBackStack() } }
-                composable("contactform/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) { e -> ContactFormScreen(vm, e.arguments!!.getInt("id")) { nav.popBackStack() } }
-                composable("taxes") { TaxesScreen(vm) }
-                composable("expenses") { ExpensesScreen(vm, onNew = { nav.navigate("expenseform") }) }
-                composable("expenseform") { ExpenseFormScreen(vm) { nav.popBackStack() } }
-                composable("payments/{type}", arguments = listOf(navArgument("type") { type = NavType.StringType })) { e -> PaymentsScreen(vm, e.arguments!!.getString("type")!!) }
-                composable("banking") { BankingScreen(vm, onOpenAccount = { nav.navigate("bankaccount/$it") }, onNewAccount = { nav.navigate("bankaccountform") }) }
-                composable("bankaccountform") { BankAccountFormScreen(vm) { nav.popBackStack() } }
-                composable("bankaccount/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) { e -> BankTxnsScreen(vm, e.arguments!!.getInt("id")) }
-                composable("accounting") { AccountingScreen(vm, onOpenLedger = { nav.navigate("ledger/$it") }, onOpenJournals = { nav.navigate("journals") }) }
-                composable("ledger/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) { e -> LedgerScreen(vm, e.arguments!!.getInt("id")) }
-                composable("journals") { JournalsScreen(vm) }
-                composable("vat") { VatScreen(vm) }
-                composable("reports") { ReportsScreen(vm) { slug -> nav.navigate("report/$slug") } }
-                composable("report/{slug}", arguments = listOf(navArgument("slug") { type = NavType.StringType })) { e -> ReportDetailScreen(vm, e.arguments!!.getString("slug")!!) }
-                composable("recurring") { RecurringScreen(vm, onNew = { nav.navigate("recurringform") }) }
-                composable("recurringform") { RecurringFormScreen(vm) { nav.popBackStack() } }
-                composable("users") { CompanyUsersScreen(vm) }
-                composable("subscription") { SubscriptionScreen(vm) }
-                composable("settings") { CompanySettingsScreen(vm) }
-                composable("fatoora") { FatooraScreen(vm) }
-                composable("appearance") { AppearanceScreen(vm) }
-                composable("more") { MoreScreen { route -> nav.navigate(route) } }
+    }
+
+    val drawerGroups: List<Pair<String?, List<DrawerEntry>>> = listOf(
+        null to listOf(
+            DrawerEntry("dashboard", stringResource(R.string.dashboard), Icons.Filled.Home)
+        ),
+        "Sales" to listOf(
+            DrawerEntry("docs/invoice", "Invoices", Icons.Filled.TrendingUp),
+            DrawerEntry("docs/quote", stringResource(R.string.quotes), Icons.Filled.Description),
+            DrawerEntry("docs/challan", stringResource(R.string.challans), Icons.Filled.LocalShipping),
+            DrawerEntry("docs/credit", stringResource(R.string.credit_notes), Icons.Filled.ReceiptLong),
+            DrawerEntry("payments/received", stringResource(R.string.payments_received), Icons.Filled.Wallet)
+        ),
+        "Purchases" to listOf(
+            DrawerEntry("docs/bill", "Bills", Icons.Filled.TrendingDown),
+            DrawerEntry("docs/vendorcredit", stringResource(R.string.vendor_credits), Icons.Filled.Receipt),
+            DrawerEntry("expenses", stringResource(R.string.expenses), Icons.Filled.MonetizationOn),
+            DrawerEntry("payments/made", stringResource(R.string.payments_made), Icons.Filled.AccountBalanceWallet)
+        ),
+        "Banking" to listOf(
+            DrawerEntry("banking", stringResource(R.string.banking), Icons.Filled.AccountBalance)
+        ),
+        "Accounting" to listOf(
+            DrawerEntry("accounting", stringResource(R.string.accounting), Icons.Filled.Book),
+            DrawerEntry("journals", "Journals", Icons.Filled.MenuBook),
+            DrawerEntry("vat", stringResource(R.string.vat_return), Icons.Filled.Percent),
+            DrawerEntry("reports", stringResource(R.string.reports), Icons.Filled.Assessment),
+            DrawerEntry("recurring", stringResource(R.string.recurring), Icons.Filled.Repeat)
+        ),
+        "Catalog" to listOf(
+            DrawerEntry("items", stringResource(R.string.items), Icons.Filled.Inventory),
+            DrawerEntry("contacts", stringResource(R.string.contacts), Icons.Filled.Contacts),
+            DrawerEntry("taxes", stringResource(R.string.taxes), Icons.Filled.LocalOffer)
+        ),
+        "Company" to listOf(
+            DrawerEntry("fatoora", stringResource(R.string.fatoora), Icons.Filled.Verified),
+            DrawerEntry("users", stringResource(R.string.users), Icons.Filled.People),
+            DrawerEntry("subscription", stringResource(R.string.subscription), Icons.Filled.Business),
+            DrawerEntry("settings", stringResource(R.string.settings), Icons.Filled.Settings),
+            DrawerEntry("appearance", stringResource(R.string.appearance), Icons.Filled.Apps)
+        )
+    )
+
+    val title = when (pattern) {
+        "dashboard" -> stringResource(R.string.dashboard)
+        "docs/{kind}" -> docPlural(kind ?: "")
+        "doc/{kind}/{number}" -> number ?: docSingular(kind ?: "")
+        "docform/{kind}" -> "New ${docSingular(kind ?: "")}"
+        "docform/{kind}/{number}" -> "Edit ${docSingular(kind ?: "")}"
+        "items" -> stringResource(R.string.items)
+        "itemform" -> "New Item"
+        "itemform/{id}" -> "Edit Item"
+        "contacts" -> stringResource(R.string.contacts)
+        "contactform" -> "New Contact"
+        "contactform/{id}" -> "Edit Contact"
+        "taxes" -> stringResource(R.string.taxes)
+        "expenses" -> stringResource(R.string.expenses)
+        "expenseform" -> "New Expense"
+        "payments/{type}" -> stringResource(if (payType == "received") R.string.payments_received else R.string.payments_made)
+        "banking" -> stringResource(R.string.banking)
+        "bankaccountform" -> "New Bank Account"
+        "bankaccount/{id}" -> "Bank Transactions"
+        "accounting" -> stringResource(R.string.accounting)
+        "ledger/{id}" -> "Ledger"
+        "journals" -> "Journals"
+        "vat" -> stringResource(R.string.vat_return)
+        "reports" -> stringResource(R.string.reports)
+        "report/{slug}" -> "Report"
+        "recurring" -> stringResource(R.string.recurring)
+        "recurringform" -> "New Recurring Profile"
+        "users" -> stringResource(R.string.users)
+        "subscription" -> stringResource(R.string.subscription)
+        "settings" -> stringResource(R.string.settings)
+        "fatoora" -> "Fatoora E-Invoicing"
+        "appearance" -> stringResource(R.string.appearance)
+        "more" -> stringResource(R.string.more)
+        else -> stringResource(R.string.app_name)
+    }
+
+    val detailPatterns = setOf(
+        "doc/{kind}/{number}", "docform/{kind}", "docform/{kind}/{number}",
+        "itemform", "itemform/{id}", "contactform", "contactform/{id}", "expenseform",
+        "bankaccountform", "bankaccount/{id}", "ledger/{id}", "journals", "report/{slug}", "recurringform"
+    )
+    val isDetail = pattern in detailPatterns
+
+    val currentTab = when {
+        pattern == "dashboard" -> "dashboard"
+        pattern == "banking" || pattern == "bankaccount/{id}" || pattern == "bankaccountform" -> "banking"
+        kind == "invoice" -> "docs/invoice"
+        kind == "bill" -> "docs/bill"
+        pattern == "more" -> "more"
+        pattern in detailPatterns -> "more"
+        else -> "more"
+    }
+
+    val currentDrawerKey = when (pattern) {
+        "docs/{kind}", "doc/{kind}/{number}", "docform/{kind}", "docform/{kind}/{number}" -> "docs/${kind ?: ""}"
+        "payments/{type}" -> "payments/${payType ?: "received"}"
+        "bankaccount/{id}", "bankaccountform" -> "banking"
+        "ledger/{id}", "journals" -> if (pattern == "journals") "journals" else "accounting"
+        "report/{slug}" -> "reports"
+        "itemform", "itemform/{id}" -> "items"
+        "contactform", "contactform/{id}" -> "contacts"
+        "expenseform" -> "expenses"
+        "recurringform" -> "recurring"
+        else -> pattern
+    }
+
+    val menuItems = listOf(
+        stringResource(R.string.appearance) to { goTop("appearance") },
+        stringResource(R.string.settings) to { goTop("settings") },
+        stringResource(R.string.sign_out) to { vm.logout {} }
+    )
+
+    MizanShell(
+        tabs = tabs,
+        drawerGroups = drawerGroups,
+        headerTitle = session.companyName.ifBlank { session.userName },
+        headerSub = session.userEmail,
+        title = title,
+        isDetail = isDetail,
+        currentTab = currentTab,
+        currentDrawerKey = currentDrawerKey,
+        onTopNavigate = { goTop(it) },
+        onBack = { nav.popBackStack() },
+        menuItems = menuItems,
+        onSignOut = { vm.logout {} }
+    ) {
+        NavHost(nav, startDestination = "dashboard") {
+            composable("dashboard") { DashboardScreen(vm) { n -> nav.navigate("doc/invoice/$n") } }
+            composable("docs/{kind}", arguments = listOf(navArgument("kind") { type = NavType.StringType })) { e ->
+                val k = e.arguments!!.getString("kind")!!
+                DocListScreen(vm, k, onOpen = { n -> nav.navigate("doc/$k/$n") }, onNew = { nav.navigate("docform/$k") })
             }
+            composable("doc/{kind}/{number}", arguments = listOf(navArgument("kind") { type = NavType.StringType }, navArgument("number") { type = NavType.StringType })) { e ->
+                val k = e.arguments!!.getString("kind")!!
+                val n = e.arguments!!.getString("number")!!
+                DocDetailScreen(vm, k, n,
+                    onEdit = { nav.navigate("docform/$k/$n") },
+                    onBack = { nav.popBackStack() },
+                    onOpenDoc = { kk, nn -> nav.navigate("doc/$kk/$nn") })
+            }
+            composable("docform/{kind}", arguments = listOf(navArgument("kind") { type = NavType.StringType })) { e ->
+                DocFormScreen(vm, e.arguments!!.getString("kind")!!, null) { nav.popBackStack() }
+            }
+            composable("docform/{kind}/{number}", arguments = listOf(navArgument("kind") { type = NavType.StringType }, navArgument("number") { type = NavType.StringType })) { e ->
+                DocFormScreen(vm, e.arguments!!.getString("kind")!!, e.arguments!!.getString("number")) { nav.popBackStack() }
+            }
+            composable("items") { ItemsScreen(vm, onNew = { nav.navigate("itemform") }, onEdit = { nav.navigate("itemform/$it") }) }
+            composable("itemform") { ItemFormScreen(vm, null) { nav.popBackStack() } }
+            composable("itemform/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) { e -> ItemFormScreen(vm, e.arguments!!.getInt("id")) { nav.popBackStack() } }
+            composable("contacts") { ContactsScreen(vm, onNew = { nav.navigate("contactform") }, onEdit = { nav.navigate("contactform/$it") }) }
+            composable("contactform") { ContactFormScreen(vm, null) { nav.popBackStack() } }
+            composable("contactform/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) { e -> ContactFormScreen(vm, e.arguments!!.getInt("id")) { nav.popBackStack() } }
+            composable("taxes") { TaxesScreen(vm) }
+            composable("expenses") { ExpensesScreen(vm, onNew = { nav.navigate("expenseform") }) }
+            composable("expenseform") { ExpenseFormScreen(vm) { nav.popBackStack() } }
+            composable("payments/{type}", arguments = listOf(navArgument("type") { type = NavType.StringType })) { e -> PaymentsScreen(vm, e.arguments!!.getString("type")!!) }
+            composable("banking") { BankingScreen(vm, onOpenAccount = { nav.navigate("bankaccount/$it") }, onNewAccount = { nav.navigate("bankaccountform") }) }
+            composable("bankaccountform") { BankAccountFormScreen(vm) { nav.popBackStack() } }
+            composable("bankaccount/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) { e -> BankTxnsScreen(vm, e.arguments!!.getInt("id")) }
+            composable("accounting") { AccountingScreen(vm, onOpenLedger = { nav.navigate("ledger/$it") }, onOpenJournals = { nav.navigate("journals") }) }
+            composable("ledger/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) { e -> LedgerScreen(vm, e.arguments!!.getInt("id")) }
+            composable("journals") { JournalsScreen(vm) }
+            composable("vat") { VatScreen(vm) }
+            composable("reports") { ReportsScreen(vm) { slug -> nav.navigate("report/$slug") } }
+            composable("report/{slug}", arguments = listOf(navArgument("slug") { type = NavType.StringType })) { e -> ReportDetailScreen(vm, e.arguments!!.getString("slug")!!) }
+            composable("recurring") { RecurringScreen(vm, onNew = { nav.navigate("recurringform") }) }
+            composable("recurringform") { RecurringFormScreen(vm) { nav.popBackStack() } }
+            composable("users") { CompanyUsersScreen(vm) }
+            composable("subscription") { SubscriptionScreen(vm) }
+            composable("settings") { CompanySettingsScreen(vm) }
+            composable("fatoora") { FatooraScreen(vm) }
+            composable("appearance") { AppearanceScreen(vm) }
+            composable("more") { MoreScreen { route -> nav.navigate(route) } }
         }
     }
 }
@@ -255,7 +588,7 @@ private fun MoreScreen(onOpen: (String) -> Unit) {
         Triple("accounting", R.string.accounting, Icons.Filled.Book),
         Triple("vat", R.string.vat_return, Icons.Filled.Percent),
         Triple("reports", R.string.reports, Icons.Filled.Assessment),
-        Triple("taxes", R.string.taxes, Icons.Filled.Percent),
+        Triple("taxes", R.string.taxes, Icons.Filled.LocalOffer),
         Triple("fatoora", R.string.fatoora, Icons.Filled.Verified),
         Triple("users", R.string.users, Icons.Filled.People),
         Triple("subscription", R.string.subscription, Icons.Filled.Business),
@@ -264,8 +597,6 @@ private fun MoreScreen(onOpen: (String) -> Unit) {
         Triple("dashboard", R.string.dashboard, Icons.Filled.Dashboard)
     )
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text(stringResource(R.string.more), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.ink)
-        Spacer(Modifier.height(12.dp))
         LazyVerticalGrid(columns = GridCells.Fixed(3), verticalArrangement = Arrangement.spacedBy(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             items(tiles) { (route, label, icon) ->
                 Column(
@@ -279,7 +610,8 @@ private fun MoreScreen(onOpen: (String) -> Unit) {
                 ) {
                     Icon(icon, contentDescription = null, tint = c.blueDark)
                     Spacer(Modifier.height(6.dp))
-                    Text(stringResource(label), fontSize = 11.sp, color = c.ink, fontWeight = FontWeight.Medium)
+                    // Tile labels always stay on one line; long labels truncate.
+                    Text(stringResource(label), fontSize = 11.sp, color = c.ink, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -290,7 +622,9 @@ private fun MoreScreen(onOpen: (String) -> Unit) {
 private fun AdminShell(vm: MizanViewModel) {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
-    val current = entry?.destination?.route
+    val pattern = entry?.destination?.route
+    val session by vm.session.collectAsState()
+
     val tabs = listOf(
         Tab("admin/dashboard", R.string.dashboard, Icons.Filled.Home),
         Tab("admin/tenants", R.string.tenants, Icons.Filled.Business),
@@ -298,22 +632,66 @@ private fun AdminShell(vm: MizanViewModel) {
         Tab("admin/plans", R.string.plans, Icons.Filled.Wallet),
         Tab("admin/content", R.string.more, Icons.Filled.MoreHoriz)
     )
-    Scaffold(
-        containerColor = MizanTheme.colors.background,
-        bottomBar = {
-            BottomBar(tabs, current) { route ->
-                nav.navigate(route) { popUpTo("admin/dashboard") { inclusive = false }; launchSingleTop = true }
-            }
+
+    fun goTop(route: String) {
+        nav.navigate(route) {
+            popUpTo(nav.graph.startDestinationId) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
         }
-    ) { pad ->
-        Box(Modifier.fillMaxSize().padding(pad)) {
-            NavHost(nav, startDestination = "admin/dashboard") {
-                composable("admin/dashboard") { AdminDashboardScreen(vm) }
-                composable("admin/tenants") { AdminTenantsScreen(vm) }
-                composable("admin/users") { AdminUsersScreen(vm) }
-                composable("admin/plans") { AdminPlansScreen(vm) }
-                composable("admin/content") { AdminContentScreen(vm) }
-            }
+    }
+
+    val drawerGroups: List<Pair<String?, List<DrawerEntry>>> = listOf(
+        null to listOf(
+            DrawerEntry("admin/dashboard", stringResource(R.string.dashboard), Icons.Filled.Home)
+        ),
+        "Manage" to listOf(
+            DrawerEntry("admin/tenants", stringResource(R.string.tenants), Icons.Filled.Business),
+            DrawerEntry("admin/users", stringResource(R.string.users), Icons.Filled.People),
+            DrawerEntry("admin/plans", stringResource(R.string.plans), Icons.Filled.Wallet)
+        ),
+        "Platform" to listOf(
+            DrawerEntry("admin/content", stringResource(R.string.content), Icons.Filled.Settings),
+            DrawerEntry("appearance", stringResource(R.string.appearance), Icons.Filled.Apps)
+        )
+    )
+
+    val title = when (pattern) {
+        "admin/dashboard" -> stringResource(R.string.dashboard)
+        "admin/tenants" -> stringResource(R.string.tenants)
+        "admin/users" -> stringResource(R.string.users)
+        "admin/plans" -> stringResource(R.string.plans)
+        "admin/content" -> stringResource(R.string.content)
+        "appearance" -> stringResource(R.string.appearance)
+        else -> stringResource(R.string.app_name)
+    }
+
+    val menuItems = listOf(
+        stringResource(R.string.appearance) to { goTop("appearance") },
+        stringResource(R.string.sign_out) to { vm.logout {} }
+    )
+
+    MizanShell(
+        tabs = tabs,
+        drawerGroups = drawerGroups,
+        headerTitle = "Platform Admin",
+        headerSub = session.userEmail,
+        title = title,
+        isDetail = false,
+        currentTab = pattern,
+        currentDrawerKey = pattern,
+        onTopNavigate = { goTop(it) },
+        onBack = { nav.popBackStack() },
+        menuItems = menuItems,
+        onSignOut = { vm.logout {} }
+    ) {
+        NavHost(nav, startDestination = "admin/dashboard") {
+            composable("admin/dashboard") { AdminDashboardScreen(vm) }
+            composable("admin/tenants") { AdminTenantsScreen(vm) }
+            composable("admin/users") { AdminUsersScreen(vm) }
+            composable("admin/plans") { AdminPlansScreen(vm) }
+            composable("admin/content") { AdminContentScreen(vm) }
+            composable("appearance") { AppearanceScreen(vm) }
         }
     }
 }

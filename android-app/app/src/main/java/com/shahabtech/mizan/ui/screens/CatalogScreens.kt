@@ -48,6 +48,7 @@ import com.shahabtech.mizan.ui.components.MizanButton
 import com.shahabtech.mizan.ui.components.MizanCard
 import com.shahabtech.mizan.ui.components.MizanConfirmDialog
 import com.shahabtech.mizan.ui.components.MizanDropdown
+import com.shahabtech.mizan.ui.components.MizanOutlineButton
 import com.shahabtech.mizan.ui.components.MizanTextField
 import com.shahabtech.mizan.ui.components.StatusChip
 import kotlinx.coroutines.launch
@@ -64,8 +65,6 @@ fun ItemsScreen(vm: MizanViewModel, onNew: () -> Unit, onEdit: (Int) -> Unit) {
         FloatingActionButton(onClick = onNew, containerColor = c.green, contentColor = c.ink) { Icon(Icons.Filled.Add, null) }
     }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).padding(16.dp)) {
-            Text("Items", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.ink)
-            Spacer(Modifier.height(10.dp))
             val list = rows
             if (list == null) LoadingBox() else if (list.isEmpty()) EmptyText("No items yet.")
             else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -143,8 +142,6 @@ fun ContactsScreen(vm: MizanViewModel, onNew: () -> Unit, onEdit: (Int) -> Unit)
         FloatingActionButton(onClick = onNew, containerColor = c.green, contentColor = c.ink) { Icon(Icons.Filled.Add, null) }
     }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).padding(16.dp)) {
-            Text("Contacts", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.ink)
-            Spacer(Modifier.height(10.dp))
             val list = rows
             if (list == null) LoadingBox() else if (list.isEmpty()) EmptyText("No contacts yet.")
             else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -230,8 +227,6 @@ fun TaxesScreen(vm: MizanViewModel) {
     suspend fun reload() { ApiClient.call { vm.api().taxes() }.fold(onSuccess = { rows = it.data ?: emptyList() }, onFailure = { rows = emptyList() }) }
     LaunchedEffect(Unit) { reload() }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text("Taxes", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.ink)
-        Spacer(Modifier.height(10.dp))
         MizanCard {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 MizanTextField(name, { name = it }, "Tax name (e.g. VAT 15%)")
@@ -278,8 +273,6 @@ fun ExpensesScreen(vm: MizanViewModel, onNew: () -> Unit) {
         FloatingActionButton(onClick = onNew, containerColor = c.green, contentColor = c.ink) { Icon(Icons.Filled.Add, null) }
     }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).padding(16.dp)) {
-            Text("Expenses", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.ink)
-            Spacer(Modifier.height(10.dp))
             val list = rows
             if (list == null) LoadingBox() else if (list.isEmpty()) EmptyText("No expenses yet.")
             else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -291,13 +284,13 @@ fun ExpensesScreen(vm: MizanViewModel, onNew: () -> Unit) {
                                 Text(money(e.gross), fontWeight = FontWeight.SemiBold, color = c.ink)
                             }
                             Text("${e.category} · ${e.date} · VAT ${money(e.vat)}", color = c.inkSoft, fontSize = 12.sp)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                                MizanOutlineButton("Delete", { deleteNumber = e.number }, kind = BtnKind.Danger)
                                 if (e.checked != true) {
-                                    MizanButton("Mark checked", {
+                                    MizanOutlineButton("Mark checked", {
                                         scope.launch { ApiClient.call { vm.api().checkExpense(e.number ?: "") }.fold(onSuccess = { vm.showToast("Checked and posted."); reload() }, onFailure = { vm.showToast(it.message ?: "Failed.", ok = false) }) }
                                     }, kind = BtnKind.Confirm)
                                 }
-                                MizanButton("Delete", { deleteNumber = e.number }, kind = BtnKind.Danger)
                             }
                         }
                     }
@@ -354,7 +347,6 @@ fun PaymentsScreen(vm: MizanViewModel, type: String) {
     suspend fun reload() { ApiClient.call { vm.api().payments(type) }.fold(onSuccess = { rows = it.data ?: emptyList() }, onFailure = { rows = emptyList() }) }
     LaunchedEffect(type) { reload() }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text(if (type == "received") "Payments Received" else "Payments Made", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.ink)
         Text("Record a payment from an invoice or bill detail page.", color = c.inkSoft, fontSize = 12.sp)
         Spacer(Modifier.height(10.dp))
         val list = rows

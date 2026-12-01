@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -44,6 +45,7 @@ import com.shahabtech.mizan.ui.components.MizanButton
 import com.shahabtech.mizan.ui.components.MizanCard
 import com.shahabtech.mizan.ui.components.MizanConfirmDialog
 import com.shahabtech.mizan.ui.components.MizanDropdown
+import com.shahabtech.mizan.ui.components.MizanOutlineButton
 import com.shahabtech.mizan.ui.components.MizanTextField
 import com.shahabtech.mizan.ui.components.StatusChip
 import kotlinx.coroutines.launch
@@ -59,8 +61,6 @@ fun BankingScreen(vm: MizanViewModel, onOpenAccount: (Int) -> Unit, onNewAccount
         FloatingActionButton(onClick = onNewAccount, containerColor = c.green, contentColor = c.ink) { Icon(Icons.Filled.Add, null) }
     }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).padding(16.dp)) {
-            Text("Banking", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.ink)
-            Spacer(Modifier.height(10.dp))
             val list = rows
             if (list == null) LoadingBox() else if (list.isEmpty()) EmptyText("No accounts yet.")
             else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -164,22 +164,23 @@ fun BankTxnsScreen(vm: MizanViewModel, accountId: Int) {
                         Text("${t.date ?: ""} · ${t.category ?: "Uncategorized"} · ${t.source ?: ""}${t.matchedRef?.let { " · matched $it" } ?: ""}", color = c.inkSoft, fontSize = 11.5.sp)
                         if (t.counted != true) {
                             MizanDropdown("Categorize as", category.ifBlank { categories[0] }, categories, { category = categories[it] })
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                MizanButton("Categorize", {
+                            // Card actions: outlined buttons, right aligned, main action closest to the thumb.
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                                MizanOutlineButton("Delete", { deleteId = t.id }, kind = BtnKind.Danger)
+                                MizanOutlineButton("Categorize", {
                                     scope.launch {
                                         ApiClient.call { vm.api().categorize(t.id ?: 0, jsonOf("category" to category.ifBlank { categories[0] })) }.fold(
                                             onSuccess = { vm.showToast("Categorized and counted."); reload() },
                                             onFailure = { vm.showToast(it.message ?: "Failed.", ok = false) })
                                     }
                                 }, kind = BtnKind.Confirm)
-                                MizanButton("Delete", { deleteId = t.id }, kind = BtnKind.Danger)
                             }
                         } else {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                MizanButton("Uncategorize", {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                                if (t.paymentId == null) MizanOutlineButton("Delete", { deleteId = t.id }, kind = BtnKind.Danger)
+                                MizanOutlineButton("Uncategorize", {
                                     scope.launch { ApiClient.call { vm.api().uncategorize(t.id ?: 0) }.fold(onSuccess = { vm.showToast("Moved back to review."); reload() }, onFailure = { vm.showToast(it.message ?: "Failed.", ok = false) }) }
-                                }, kind = BtnKind.Ghost)
-                                if (t.paymentId == null) MizanButton("Delete", { deleteId = t.id }, kind = BtnKind.Danger)
+                                })
                             }
                         }
                     }

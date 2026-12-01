@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -46,6 +47,7 @@ import com.shahabtech.mizan.ui.components.MizanButton
 import com.shahabtech.mizan.ui.components.MizanCard
 import com.shahabtech.mizan.ui.components.MizanConfirmDialog
 import com.shahabtech.mizan.ui.components.MizanDropdown
+import com.shahabtech.mizan.ui.components.MizanOutlineButton
 import com.shahabtech.mizan.ui.components.MizanTextField
 import com.shahabtech.mizan.ui.components.StatusChip
 import kotlinx.coroutines.launch
@@ -68,7 +70,6 @@ fun RecurringScreen(vm: MizanViewModel, onNew: () -> Unit) {
         FloatingActionButton(onClick = onNew, containerColor = c.green, contentColor = c.ink) { Icon(Icons.Filled.Add, null) }
     }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).padding(16.dp)) {
-            Text("Recurring", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.ink)
             Spacer(Modifier.height(8.dp))
             MizanButton("Run due now", {
                 scope.launch { ApiClient.call { vm.api().runDueRecurring() }.fold(onSuccess = { vm.showToast(it.str("message").ifBlank { "Done." }); reload() }, onFailure = { vm.showToast(it.message ?: "Failed.", ok = false) }) }
@@ -92,20 +93,20 @@ fun RecurringScreen(vm: MizanViewModel, onNew: () -> Unit) {
                                 }
                                 Text("${p.typeLabel} · ${p.frequencyLabel} · next ${p.nextRunOn ?: "-"}", color = c.inkSoft, fontSize = 12.sp)
                                 Text("${p.contact ?: p.paidTo ?: ""} · done ${p.occurrencesDone ?: 0}${p.occurrencesLimit?.let { " of $it" } ?: ""} · last ${p.lastDocument ?: "-"}", color = c.inkSoft, fontSize = 12.sp)
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                                    MizanOutlineButton("Delete", { deleteId = p.id }, kind = BtnKind.Danger)
                                     if (p.status == "Active") {
-                                        MizanButton("Generate now", {
+                                        MizanOutlineButton("Pause", {
+                                            scope.launch { ApiClient.call { vm.api().pauseRecurring(p.id ?: 0) }.fold(onSuccess = { reload() }, onFailure = { vm.showToast(it.message ?: "Failed.", ok = false) }) }
+                                        })
+                                        MizanOutlineButton("Generate now", {
                                             scope.launch { ApiClient.call { vm.api().generateRecurring(p.id ?: 0) }.fold(onSuccess = { vm.showToast(it.str("message").ifBlank { "Generated." }); reload() }, onFailure = { vm.showToast(it.message ?: "Failed.", ok = false) }) }
                                         }, kind = BtnKind.Confirm)
-                                        MizanButton("Pause", {
-                                            scope.launch { ApiClient.call { vm.api().pauseRecurring(p.id ?: 0) }.fold(onSuccess = { reload() }, onFailure = { vm.showToast(it.message ?: "Failed.", ok = false) }) }
-                                        }, kind = BtnKind.Ghost)
                                     } else if (p.status == "Paused") {
-                                        MizanButton("Resume", {
+                                        MizanOutlineButton("Resume", {
                                             scope.launch { ApiClient.call { vm.api().resumeRecurring(p.id ?: 0) }.fold(onSuccess = { reload() }, onFailure = { vm.showToast(it.message ?: "Failed.", ok = false) }) }
                                         }, kind = BtnKind.Confirm)
                                     }
-                                    MizanButton("Delete", { deleteId = p.id }, kind = BtnKind.Danger)
                                 }
                             }
                         }

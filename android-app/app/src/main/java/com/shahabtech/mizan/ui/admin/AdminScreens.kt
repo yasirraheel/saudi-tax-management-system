@@ -55,8 +55,6 @@ fun AdminDashboardScreen(vm: MizanViewModel) {
         ApiClient.call { vm.api().adminDashboard() }.fold(onSuccess = { data = it.data }, onFailure = { vm.showToast(it.message ?: "Failed.", ok = false) })
     }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text("Platform Admin", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.ink)
-        Spacer(Modifier.height(12.dp))
         val d = data
         if (d == null) { LoadingBox(); return@Column }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -104,8 +102,6 @@ fun AdminTenantsScreen(vm: MizanViewModel) {
     }
     LaunchedEffect(Unit) { reload() }
     Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
-        Text(stringResource(R.string.tenants), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.ink)
-        Spacer(Modifier.height(10.dp))
         MizanCard {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("New tenant", fontWeight = FontWeight.SemiBold, color = c.ink)
@@ -157,8 +153,6 @@ fun AdminUsersScreen(vm: MizanViewModel) {
         ApiClient.call { vm.api().adminUsers() }.fold(onSuccess = { rows = it.data ?: emptyList() }, onFailure = { rows = emptyList() })
     }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text(stringResource(R.string.users), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.ink)
-        Spacer(Modifier.height(10.dp))
         val list = rows
         if (list == null) LoadingBox() else if (list.isEmpty()) EmptyText("No users yet.")
         else LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -190,8 +184,6 @@ fun AdminPlansScreen(vm: MizanViewModel) {
     suspend fun reload() { ApiClient.call { vm.api().adminPlans() }.fold(onSuccess = { rows = it.data ?: emptyList() }, onFailure = { rows = emptyList() }) }
     LaunchedEffect(Unit) { reload() }
     Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
-        Text(stringResource(R.string.plans), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.ink)
-        Spacer(Modifier.height(10.dp))
         MizanCard {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("New plan", fontWeight = FontWeight.SemiBold, color = c.ink)
@@ -253,7 +245,6 @@ fun AdminContentScreen(vm: MizanViewModel) {
         }
     }
     Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(stringResource(R.string.content), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.ink)
         MizanTextField(heroTitle, { heroTitle = it }, "Hero title")
         MizanTextField(heroText, { heroText = it }, "Hero text", multiline = true)
         MizanTextField(announcement, { announcement = it }, "Announcement")

@@ -66,7 +66,6 @@ fun VatScreen(vm: MizanViewModel) {
     LaunchedEffect(Unit) { load() }
 
     Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
-        Text("VAT Return", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.ink)
         Text("ZATCA boxes are computed live from the period documents.", color = c.inkSoft, fontSize = 12.sp)
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -146,8 +145,6 @@ fun ReportsScreen(vm: MizanViewModel, onOpen: (String) -> Unit) {
         ApiClient.call { vm.api().reports() }.fold(onSuccess = { rows = it.data ?: emptyList() }, onFailure = { rows = emptyList() })
     }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text("Reports", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.ink)
-        Spacer(Modifier.height(10.dp))
         val list = rows
         if (list == null) LoadingBox() else LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
             items(list) { r ->

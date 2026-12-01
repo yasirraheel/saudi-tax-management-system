@@ -42,7 +42,9 @@ import com.shahabtech.mizan.ui.components.EmptyText
 import com.shahabtech.mizan.ui.components.LoadingBox
 import com.shahabtech.mizan.ui.components.MizanButton
 import com.shahabtech.mizan.ui.components.MizanCard
+import androidx.compose.ui.Alignment
 import com.shahabtech.mizan.ui.components.MizanDropdown
+import com.shahabtech.mizan.ui.components.MizanOutlineButton
 import com.shahabtech.mizan.ui.components.MizanTextField
 import kotlinx.coroutines.launch
 
@@ -56,18 +58,21 @@ fun AccountingScreen(vm: MizanViewModel, onOpenLedger: (Int) -> Unit, onOpenJour
         ApiClient.call { vm.api().trialBalance() }.fold(onSuccess = { trial = it }, onFailure = {})
     }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text("Accounting", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.ink)
         Spacer(Modifier.height(8.dp))
         trial?.let { t ->
             MizanCard {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Column { Text("Trial balance", fontWeight = FontWeight.Bold, color = c.ink); Text("Debits ${money(t.dbl("total_debit"))} · Credits ${money(t.dbl("total_credit"))}", color = c.inkSoft, fontSize = 12.sp) }
-                    Text(if (t.get("in_balance")?.asBoolean == true) "In balance" else "Out of balance", color = if (t.get("in_balance")?.asBoolean == true) c.greenDark else c.magentaDark, fontWeight = FontWeight.SemiBold)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Trial balance", fontWeight = FontWeight.Bold, color = c.ink)
+                        Text("Debits ${money(t.dbl("total_debit"))}", color = c.inkSoft, fontSize = 12.sp)
+                        Text("Credits ${money(t.dbl("total_credit"))}", color = c.inkSoft, fontSize = 12.sp)
+                    }
+                    Text(if (t.get("in_balance")?.asBoolean == true) "In balance" else "Out of balance", color = if (t.get("in_balance")?.asBoolean == true) c.greenDark else c.magentaDark, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                 }
             }
             Spacer(Modifier.height(10.dp))
         }
-        MizanButton("Journals", onOpenJournals, Modifier.fillMaxWidth(), kind = BtnKind.Ghost)
+        MizanOutlineButton("Journals", onOpenJournals, Modifier.fillMaxWidth())
         Spacer(Modifier.height(12.dp))
         Text("Chart of accounts", fontWeight = FontWeight.Bold, color = c.ink)
         Spacer(Modifier.height(8.dp))
@@ -140,8 +145,6 @@ fun JournalsScreen(vm: MizanViewModel) {
         reload()
     }
     Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
-        Text("Journals", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.ink)
-        Spacer(Modifier.height(10.dp))
         MizanCard {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("New manual journal", fontWeight = FontWeight.SemiBold, color = c.ink)

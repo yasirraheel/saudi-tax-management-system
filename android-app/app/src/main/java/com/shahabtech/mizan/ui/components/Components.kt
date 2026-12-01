@@ -168,7 +168,7 @@ fun MizanDropdown(
 }
 
 @Composable
-fun MizanCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun MizanCard(modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
     val c = MizanTheme.colors
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -177,7 +177,39 @@ fun MizanCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
         elevation = CardDefaults.cardElevation(defaultElevation = 1.5.dp),
         border = androidx.compose.foundation.BorderStroke(1.dp, c.border)
     ) {
-        Box(Modifier.padding(14.dp)) { content() }
+        // Children stack vertically in a Column. (A Box here stacked card rows
+        // on top of each other, which is what overlapped the list cards.)
+        Column(Modifier.padding(14.dp)) { content() }
+    }
+}
+
+/** Small outlined action button for card rows: clearly a button, never a bare text or a heavy block. */
+@Composable
+fun MizanOutlineButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    kind: BtnKind = BtnKind.Primary,
+    enabled: Boolean = true
+) {
+    val c = MizanTheme.colors
+    val (accent, fg) = when (kind) {
+        BtnKind.Danger -> c.magenta to c.magentaDark
+        BtnKind.Confirm -> c.green to c.greenDark
+        else -> c.blue to c.blueDark
+    }
+    Box(
+        modifier.height(40.dp).clip(RoundedCornerShape(10.dp)).background(c.surfaceAlt)
+            .border(1.dp, accent, RoundedCornerShape(10.dp))
+            .clickable(
+                enabled = enabled,
+                interactionSource = remember { MutableInteractionSource() },
+                indication = ripple(color = c.blueSoft)
+            ) { onClick() }
+            .padding(horizontal = 14.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1, softWrap = false)
     }
 }
 

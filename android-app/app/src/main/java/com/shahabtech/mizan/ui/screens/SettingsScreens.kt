@@ -73,7 +73,6 @@ fun CompanySettingsScreen(vm: MizanViewModel) {
         }
     }
     Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(stringResource(R.string.settings), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.ink)
         MizanTextField(name, { name = it }, "Company name")
         MizanTextField(vat, { vat = it }, "VAT number")
         MizanTextField(cr, { cr = it }, "CR number")
@@ -110,7 +109,6 @@ fun FatooraScreen(vm: MizanViewModel) {
     LaunchedEffect(Unit) { reload() }
     val f = fatoora
     Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.fatoora), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.ink)
         if (f == null) { LoadingBox(); return@Column }
         MizanCard {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -197,8 +195,6 @@ fun CompanyUsersScreen(vm: MizanViewModel) {
     suspend fun reload() { ApiClient.call { vm.api().users() }.fold(onSuccess = { users = it.data ?: emptyList() }, onFailure = { users = emptyList() }) }
     LaunchedEffect(Unit) { reload() }
     Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
-        Text(stringResource(R.string.users), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.ink)
-        Spacer(Modifier.height(10.dp))
         MizanCard {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 MizanTextField(name, { name = it }, "Name")
@@ -239,8 +235,6 @@ fun SubscriptionScreen(vm: MizanViewModel) {
     suspend fun reload() { ApiClient.call { vm.api().subscription() }.onSuccess { data = it.data } }
     LaunchedEffect(Unit) { reload() }
     Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
-        Text(stringResource(R.string.subscription), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.ink)
-        Spacer(Modifier.height(10.dp))
         val d = data
         if (d == null) { LoadingBox(); return@Column }
         val current = d.getAsJsonObject("current")?.str("name") ?: ""
@@ -288,7 +282,6 @@ fun AppearanceScreen(vm: MizanViewModel) {
     )
     val extras = listOf(DarkPalette.greenDark, LightPalette.blueDark, LightPalette.magentaSoft, LightPalette.ink, LightPalette.goldSoft, LightPalette.lime)
     Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.appearance), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.ink)
         MizanDropdown("Theme", themeLabels[themeModes.indexOf(session.themeMode).coerceAtLeast(0)], themeLabels, { vm.setThemeMode(themeModes[it]) })
         MizanDropdown(stringResource(R.string.language), if (session.language == "ar") "العربية" else "English", listOf("English", "العربية"), { vm.setLanguage(if (it == 1) "ar" else "en") })
         Text(stringResource(R.string.brand_colors), fontWeight = FontWeight.Bold, color = c.ink)

@@ -124,8 +124,6 @@ fun DocListScreen(vm: MizanViewModel, kind: String, onOpen: (String) -> Unit, on
         }
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).padding(16.dp)) {
-            Text(cfg.title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.ink)
-            Spacer(Modifier.height(10.dp))
             MizanTextField(query, { query = it }, "Search number or ${cfg.partyLabel.lowercase()}")
             Spacer(Modifier.height(10.dp))
             val list = docs
