@@ -10,6 +10,7 @@ use App\Models\Invoice;
 use App\Models\JournalEntry;
 use App\Models\JournalLine;
 use App\Models\Payment;
+use App\Models\VatReturn;
 use App\Models\VendorCredit;
 
 /**
@@ -118,6 +119,28 @@ class Poster
             ];
         }
         self::replace($c, 'payment', $payment->id, $payment->date, 'Payment for '.$label, $lines);
+    }
+
+    /**
+     * Filing a VAT return settles the period: output VAT and input VAT
+     * clear into VAT Payable for the net amount. A credit balance
+     * (input above output) sits in VAT Payable as a debit, carried
+     * forward to the next period.
+     */
+    public static function vatReturn(VatReturn $return): void
+    {
+        $c = $return->company_id;
+        $net = (float) $return->net_due;
+        $lines = [
+            [self::account($c, 'Output VAT'), (float) $return->output_vat, 0],
+            [self::account($c, 'Input VAT'), 0, (float) $return->input_vat],
+        ];
+        if ($net > 0) {
+            $lines[] = [self::account($c, 'VAT Payable'), 0, $net];
+        } elseif ($net < 0) {
+            $lines[] = [self::account($c, 'VAT Payable'), -$net, 0];
+        }
+        self::replace($c, 'vat_return', $return->id, $return->period_end?->toDateString() ?? now()->toDateString(), 'VAT return '.$return->period.' filed', $lines);
     }
 
     public static function creditNote(CreditNote $note): void

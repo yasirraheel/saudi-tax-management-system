@@ -141,6 +141,11 @@ Route::prefix('app')->name('app.')->middleware('auth:web')->group(function () {
     Route::get('/accounting/journals/{number}', [AccountingController::class, 'journalShow'])->name('accounting.journals.show');
     Route::get('/accounting/trial-balance', [AccountingController::class, 'trialBalance'])->name('accounting.trial-balance');
     Route::get('/vat', [VatController::class, 'index'])->name('vat.index');
+    Route::post('/vat/adjust', [VatController::class, 'adjust'])->name('vat.adjust');
+    Route::post('/vat/save', [VatController::class, 'save'])->name('vat.save');
+    Route::post('/vat/file', [VatController::class, 'file'])->name('vat.file');
+    Route::post('/vat/reopen', [VatController::class, 'reopen'])->name('vat.reopen');
+    Route::get('/vat/pdf', [VatController::class, 'pdf'])->name('vat.pdf');
     Route::get('/reports', [ReportsController::class, 'index'])->name('reports.index');
     Route::get('/reports/{slug}', [ReportsController::class, 'show'])->name('reports.show');
     Route::get('/reports/{slug}/pdf', [ReportsController::class, 'pdf'])->name('reports.pdf');
