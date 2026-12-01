@@ -13,12 +13,13 @@ class ModulesController extends ApiController
 {
     public function projects(Request $request)
     {
-        $projects = Project::with('contact')->where('company_id', $this->cid($request))->orderBy('name')->get()
+        $projects = Project::with(['contact', 'tasks'])->where('company_id', $this->cid($request))->orderBy('name')->get()
             ->map(fn ($p) => [
-                'id' => $p->id, 'name' => $p->name, 'code' => $p->code,
+                'id' => $p->id, 'name' => $p->name, 'code' => $p->code, 'contact_id' => $p->contact_id,
                 'customer' => $p->contact->name ?? '', 'billing_method' => $p->billing_method,
                 'billing_amount' => (float) $p->billing_amount, 'status' => $p->status,
                 'hours_logged' => round($p->totalMinutes() / 60, 2), 'billed_value' => round($p->billedValue(), 2),
+                'tasks' => $p->tasks->map(fn ($t) => ['id' => $t->id, 'name' => $t->name, 'rate' => $t->rate !== null ? (float) $t->rate : null, 'billable' => (bool) $t->billable])->values(),
             ]);
         return response()->json(['data' => $projects]);
     }

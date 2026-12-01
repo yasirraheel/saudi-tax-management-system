@@ -69,12 +69,24 @@ data class Doc(
 data class PaymentRow(
     val id: Int?, val date: String?, val amount: Double = 0.0, val mode: String?,
     val contact: String?, val reference: String?, val notes: String?,
-    val document: String?, @SerializedName("bank_account") val bankAccount: String?
+    val document: String?, @SerializedName("bank_account") val bankAccount: String?,
+    val number: String?, val unused: Double = 0.0,
+    @SerializedName("bank_charges") val bankCharges: Double = 0.0,
+    val documents: List<String>?
 )
 
 data class ItemRow(
     val id: Int?, val name: String?, val sku: String?, val description: String?,
-    val unit: String?, val rate: Double = 0.0,
+    val unit: String?, val rate: Double = 0.0, val type: String?,
+    @SerializedName("name_ar") val nameAr: String?,
+    @SerializedName("purchase_description") val purchaseDescription: String?,
+    @SerializedName("cost_price") val costPrice: Double = 0.0,
+    @SerializedName("sales_info") val salesInfo: Boolean?,
+    @SerializedName("purchase_info") val purchaseInfo: Boolean?,
+    @SerializedName("sales_account_id") val salesAccountId: Int?,
+    @SerializedName("purchase_account_id") val purchaseAccountId: Int?,
+    @SerializedName("preferred_vendor_id") val preferredVendorId: Int?,
+    @SerializedName("is_digital_service") val isDigitalService: Boolean?,
     @SerializedName("tax_id") val taxId: Int?, @SerializedName("tax_name") val taxName: String?,
     @SerializedName("is_active") val isActive: Boolean?
 )
@@ -83,7 +95,58 @@ data class ContactRow(
     val id: Int?, val name: String?, val type: String?, val email: String?, val phone: String?,
     @SerializedName("vat_number") val vatNumber: String?, val city: String?, val street: String?,
     @SerializedName("building_number") val buildingNumber: String?, val district: String?,
-    @SerializedName("postal_code") val postalCode: String?, val notes: String?
+    @SerializedName("postal_code") val postalCode: String?, val notes: String?,
+    @SerializedName("display_name") val displayName: String?,
+    @SerializedName("entity_type") val entityType: String?,
+    val mobile: String?, val website: String?,
+    @SerializedName("tax_treatment") val taxTreatment: String?,
+    @SerializedName("supply_place") val supplyPlace: String?,
+    @SerializedName("buyer_id_type") val buyerIdType: String?,
+    @SerializedName("buyer_id_value") val buyerIdValue: String?,
+    val currency: String?,
+    @SerializedName("opening_balance") val openingBalance: Double = 0.0,
+    @SerializedName("payment_terms") val paymentTerms: String?,
+    @SerializedName("portal_enabled") val portalEnabled: Boolean?,
+    val language: String?, val status: String?,
+    val outstanding: Double = 0.0,
+    @SerializedName("unused_credits") val unusedCredits: Double = 0.0
+)
+
+data class ProjectTaskRow(val id: Int?, val name: String?, val rate: Double?, val billable: Boolean?)
+
+data class ProjectRow(
+    val id: Int?, val name: String?, val code: String?,
+    @SerializedName("contact_id") val contactId: Int?, val customer: String?,
+    @SerializedName("billing_method") val billingMethod: String?,
+    @SerializedName("billing_amount") val billingAmount: Double = 0.0,
+    val status: String?,
+    @SerializedName("hours_logged") val hoursLogged: Double = 0.0,
+    @SerializedName("billed_value") val billedValue: Double = 0.0,
+    val tasks: List<ProjectTaskRow>?
+)
+
+data class TimesheetRow(
+    val id: Int?, val date: String?, val project: String?,
+    @SerializedName("project_id") val projectId: Int?, val task: String?,
+    val user: String?, val minutes: Int = 0, val hours: Double = 0.0,
+    val billable: Boolean?, val status: String?, val notes: String?
+)
+
+data class BudgetAccountRow(
+    @SerializedName("account_id") val accountId: Int?, val total: Double = 0.0
+)
+
+data class BudgetRow(
+    val id: Int?, val name: String?,
+    @SerializedName("fiscal_year") val fiscalYear: Int?, val period: String?,
+    val accounts: List<BudgetAccountRow>?
+)
+
+data class DocumentFileRow(
+    val id: Int?, val name: String?, val folder: String?, val type: String?,
+    val size: Long = 0,
+    @SerializedName("uploaded_by") val uploadedBy: String?,
+    @SerializedName("uploaded_on") val uploadedOn: String?
 )
 
 data class TaxRow(

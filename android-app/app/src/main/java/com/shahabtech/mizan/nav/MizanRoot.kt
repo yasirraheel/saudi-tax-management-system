@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Business
 import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Inventory
@@ -46,6 +47,7 @@ import androidx.compose.material.icons.filled.Percent
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.TrendingDown
 import androidx.compose.material.icons.filled.TrendingUp
@@ -119,6 +121,12 @@ import com.shahabtech.mizan.ui.screens.LedgerScreen
 import com.shahabtech.mizan.ui.screens.LoginScreen
 import com.shahabtech.mizan.ui.screens.PaymentsScreen
 import com.shahabtech.mizan.ui.screens.RecurringFormScreen
+import com.shahabtech.mizan.ui.screens.FilesScreen
+import com.shahabtech.mizan.ui.screens.BudgetsScreen
+import com.shahabtech.mizan.ui.screens.LogTimeScreen
+import com.shahabtech.mizan.ui.screens.TimesheetsScreen
+import com.shahabtech.mizan.ui.screens.ProjectFormScreen
+import com.shahabtech.mizan.ui.screens.ProjectsScreen
 import com.shahabtech.mizan.ui.screens.RecurringScreen
 import com.shahabtech.mizan.ui.screens.ReportDetailScreen
 import com.shahabtech.mizan.ui.screens.ReportsScreen
@@ -417,18 +425,28 @@ private fun UserShell(vm: MizanViewModel) {
         null to listOf(
             DrawerEntry("dashboard", stringResource(R.string.dashboard), Icons.Filled.Home)
         ),
+        "Items" to listOf(
+            DrawerEntry("items", stringResource(R.string.items), Icons.Filled.Inventory)
+        ),
         "Sales" to listOf(
-            DrawerEntry("docs/invoice", "Invoices", Icons.Filled.TrendingUp),
+            DrawerEntry("contacts", stringResource(R.string.customers), Icons.Filled.Contacts),
             DrawerEntry("docs/quote", stringResource(R.string.quotes), Icons.Filled.Description),
+            DrawerEntry("docs/invoice", "Invoices", Icons.Filled.TrendingUp),
+            DrawerEntry("recurring", stringResource(R.string.recurring_inv), Icons.Filled.Repeat),
             DrawerEntry("docs/challan", stringResource(R.string.challans), Icons.Filled.LocalShipping),
-            DrawerEntry("docs/credit", stringResource(R.string.credit_notes), Icons.Filled.ReceiptLong),
-            DrawerEntry("payments/received", stringResource(R.string.payments_received), Icons.Filled.Wallet)
+            DrawerEntry("payments/received", stringResource(R.string.payments_received), Icons.Filled.Wallet),
+            DrawerEntry("docs/credit", stringResource(R.string.credit_notes), Icons.Filled.ReceiptLong)
         ),
         "Purchases" to listOf(
-            DrawerEntry("docs/bill", "Bills", Icons.Filled.TrendingDown),
-            DrawerEntry("docs/vendorcredit", stringResource(R.string.vendor_credits), Icons.Filled.Receipt),
+            DrawerEntry("contacts", stringResource(R.string.vendors), Icons.Filled.Contacts),
             DrawerEntry("expenses", stringResource(R.string.expenses), Icons.Filled.MonetizationOn),
-            DrawerEntry("payments/made", stringResource(R.string.payments_made), Icons.Filled.AccountBalanceWallet)
+            DrawerEntry("docs/bill", "Bills", Icons.Filled.TrendingDown),
+            DrawerEntry("payments/made", stringResource(R.string.payments_made), Icons.Filled.AccountBalanceWallet),
+            DrawerEntry("docs/vendorcredit", stringResource(R.string.vendor_credits), Icons.Filled.Receipt)
+        ),
+        "Time Tracking" to listOf(
+            DrawerEntry("projects", stringResource(R.string.projects), Icons.Filled.Folder),
+            DrawerEntry("timesheets", stringResource(R.string.timesheet), Icons.Filled.Schedule)
         ),
         "Banking" to listOf(
             DrawerEntry("banking", stringResource(R.string.banking), Icons.Filled.AccountBalance)
@@ -437,13 +455,12 @@ private fun UserShell(vm: MizanViewModel) {
             DrawerEntry("accounting", stringResource(R.string.accounting), Icons.Filled.Book),
             DrawerEntry("journals", "Journals", Icons.Filled.MenuBook),
             DrawerEntry("vat", stringResource(R.string.vat_return), Icons.Filled.Percent),
-            DrawerEntry("reports", stringResource(R.string.reports), Icons.Filled.Assessment),
-            DrawerEntry("recurring", stringResource(R.string.recurring), Icons.Filled.Repeat)
-        ),
-        "Catalog" to listOf(
-            DrawerEntry("items", stringResource(R.string.items), Icons.Filled.Inventory),
-            DrawerEntry("contacts", stringResource(R.string.contacts), Icons.Filled.Contacts),
+            DrawerEntry("budgets", stringResource(R.string.budgets), Icons.Filled.Assessment),
             DrawerEntry("taxes", stringResource(R.string.taxes), Icons.Filled.LocalOffer)
+        ),
+        "Reports" to listOf(
+            DrawerEntry("reports", stringResource(R.string.reports), Icons.Filled.Assessment),
+            DrawerEntry("files", stringResource(R.string.documents), Icons.Filled.Folder)
         ),
         "Company" to listOf(
             DrawerEntry("fatoora", stringResource(R.string.fatoora), Icons.Filled.Verified),
@@ -481,6 +498,12 @@ private fun UserShell(vm: MizanViewModel) {
         "report/{slug}" -> "Report"
         "recurring" -> stringResource(R.string.recurring)
         "recurringform" -> "New Recurring Profile"
+        "projects" -> stringResource(R.string.projects)
+        "projectform" -> "New Project"
+        "timesheets" -> stringResource(R.string.timesheet)
+        "logtime" -> stringResource(R.string.log_time)
+        "budgets" -> stringResource(R.string.budgets)
+        "files" -> stringResource(R.string.documents)
         "users" -> stringResource(R.string.users)
         "subscription" -> stringResource(R.string.subscription)
         "settings" -> stringResource(R.string.settings)
@@ -493,7 +516,8 @@ private fun UserShell(vm: MizanViewModel) {
     val detailPatterns = setOf(
         "doc/{kind}/{number}", "docform/{kind}", "docform/{kind}/{number}",
         "itemform", "itemform/{id}", "contactform", "contactform/{id}", "expenseform",
-        "bankaccountform", "bankaccount/{id}", "ledger/{id}", "journals", "report/{slug}", "recurringform"
+        "bankaccountform", "bankaccount/{id}", "ledger/{id}", "journals", "report/{slug}", "recurringform",
+        "projectform", "logtime"
     )
     val isDetail = pattern in detailPatterns
 
@@ -581,6 +605,12 @@ private fun UserShell(vm: MizanViewModel) {
             composable("report/{slug}", arguments = listOf(navArgument("slug") { type = NavType.StringType })) { e -> ReportDetailScreen(vm, e.arguments!!.getString("slug")!!) }
             composable("recurring") { RecurringScreen(vm, onNew = { nav.navigate("recurringform") }) }
             composable("recurringform") { RecurringFormScreen(vm) { nav.popBackStack() } }
+            composable("projects") { ProjectsScreen(vm, onNew = { nav.navigate("projectform") }) }
+            composable("projectform") { ProjectFormScreen(vm) { nav.popBackStack() } }
+            composable("timesheets") { TimesheetsScreen(vm, onNew = { nav.navigate("logtime") }) }
+            composable("logtime") { LogTimeScreen(vm) { nav.popBackStack() } }
+            composable("budgets") { BudgetsScreen(vm) }
+            composable("files") { FilesScreen(vm) }
             composable("users") { CompanyUsersScreen(vm) }
             composable("subscription") { SubscriptionScreen(vm) }
             composable("settings") { CompanySettingsScreen(vm) }

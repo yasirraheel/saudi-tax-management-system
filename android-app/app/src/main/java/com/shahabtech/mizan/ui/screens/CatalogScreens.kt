@@ -100,18 +100,37 @@ fun ItemFormScreen(vm: MizanViewModel, id: Int?, onDone: () -> Unit) {
     var name by remember { mutableStateOf("") }
     var sku by remember { mutableStateOf("") }
     var rate by remember { mutableStateOf("") }
+    var cost by remember { mutableStateOf("") }
     var unit by remember { mutableStateOf("pcs") }
+    var description by remember { mutableStateOf("") }
+    var purchaseDescription by remember { mutableStateOf("") }
+    var typeIdx by remember { mutableStateOf(1) }
+    var salesIdx by remember { mutableStateOf(0) }
+    var purchaseIdx by remember { mutableStateOf(0) }
+    var digitalIdx by remember { mutableStateOf(1) }
     var taxes by remember { mutableStateOf<List<TaxRow>>(emptyList()) }
     var taxIdx by remember { mutableStateOf(0) }
+    var vendors by remember { mutableStateOf<List<ContactRow>>(emptyList()) }
+    var vendorIdx by remember { mutableStateOf(0) }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(id) {
         ApiClient.call { vm.api().taxes() }.onSuccess { taxes = it.data ?: emptyList() }
+        ApiClient.call { vm.api().contacts() }.onSuccess { resp ->
+            vendors = (resp.data ?: emptyList()).filter { it.type == "Supplier" || it.type == "Both" }
+        }
         if (id != null) {
             ApiClient.call { vm.api().items() }.onSuccess { resp ->
                 resp.data?.firstOrNull { it.id == id }?.let { item ->
                     name = item.name ?: ""; sku = item.sku ?: ""; rate = item.rate.toString(); unit = item.unit ?: "pcs"
+                    cost = if (item.costPrice != 0.0) item.costPrice.toString() else ""
+                    description = item.description ?: ""; purchaseDescription = item.purchaseDescription ?: ""
+                    typeIdx = if (item.type == "Goods") 0 else 1
+                    salesIdx = if (item.salesInfo == false) 1 else 0
+                    purchaseIdx = if (item.purchaseInfo == false) 1 else 0
+                    digitalIdx = if (item.isDigitalService == true) 0 else 1
                     taxIdx = taxes.indexOfFirst { t -> t.id == item.taxId } + 1
+                    vendorIdx = vendors.indexOfFirst { v -> v.id == item.preferredVendorId } + 1
                 }
             }
         }
@@ -120,13 +139,33 @@ fun ItemFormScreen(vm: MizanViewModel, id: Int?, onDone: () -> Unit) {
         Text(if (id == null) "New item" else "Edit item", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = c.ink)
         MizanTextField(name, { name = it }, "Name")
         MizanTextField(sku, { sku = it }, "SKU")
-        MizanTextField(rate, { rate = it }, "Rate", numeric = true)
+        MizanDropdown("Type", if (typeIdx == 0) "Goods" else "Service", listOf("Goods", "Service"), { typeIdx = it })
         MizanTextField(unit, { unit = it }, "Unit")
+        if (typeIdx == 1) MizanDropdown("Digital service", if (digitalIdx == 0) "Yes" else "No", listOf("Yes", "No"), { digitalIdx = it })
+        Text("Sales information", fontWeight = FontWeight.Bold, color = c.ink)
+        MizanDropdown("Sell this item", if (salesIdx == 0) "Yes" else "No", listOf("Yes", "No"), { salesIdx = it })
+        if (salesIdx == 0) {
+            MizanTextField(rate, { rate = it }, "Selling price", numeric = true)
+            MizanTextField(description, { description = it }, "Sales description")
+        }
         MizanDropdown("Tax", if (taxIdx == 0) "No tax" else taxes.getOrNull(taxIdx - 1)?.name ?: "", listOf("No tax") + taxes.map { "${it.name} (${it.rate}%)" }, { taxIdx = it })
+        Text("Purchase information", fontWeight = FontWeight.Bold, color = c.ink)
+        MizanDropdown("Buy this item", if (purchaseIdx == 0) "Yes" else "No", listOf("Yes", "No"), { purchaseIdx = it })
+        if (purchaseIdx == 0) {
+            MizanTextField(cost, { cost = it }, "Cost price", numeric = true)
+            MizanTextField(purchaseDescription, { purchaseDescription = it }, "Purchase description")
+            MizanDropdown("Preferred vendor", if (vendorIdx == 0) "None" else vendors.getOrNull(vendorIdx - 1)?.displayName ?: vendors.getOrNull(vendorIdx - 1)?.name ?: "", listOf("None") + vendors.map { it.displayName ?: it.name ?: "" }, { vendorIdx = it })
+        }
         MizanButton("Save", {
             busy = true
             scope.launch {
-                val body = jsonOf("name" to name, "sku" to sku, "rate" to (rate.toDoubleOrNull() ?: 0.0), "unit" to unit, "tax_id" to if (taxIdx == 0) null else taxes.getOrNull(taxIdx - 1)?.id)
+                val body = jsonOf("name" to name, "sku" to sku, "type" to if (typeIdx == 0) "Goods" else "Service",
+                    "rate" to (rate.toDoubleOrNull() ?: 0.0), "cost_price" to (cost.toDoubleOrNull() ?: 0.0), "unit" to unit,
+                    "description" to description, "purchase_description" to purchaseDescription,
+                    "sales_info" to (salesIdx == 0), "purchase_info" to (purchaseIdx == 0),
+                    "is_digital_service" to (typeIdx == 1 && digitalIdx == 0),
+                    "preferred_vendor_id" to if (vendorIdx == 0) null else vendors.getOrNull(vendorIdx - 1)?.id,
+                    "tax_id" to if (taxIdx == 0) null else taxes.getOrNull(taxIdx - 1)?.id)
                 ApiClient.call { if (id == null) vm.api().createItem(body) else vm.api().updateItem(id, body) }.fold(
                     onSuccess = { vm.showToast("Saved."); onDone() },
                     onFailure = { vm.showToast(it.message ?: "Save failed.", ok = false) })
@@ -140,6 +179,7 @@ fun ItemFormScreen(vm: MizanViewModel, id: Int?, onDone: () -> Unit) {
 fun ContactsScreen(vm: MizanViewModel, onNew: () -> Unit, onEdit: (Int) -> Unit) {
     val c = MizanTheme.colors
     var rows by remember { mutableStateOf<List<ContactRow>?>(null) }
+    var filterIdx by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) {
         ApiClient.call { vm.api().contacts() }.fold(onSuccess = { rows = it.data ?: emptyList() }, onFailure = { rows = emptyList() })
     }
@@ -147,17 +187,28 @@ fun ContactsScreen(vm: MizanViewModel, onNew: () -> Unit, onEdit: (Int) -> Unit)
         FloatingActionButton(onClick = onNew, containerColor = c.green, contentColor = c.ink) { Icon(Icons.Filled.Add, null) }
     }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).padding(16.dp)) {
-            val list = rows
-            if (list == null) LoadingBox() else if (list.isEmpty()) MizanEmptyState(Icons.Filled.Contacts, "No contacts yet", "Add your first customer or supplier with the + button.")
-            else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(list) { ct ->
-                    MizanCard(Modifier.clickable { ct.id?.let(onEdit) }) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(ct.name ?: "", fontWeight = FontWeight.Bold, color = c.ink)
-                                Text("${ct.email ?: ""} · ${ct.city ?: ""}", color = c.inkSoft, fontSize = 12.sp)
+            val all = rows
+            if (all == null) LoadingBox()
+            else {
+                MizanDropdown("Show", listOf("All contacts", "Customers", "Vendors")[filterIdx], listOf("All contacts", "Customers", "Vendors"), { filterIdx = it })
+                val list = when (filterIdx) {
+                    1 -> all.filter { it.type == "Customer" || it.type == "Both" }
+                    2 -> all.filter { it.type == "Supplier" || it.type == "Both" }
+                    else -> all
+                }
+                if (list.isEmpty()) MizanEmptyState(Icons.Filled.Contacts, "No contacts yet", "Add your first customer or supplier with the + button.")
+                else LazyColumn(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(list) { ct ->
+                        MizanCard(Modifier.clickable { ct.id?.let(onEdit) }) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(ct.displayName ?: ct.name ?: "", fontWeight = FontWeight.Bold, color = c.ink)
+                                    Text("${ct.email ?: ""} · ${ct.city ?: ""}", color = c.inkSoft, fontSize = 12.sp)
+                                    if (ct.outstanding > 0) Text("Outstanding SAR ${"%,.2f".format(ct.outstanding)}", color = c.inkSoft, fontSize = 12.sp)
+                                    if (ct.unusedCredits > 0) Text("Unused credit SAR ${"%,.2f".format(ct.unusedCredits)}", color = c.inkSoft, fontSize = 12.sp)
+                                }
+                                StatusChip(ct.type ?: "")
                             }
-                            StatusChip(ct.type ?: "")
                         }
                     }
                 }
@@ -169,11 +220,25 @@ fun ContactsScreen(vm: MizanViewModel, onNew: () -> Unit, onEdit: (Int) -> Unit)
 @Composable
 fun ContactFormScreen(vm: MizanViewModel, id: Int?, onDone: () -> Unit) {
     val c = MizanTheme.colors
+    val taxTreatments = listOf("VAT Registered", "Non VAT Registered")
+    val gcc = listOf("Saudi Arabia", "United Arab Emirates", "Kuwait", "Qatar", "Bahrain", "Oman")
+    val buyerIdTypes = listOf("NAT", "TIN", "IQA", "PAS", "CRN", "MOM", "MLS", "SAG", "GCC", "OTH", "700")
+    val paymentTerms = listOf("Due on Receipt", "Due end of month", "Due end of next month", "Net 15", "Net 30", "Net 45", "Net 60")
     var name by remember { mutableStateOf("") }
+    var displayName by remember { mutableStateOf("") }
     var typeIdx by remember { mutableStateOf(0) }
     var email by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
+    var mobile by remember { mutableStateOf("") }
+    var website by remember { mutableStateOf("") }
     var vat by remember { mutableStateOf("") }
+    var taxTreatmentIdx by remember { mutableStateOf(0) }
+    var supplyIdx by remember { mutableStateOf(0) }
+    var buyerTypeIdx by remember { mutableStateOf(1) }
+    var buyerValue by remember { mutableStateOf("") }
+    var opening by remember { mutableStateOf("") }
+    var termsIdx by remember { mutableStateOf(0) }
+    var portalIdx by remember { mutableStateOf(1) }
     var city by remember { mutableStateOf("") }
     var street by remember { mutableStateOf("") }
     var building by remember { mutableStateOf("") }
@@ -185,8 +250,16 @@ fun ContactFormScreen(vm: MizanViewModel, id: Int?, onDone: () -> Unit) {
         if (id != null) {
             ApiClient.call { vm.api().contacts() }.onSuccess { resp ->
                 resp.data?.firstOrNull { it.id == id }?.let { ct ->
-                    name = ct.name ?: ""; typeIdx = if (ct.type == "Supplier") 1 else 0; email = ct.email ?: ""
-                    phone = ct.phone ?: ""; vat = ct.vatNumber ?: ""; city = ct.city ?: ""; street = ct.street ?: ""
+                    name = ct.name ?: ""; displayName = ct.displayName ?: ""; typeIdx = if (ct.type == "Supplier") 1 else 0; email = ct.email ?: ""
+                    phone = ct.phone ?: ""; mobile = ct.mobile ?: ""; website = ct.website ?: ""; vat = ct.vatNumber ?: ""
+                    taxTreatmentIdx = taxTreatments.indexOf(ct.taxTreatment).coerceAtLeast(0)
+                    supplyIdx = gcc.indexOf(ct.supplyPlace).coerceAtLeast(0)
+                    buyerTypeIdx = buyerIdTypes.indexOf(ct.buyerIdType).takeIf { it >= 0 } ?: 1
+                    buyerValue = ct.buyerIdValue ?: ""
+                    opening = if (ct.openingBalance != 0.0) ct.openingBalance.toString() else ""
+                    termsIdx = paymentTerms.indexOf(ct.paymentTerms).coerceAtLeast(0)
+                    portalIdx = if (ct.portalEnabled == true) 0 else 1
+                    city = ct.city ?: ""; street = ct.street ?: ""
                     building = ct.buildingNumber ?: ""; district = ct.district ?: ""; postal = ct.postalCode ?: ""
                 }
             }
@@ -194,11 +267,25 @@ fun ContactFormScreen(vm: MizanViewModel, id: Int?, onDone: () -> Unit) {
     }
     Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(if (id == null) "New contact" else "Edit contact", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = c.ink)
-        MizanTextField(name, { name = it }, "Name")
+        MizanTextField(name, { name = it }, "Company or contact name")
+        MizanTextField(displayName, { displayName = it }, "Display name (as shown on documents)")
         MizanDropdown("Type", if (typeIdx == 1) "Supplier" else "Customer", listOf("Customer", "Supplier"), { typeIdx = it })
         MizanTextField(email, { email = it }, "Email")
-        MizanTextField(phone, { phone = it }, "Phone")
-        MizanTextField(vat, { vat = it }, "VAT number")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.weight(1f)) { MizanTextField(phone, { phone = it }, "Work phone") }
+            Column(Modifier.weight(1f)) { MizanTextField(mobile, { mobile = it }, "Mobile") }
+        }
+        MizanTextField(website, { website = it }, "Website")
+        MizanDropdown("Tax treatment", taxTreatments[taxTreatmentIdx], taxTreatments, { taxTreatmentIdx = it })
+        MizanDropdown(if (typeIdx == 1) "Source of supply" else "Place of supply", gcc[supplyIdx], gcc, { supplyIdx = it })
+        if (typeIdx == 0) {
+            MizanTextField(vat, { vat = it }, "VAT number")
+            MizanDropdown("Buyer ID type", buyerIdTypes[buyerTypeIdx], buyerIdTypes, { buyerTypeIdx = it })
+            MizanTextField(buyerValue, { buyerValue = it }, "Buyer ID value")
+        }
+        MizanTextField(opening, { opening = it }, "Opening balance (SAR)", numeric = true)
+        MizanDropdown("Payment terms", paymentTerms[termsIdx], paymentTerms, { termsIdx = it })
+        MizanDropdown("Customer portal", if (portalIdx == 0) "Enabled" else "Disabled", listOf("Enabled", "Disabled"), { portalIdx = it })
         MizanTextField(city, { city = it }, "City")
         MizanTextField(street, { street = it }, "Street")
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -206,12 +293,16 @@ fun ContactFormScreen(vm: MizanViewModel, id: Int?, onDone: () -> Unit) {
             Column(Modifier.weight(1f)) { MizanTextField(postal, { postal = it }, "Postal code") }
         }
         MizanTextField(district, { district = it }, "District")
-        Text("City and address are needed for Fatoora standard invoices.", color = c.inkSoft, fontSize = 11.5.sp)
+        Text("Tax treatment, place of supply and a full address are needed before an invoice or bill can be saved for this contact.", color = c.inkSoft, fontSize = 11.5.sp)
         MizanButton("Save", {
             busy = true
             scope.launch {
-                val body = jsonOf("name" to name, "type" to if (typeIdx == 1) "Supplier" else "Customer", "email" to email, "phone" to phone,
-                    "vat_number" to vat, "city" to city, "street" to street, "building_number" to building, "district" to district, "postal_code" to postal)
+                val body = jsonOf("name" to name, "display_name" to displayName, "type" to if (typeIdx == 1) "Supplier" else "Customer", "email" to email, "phone" to phone,
+                    "mobile" to mobile, "website" to website,
+                    "vat_number" to vat, "tax_treatment" to taxTreatments[taxTreatmentIdx], "supply_place" to gcc[supplyIdx],
+                    "buyer_id_type" to if (typeIdx == 0) buyerIdTypes[buyerTypeIdx] else null, "buyer_id_value" to if (typeIdx == 0) buyerValue else null,
+                    "opening_balance" to (opening.toDoubleOrNull() ?: 0.0), "payment_terms" to paymentTerms[termsIdx], "portal_enabled" to (portalIdx == 0),
+                    "city" to city, "street" to street, "building_number" to building, "district" to district, "postal_code" to postal)
                 ApiClient.call { if (id == null) vm.api().createContact(body) else vm.api().updateContact(id, body) }.fold(
                     onSuccess = { vm.showToast("Saved."); onDone() },
                     onFailure = { vm.showToast(it.message ?: "Save failed.", ok = false) })

@@ -142,6 +142,14 @@ interface ApiService {
     @POST("recurring/{id}/generate") suspend fun generateRecurring(@Path("id") id: Int): JsonObject
     @POST("recurring/run-due") suspend fun runDueRecurring(): JsonObject
 
+    // Time tracking, budgets and documents
+    @GET("projects") suspend fun projects(): ListResponse<ProjectRow>
+    @POST("projects") suspend fun createProject(@Body body: JsonObject): JsonObject
+    @GET("timesheets") suspend fun timesheets(): ListResponse<TimesheetRow>
+    @POST("timesheets") suspend fun createTimesheet(@Body body: JsonObject): JsonObject
+    @GET("budgets") suspend fun budgets(): ListResponse<BudgetRow>
+    @GET("documents") suspend fun documents(): ListResponse<DocumentFileRow>
+
     // Company users + subscription
     @GET("users") suspend fun users(): ListResponse<JsonObject>
     @POST("users") suspend fun createUser(@Body body: JsonObject): JsonObject

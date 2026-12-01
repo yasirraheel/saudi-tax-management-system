@@ -57,4 +57,12 @@
     <string name="brand_colors">ألوان العلامة</string>
     <string name="brand_colors_hint">غيّر لونًا هنا ويتبعه التطبيق بالكامل فورًا. إعادة التعيين تستعيد لوحة ميزان الأصلية.</string>
     <string name="reset">إعادة تعيين</string>
+    <string name="customers">العملاء</string>
+    <string name="vendors">الموردون</string>
+    <string name="recurring_inv">الفواتير المتكررة</string>
+    <string name="projects">المشاريع</string>
+    <string name="timesheet">سجل الوقت</string>
+    <string name="log_time">تسجيل الوقت</string>
+    <string name="budgets">الميزانيات</string>
+    <string name="documents">المستندات</string>
 </resources>

@@ -153,10 +153,22 @@ fun ReportsScreen(vm: MizanViewModel, onOpen: (String) -> Unit) {
     }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         val list = rows
-        if (list == null) LoadingBox() else LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            items(list) { r ->
-                MizanCard(Modifier.clickable { onOpen(r.str("slug")) }) {
-                    Text(r.str("title"), fontWeight = FontWeight.Medium, color = c.ink)
+        if (list == null) LoadingBox() else {
+            val grouped = list.groupBy { it.str("folder").ifBlank { "Reports" } }
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                grouped.forEach { (folder, folderRows) ->
+                    item {
+                        Text(folder, fontWeight = FontWeight.Bold, color = c.ink, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp, bottom = 2.dp))
+                    }
+                    items(folderRows) { r ->
+                        val available = r.get("available")?.takeIf { !it.isJsonNull }?.asBoolean ?: true
+                        MizanCard(if (available) Modifier.clickable { onOpen(r.str("slug")) } else Modifier) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text(r.str("title"), fontWeight = FontWeight.Medium, color = if (available) c.ink else c.inkSoft)
+                                if (!available) StatusChip("Not available yet")
+                            }
+                        }
+                    }
                 }
             }
         }

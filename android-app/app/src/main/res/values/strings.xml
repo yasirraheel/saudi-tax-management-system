@@ -57,4 +57,12 @@
     <string name="brand_colors">Brand colors</string>
     <string name="brand_colors_hint">Change a color here and the whole app follows at once. Reset restores the locked Mizan palette.</string>
     <string name="reset">Reset</string>
+    <string name="customers">Customers</string>
+    <string name="vendors">Vendors</string>
+    <string name="recurring_inv">Recurring Invoices</string>
+    <string name="projects">Projects</string>
+    <string name="timesheet">Timesheet</string>
+    <string name="log_time">Log Time</string>
+    <string name="budgets">Budgets</string>
+    <string name="documents">Documents</string>
 </resources>
