@@ -27,18 +27,19 @@
         <button class="btn btn-line btn-sm" type="submit">Search</button>
         @if($q)<a class="btn btn-line btn-sm" href="{{ route('app.contacts.index', $base) }}">Clear</a>@endif
       </form>
-      <form method="POST" action="{{ route('app.contacts.bulk') }}">@csrf
+      <form method="POST" action="{{ route('app.contacts.bulk') }}" id="bulkForm">@csrf
       <div style="display:flex;gap:8px;margin-bottom:14px;align-items:center;flex-wrap:wrap">
         <select name="bulk_action" style="max-width:230px"><option value="">Bulk actions</option><option value="activate">Mark as Active</option><option value="inactivate">Mark as Inactive</option><option value="delete">Delete</option></select>
         <button class="btn btn-line btn-sm" type="submit">Apply to selected</button>
         <span style="flex:1"></span>
         <span style="color:var(--muted);font-size:13px">{{ $contacts->count() }} {{ strtolower($title) }}</span>
       </div>
+      </form>
       <div class="card"><div class="tbl-wrap"><table class="data">
         <tr><th style="width:34px"><input type="checkbox" id="checkAll" style="width:19px;height:19px"></th><th>Name</th>@if(!$type)<th>Type</th>@endif<th>Email</th><th>Work phone</th><th>{{ $type === 'Supplier' ? 'Payables' : 'Receivables' }}</th><th>Status</th><th style="text-align:right">Actions</th></tr>
         @forelse($contacts as $c)
         <tr>
-          <td><input type="checkbox" name="ids[]" value="{{ $c['id'] }}" class="row-check" style="width:19px;height:19px"></td>
+          <td><input type="checkbox" name="ids[]" value="{{ $c['id'] }}" class="row-check" form="bulkForm" style="width:19px;height:19px"></td>
           <td><a href="{{ route('app.contacts.show', $c['name']) }}"><b>{{ $c['display'] }}</b></a>@if($c['overdue']) <span class="chip chip-o">Overdue</span>@endif</td>
           @if(!$type)<td>{{ $c['type'] }}</td>@endif
           <td>{{ $c['email'] }}</td>
@@ -51,7 +52,6 @@
         <tr><td colspan="8" style="color:var(--muted)">No {{ strtolower($title) }} match this view yet.</td></tr>
         @endforelse
       </table></div></div>
-      </form>
       <div class="card" style="margin-top:18px">
         <h3>Import {{ strtolower($title) }} from CSV</h3>
         <p style="color:var(--muted)">Columns: Name, Type, VAT Number, Email, Work Phone, Mobile, City, District, Street, Building Number, Postal Code. Contacts with a name that already exists are skipped. Export above gives you the same format.</p>
