@@ -620,7 +620,7 @@ td .act-btn{white-space:nowrap}
 .page-head{justify-content:flex-end}
 .page-head>div:first-child{flex:1 1 260px;min-width:0}
 .page-head .sp{display:none}
-.pill-select{appearance:none;border:1.5px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 30px 7px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23038c3f' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.pill-select{appearance:none;border:1.5px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:12px;padding:7px 30px 7px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23038c3f' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
 .flow-chart{display:flex;gap:14px;align-items:flex-end;margin-top:18px;padding:0 4px}
 .flow-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
 .flow-bars{display:flex;gap:5px;align-items:flex-end;height:130px}
@@ -653,7 +653,7 @@ html[data-theme="dark"] .btn-danger{background:#dc0073;border-color:#dc0073;colo
 .cs-wrap.open .cs-chev{transform:rotate(180deg)}
 td .cs-btn,.data .cs-btn{padding:7px 10px;font-size:13px;border-radius:9px}
 .dl-row .cs-btn{padding:9px 10px;font-size:13.5px;border-radius:10px}
-.cs-btn.pill-select{border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;width:auto}
+.cs-btn.pill-select{border-radius:12px;padding:7px 13px;font-size:13px;font-weight:700;width:auto}
 .cs-panel{position:fixed;z-index:320;background:var(--surface);border:1.5px solid var(--line2);border-radius:12px;box-shadow:var(--shadow);padding:5px;max-height:264px;overflow:auto;animation:confirmPop .15s ease-out}
 .cs-opt{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:8px;font-size:14px;color:var(--ink);cursor:pointer;white-space:nowrap}
 .cs-opt:hover,.cs-opt.active{background:var(--surface2)}
