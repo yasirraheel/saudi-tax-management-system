@@ -58,10 +58,16 @@ class ReportsController extends Controller
         return (float) ($out - $in);
     }
 
-    private function build(string $slug): array
+    /** Same report data for the mobile API, with the tenant passed in explicitly. */
+    public function apiData(string $slug, int $cid): array
     {
-        $cid = CurrentCompany::id();
-        $company = CurrentCompany::get();
+        return $this->build($slug, $cid);
+    }
+
+    private function build(string $slug, ?int $companyId = null): array
+    {
+        $cid = $companyId ?? CurrentCompany::id();
+        $company = $companyId ? \App\Models\Company::findOrFail($companyId) : CurrentCompany::get();
         $base = ['company' => $company->name, 'period' => 'All activity to '.now()->format('d M Y'), 'generated' => now()->format('d M Y')];
         switch ($slug) {
             case 'profit-and-loss':

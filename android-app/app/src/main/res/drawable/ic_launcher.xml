@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mizan mark: a green rounded square with a gold balance beam. Vector only, brand colors live in the app theme. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#04E762" android:pathData="M6,2h36a4,4 0 0 1 4,4v36a4,4 0 0 1 -4,4H6a4,4 0 0 1 -4,-4V6a4,4 0 0 1 4,-4z" />
+    <path android:fillColor="#053523" android:pathData="M24,10v24h-3V10z M13,17h22v3H13z M13,17l-4,8h8z M35,17l-4,8h8z M17,34h14v3H17z" />
+</vector>
