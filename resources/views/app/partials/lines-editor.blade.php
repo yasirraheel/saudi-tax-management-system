@@ -17,14 +17,14 @@
       <div class="dl-wrap"><div class="dl">
         <div class="dl-row dl-head"><span>Item</span><span>Description</span><span>Qty</span><span>Rate</span><span>Disc %</span><span>Tax</span><span style="text-align:end">Amount</span><span></span></div>
         <div id="dlRows">
-        @foreach($editorLines as $line)
+        @foreach($editorLines as $li => $line)
           <div class="dl-row">
-            <select name="lines[][item_id]" class="dl-item"><option value="">Select item</option>@foreach($editorItems as $i)<option value="{{ $i->id }}" {{ ($line['item_id'] ?? null) == $i->id ? 'selected' : '' }}>{{ $i->name }}</option>@endforeach</select>
-            <input name="lines[][description]" class="dl-desc" value="{{ $line['description'] ?? '' }}" placeholder="Description">
-            <input name="lines[][quantity]" class="dl-qty" type="number" step="0.01" min="0" value="{{ $line['quantity'] ?? 1 }}">
-            <input name="lines[][rate]" class="dl-rate" type="number" step="0.01" min="0" value="{{ $line['rate'] ?? 0 }}">
-            <input name="lines[][discount_pct]" class="dl-disc" type="number" step="0.01" min="0" max="100" value="{{ $line['discount_pct'] ?? 0 }}">
-            <select name="lines[][tax_id]" class="dl-tax"><option value="">No tax</option>@foreach($editorTaxes as $t)<option value="{{ $t->id }}" {{ ($line['tax_id'] ?? $defaultTaxId) == $t->id ? 'selected' : '' }}>{{ $t->name }} ({{ rtrim(rtrim(number_format($t->rate, 2), '0'), '.') }}%)</option>@endforeach</select>
+            <select name="lines[{{ $li }}][item_id]" class="dl-item"><option value="">Select item</option>@foreach($editorItems as $i)<option value="{{ $i->id }}" {{ ($line['item_id'] ?? null) == $i->id ? 'selected' : '' }}>{{ $i->name }}</option>@endforeach</select>
+            <input name="lines[{{ $li }}][description]" class="dl-desc" value="{{ $line['description'] ?? '' }}" placeholder="Description">
+            <input name="lines[{{ $li }}][quantity]" class="dl-qty" type="number" step="0.01" min="0" value="{{ $line['quantity'] ?? 1 }}">
+            <input name="lines[{{ $li }}][rate]" class="dl-rate" type="number" step="0.01" min="0" value="{{ $line['rate'] ?? 0 }}">
+            <input name="lines[{{ $li }}][discount_pct]" class="dl-disc" type="number" step="0.01" min="0" max="100" value="{{ $line['discount_pct'] ?? 0 }}">
+            <select name="lines[{{ $li }}][tax_id]" class="dl-tax"><option value="">No tax</option>@foreach($editorTaxes as $t)<option value="{{ $t->id }}" {{ ($line['tax_id'] ?? $defaultTaxId) == $t->id ? 'selected' : '' }}>{{ $t->name }} ({{ rtrim(rtrim(number_format($t->rate, 2), '0'), '.') }}%)</option>@endforeach</select>
             <span class="dl-amt num">SAR 0.00</span>
             <button type="button" class="dl-remove" aria-label="Remove line">×</button>
           </div>
@@ -32,12 +32,12 @@
         </div>
         <template id="dlTemplate">
           <div class="dl-row">
-            <select name="lines[][item_id]" class="dl-item"><option value="">Select item</option>@foreach($editorItems as $i)<option value="{{ $i->id }}">{{ $i->name }}</option>@endforeach</select>
-            <input name="lines[][description]" class="dl-desc" placeholder="Description">
-            <input name="lines[][quantity]" class="dl-qty" type="number" step="0.01" min="0" value="1">
-            <input name="lines[][rate]" class="dl-rate" type="number" step="0.01" min="0" value="0">
-            <input name="lines[][discount_pct]" class="dl-disc" type="number" step="0.01" min="0" max="100" value="0">
-            <select name="lines[][tax_id]" class="dl-tax"><option value="">No tax</option>@foreach($editorTaxes as $t)<option value="{{ $t->id }}" {{ $t->id == $defaultTaxId ? 'selected' : '' }}>{{ $t->name }} ({{ rtrim(rtrim(number_format($t->rate, 2), '0'), '.') }}%)</option>@endforeach</select>
+            <select name="lines[__IDX__][item_id]" class="dl-item"><option value="">Select item</option>@foreach($editorItems as $i)<option value="{{ $i->id }}">{{ $i->name }}</option>@endforeach</select>
+            <input name="lines[__IDX__][description]" class="dl-desc" placeholder="Description">
+            <input name="lines[__IDX__][quantity]" class="dl-qty" type="number" step="0.01" min="0" value="1">
+            <input name="lines[__IDX__][rate]" class="dl-rate" type="number" step="0.01" min="0" value="0">
+            <input name="lines[__IDX__][discount_pct]" class="dl-disc" type="number" step="0.01" min="0" max="100" value="0">
+            <select name="lines[__IDX__][tax_id]" class="dl-tax"><option value="">No tax</option>@foreach($editorTaxes as $t)<option value="{{ $t->id }}" {{ $t->id == $defaultTaxId ? 'selected' : '' }}>{{ $t->name }} ({{ rtrim(rtrim(number_format($t->rate, 2), '0'), '.') }}%)</option>@endforeach</select>
             <span class="dl-amt num">SAR 0.00</span>
             <button type="button" class="dl-remove" aria-label="Remove line">×</button>
           </div>
@@ -57,6 +57,8 @@
   var TAXES = @json($taxData);
   var ITEMS = @json($itemData);
   var rowsBox = document.getElementById('dlRows');
+  var nextIdx = rowsBox.querySelectorAll('.dl-row').length;
+  function stampIndex(row) { row.querySelectorAll('[name]').forEach(function (el) { el.name = el.name.replace('__IDX__', nextIdx); }); nextIdx++; }
   function money(n) { return 'SAR ' + n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
   function r2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
   function taxMode() { var el = document.querySelector('input[name="tax_mode"]:checked'); return el ? el.value : 'exclusive'; }
@@ -120,10 +122,12 @@
   rowsBox.querySelectorAll('.dl-row').forEach(bindRow);
   if (rowsBox.querySelectorAll('.dl-row').length === 0) {
     var first = document.getElementById('dlTemplate').content.firstElementChild.cloneNode(true);
+    stampIndex(first);
     rowsBox.appendChild(first); bindRow(first);
   }
   document.getElementById('dlAdd').addEventListener('click', function () {
     var row = document.getElementById('dlTemplate').content.firstElementChild.cloneNode(true);
+    stampIndex(row);
     rowsBox.appendChild(row); bindRow(row); recalc();
   });
   document.querySelectorAll('input[name="tax_mode"]').forEach(function (el) { el.addEventListener('change', recalc); });

@@ -76,6 +76,17 @@ class MizanSeeder extends Seeder
         $exp1042 = Expense::create(['company_id' => $alNoor->id, 'number' => 'EXP-1042', 'paid_to' => 'Saudi Telecom', 'date' => '2026-09-27', 'category' => 'Utilities', 'tax_id' => $alNoorVat->id, 'net' => 1000, 'vat_amount' => 150, 'gross' => 1150, 'status' => 'VAT check']);
         $exp1041 = Expense::create(['company_id' => $alNoor->id, 'number' => 'EXP-1041', 'paid_to' => 'Office Depot KSA', 'date' => '2026-09-20', 'category' => 'Office supplies', 'tax_id' => $alNoorVat->id, 'net' => 640, 'vat_amount' => 96, 'gross' => 736, 'status' => 'Posted']);
 
+        // Part 6: one quote, one delivery challan and one recurring profile for Al Noor.
+        $quote1 = \App\Models\Quote::create(['company_id' => $alNoor->id, 'contact_id' => $riyadh->id, 'number' => 'QT-000001', 'date' => '2026-09-25', 'expiry_date' => '2026-10-25', 'reference' => 'RFQ-118', 'tax_mode' => 'exclusive', 'net' => 5000, 'vat_amount' => 750, 'gross' => 5750, 'tax_id' => $alNoorVat->id, 'vat_rate' => 15, 'status' => 'Sent', 'notes' => 'Valid for 30 days. Installation within two weeks of acceptance.']);
+        $quote1->lines()->createMany([
+            ['item_id' => $cabling->id, 'description' => 'Cat6 data point, terminated and tested', 'quantity' => 10, 'rate' => 500, 'tax_id' => $alNoorVat->id, 'tax_rate' => 15, 'net_amount' => 5000, 'tax_amount' => 750, 'total_amount' => 5750, 'sort' => 0],
+        ]);
+        $challan1 = \App\Models\DeliveryChallan::create(['company_id' => $alNoor->id, 'contact_id' => $riyadh->id, 'number' => 'DC-000001', 'date' => '2026-09-29', 'reference' => 'INV-2086', 'tax_mode' => 'exclusive', 'net' => 8400, 'vat_amount' => 1260, 'gross' => 9660, 'tax_id' => $alNoorVat->id, 'vat_rate' => 15, 'status' => 'Delivered']);
+        $challan1->lines()->createMany([
+            ['item_id' => $wifi->id, 'description' => 'Full site Wi-Fi design, install and handover', 'quantity' => 7, 'rate' => 1200, 'tax_id' => $alNoorVat->id, 'tax_rate' => 15, 'net_amount' => 8400, 'tax_amount' => 1260, 'total_amount' => 9660, 'sort' => 0],
+        ]);
+        \App\Models\RecurringProfile::create(['company_id' => $alNoor->id, 'type' => 'invoice', 'name' => 'Monthly Wi-Fi support retainer', 'contact_id' => $riyadh->id, 'tax_mode' => 'exclusive', 'lines' => json_encode([['item_id' => $wifi->id, 'description' => 'Monthly Wi-Fi support and monitoring retainer', 'quantity' => 1, 'rate' => 1500, 'discount_pct' => 0, 'tax_id' => $alNoorVat->id]]), 'frequency_unit' => 'month', 'frequency_every' => 1, 'starts_on' => '2026-12-05', 'next_run_on' => '2026-12-05', 'status' => 'Active']);
+
         $account = BankAccount::create(['company_id' => $alNoor->id, 'bank_name' => 'Al Rajhi Bank', 'account_last4' => '4417', 'balance' => 184250, 'type' => 'Bank', 'opening_balance' => 168630]);
         BankTransaction::create(['bank_account_id' => $account->id, 'date' => '2026-09-29', 'description' => 'Transfer from Riyadh Retail Co', 'amount' => 23000, 'matched_ref' => 'INV-2087']);
         BankTransaction::create(['bank_account_id' => $account->id, 'date' => '2026-09-26', 'description' => 'POS settlement batch 441', 'amount' => 6420]);
