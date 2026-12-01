@@ -126,14 +126,16 @@ fun VatScreen(vm: MizanViewModel) {
                         StatusChip(r.str("status"))
                     }
                     Text("Net due ${money(r.dbl("net_due"))}", color = c.inkSoft, fontSize = 12.sp)
-                    if (r.str("status") != "Filed") {
-                        MizanButton("Mark as filed", {
-                            scope.launch { ApiClient.call { vm.api().fileVatReturn(r.int("id")) }.fold(onSuccess = { vm.showToast("Filed. Settlement journal posted."); load() }, onFailure = { vm.showToast(it.message ?: "Failed.", ok = false) }) }
-                        }, kind = BtnKind.Confirm)
-                    } else {
-                        MizanButton("Reopen", {
-                            scope.launch { ApiClient.call { vm.api().reopenVatReturn(r.int("id")) }.fold(onSuccess = { vm.showToast("Reopened."); load() }, onFailure = { vm.showToast(it.message ?: "Failed.", ok = false) }) }
-                        }, kind = BtnKind.Ghost)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        if (r.str("status") != "Filed") {
+                            MizanButton("Mark as filed", {
+                                scope.launch { ApiClient.call { vm.api().fileVatReturn(r.int("id")) }.fold(onSuccess = { vm.showToast("Filed. Settlement journal posted."); load() }, onFailure = { vm.showToast(it.message ?: "Failed.", ok = false) }) }
+                            }, kind = BtnKind.Confirm)
+                        } else {
+                            MizanButton("Reopen", {
+                                scope.launch { ApiClient.call { vm.api().reopenVatReturn(r.int("id")) }.fold(onSuccess = { vm.showToast("Reopened."); load() }, onFailure = { vm.showToast(it.message ?: "Failed.", ok = false) }) }
+                            }, kind = BtnKind.Ghost)
+                        }
                     }
                 }
             }

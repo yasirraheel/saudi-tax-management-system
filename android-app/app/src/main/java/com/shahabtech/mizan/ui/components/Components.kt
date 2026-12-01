@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -51,6 +52,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -84,6 +87,8 @@ fun MizanButton(
         modifier = modifier.height(48.dp),
         shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(containerColor = bg, contentColor = fg),
+        // Ghost sits on the surface color, so without a border it vanishes inside cards.
+        border = if (kind == BtnKind.Ghost) androidx.compose.foundation.BorderStroke(1.dp, c.border) else null,
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp, pressedElevation = 0.dp),
         contentPadding = PaddingValues(horizontal = 14.dp)
     ) {
@@ -315,6 +320,29 @@ fun LoadingBox() {
 fun EmptyText(text: String) {
     val c = MizanTheme.colors
     Text(text, color = c.inkSoft, fontSize = 13.5.sp, modifier = Modifier.padding(24.dp))
+}
+
+/** Proper empty state for list screens: soft icon badge, a title and one short line. */
+@Composable
+fun MizanEmptyState(icon: ImageVector, title: String, subtitle: String = "", modifier: Modifier = Modifier) {
+    val c = MizanTheme.colors
+    Column(
+        modifier.fillMaxWidth().padding(vertical = 38.dp, horizontal = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            Modifier.clip(CircleShape).background(c.blueSoft).padding(18.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, contentDescription = null, tint = c.blueDark, modifier = Modifier.height(30.dp))
+        }
+        Spacer(Modifier.height(14.dp))
+        Text(title, fontSize = 15.5.sp, fontWeight = FontWeight.Bold, color = c.ink, textAlign = TextAlign.Center, maxLines = 1)
+        if (subtitle.isNotBlank()) {
+            Spacer(Modifier.height(5.dp))
+            Text(subtitle, fontSize = 12.5.sp, color = c.inkSoft, textAlign = TextAlign.Center, maxLines = 2)
+        }
+    }
 }
 
 @Composable

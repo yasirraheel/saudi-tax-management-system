@@ -14,6 +14,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,6 +42,7 @@ import com.shahabtech.mizan.data.str
 import com.shahabtech.mizan.theme.MizanTheme
 import com.shahabtech.mizan.ui.components.BtnKind
 import com.shahabtech.mizan.ui.components.EmptyText
+import com.shahabtech.mizan.ui.components.MizanEmptyState
 import com.shahabtech.mizan.ui.components.LoadingBox
 import com.shahabtech.mizan.ui.components.MizanButton
 import com.shahabtech.mizan.ui.components.MizanCard
@@ -77,7 +81,7 @@ fun AccountingScreen(vm: MizanViewModel, onOpenLedger: (Int) -> Unit, onOpenJour
         Text("Chart of accounts", fontWeight = FontWeight.Bold, color = c.ink)
         Spacer(Modifier.height(8.dp))
         val list = chart
-        if (list == null) LoadingBox() else if (list.isEmpty()) EmptyText("No accounts yet.")
+        if (list == null) LoadingBox() else if (list.isEmpty()) MizanEmptyState(Icons.Filled.Book, "No accounts yet")
         else LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
             items(list) { a ->
                 MizanCard(Modifier.clickable { a.id?.let(onOpenLedger) }) {
@@ -108,7 +112,7 @@ fun LedgerScreen(vm: MizanViewModel, accountId: Int) {
         Spacer(Modifier.height(10.dp))
         if (data == null) { LoadingBox(); return@Column }
         val rows = data!!.getAsJsonArray("data") ?: JsonArray()
-        if (rows.size() == 0) { EmptyText("No entries yet."); return@Column }
+        if (rows.size() == 0) { MizanEmptyState(Icons.Filled.ReceiptLong, "No entries yet"); return@Column }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
             items(rows.map { it.asJsonObject }) { r ->
                 MizanCard {

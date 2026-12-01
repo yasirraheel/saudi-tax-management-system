@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,6 +50,7 @@ import com.shahabtech.mizan.data.str
 import com.shahabtech.mizan.theme.MizanTheme
 import com.shahabtech.mizan.ui.components.BtnKind
 import com.shahabtech.mizan.ui.components.EmptyText
+import com.shahabtech.mizan.ui.components.MizanEmptyState
 import com.shahabtech.mizan.ui.components.LoadingBox
 import com.shahabtech.mizan.ui.components.MizanButton
 import com.shahabtech.mizan.ui.components.MizanCard
@@ -134,7 +136,7 @@ fun DocListScreen(vm: MizanViewModel, kind: String, onOpen: (String) -> Unit, on
                     query.isBlank() || (it.number ?: "").contains(query, true) || (it.contact ?: "").contains(query, true)
                 }
                 if (shown.isEmpty()) {
-                    EmptyText("Nothing here yet.")
+                    MizanEmptyState(Icons.Filled.Description, "Nothing here yet", "Tap + to create the first one.")
                 } else {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(shown) { doc ->

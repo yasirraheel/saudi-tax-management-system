@@ -15,6 +15,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -40,6 +42,7 @@ import com.shahabtech.mizan.data.money
 import com.shahabtech.mizan.theme.MizanTheme
 import com.shahabtech.mizan.ui.components.BtnKind
 import com.shahabtech.mizan.ui.components.EmptyText
+import com.shahabtech.mizan.ui.components.MizanEmptyState
 import com.shahabtech.mizan.ui.components.LoadingBox
 import com.shahabtech.mizan.ui.components.MizanButton
 import com.shahabtech.mizan.ui.components.MizanCard
@@ -62,7 +65,7 @@ fun BankingScreen(vm: MizanViewModel, onOpenAccount: (Int) -> Unit, onNewAccount
     }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).padding(16.dp)) {
             val list = rows
-            if (list == null) LoadingBox() else if (list.isEmpty()) EmptyText("No accounts yet.")
+            if (list == null) LoadingBox() else if (list.isEmpty()) MizanEmptyState(Icons.Filled.AccountBalance, "No bank accounts yet", "Add your first bank account with the + button.")
             else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(list) { a ->
                     MizanCard(Modifier.clickable { a.id?.let(onOpenAccount) }) {
@@ -152,7 +155,7 @@ fun BankTxnsScreen(vm: MizanViewModel, accountId: Int) {
         }
         Spacer(Modifier.height(12.dp))
         val list = txns
-        if (list == null) LoadingBox() else if (list.isEmpty()) EmptyText("No lines yet.")
+        if (list == null) LoadingBox() else if (list.isEmpty()) MizanEmptyState(Icons.Filled.ReceiptLong, "No lines yet", "Lines you add or import will appear here.")
         else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(list) { t ->
                 MizanCard {

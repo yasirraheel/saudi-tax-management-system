@@ -15,6 +15,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Contacts
+import androidx.compose.material.icons.filled.Inventory
+import androidx.compose.material.icons.filled.MonetizationOn
+import androidx.compose.material.icons.filled.Wallet
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -43,6 +47,7 @@ import com.shahabtech.mizan.data.money
 import com.shahabtech.mizan.theme.MizanTheme
 import com.shahabtech.mizan.ui.components.BtnKind
 import com.shahabtech.mizan.ui.components.EmptyText
+import com.shahabtech.mizan.ui.components.MizanEmptyState
 import com.shahabtech.mizan.ui.components.LoadingBox
 import com.shahabtech.mizan.ui.components.MizanButton
 import com.shahabtech.mizan.ui.components.MizanCard
@@ -66,7 +71,7 @@ fun ItemsScreen(vm: MizanViewModel, onNew: () -> Unit, onEdit: (Int) -> Unit) {
     }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).padding(16.dp)) {
             val list = rows
-            if (list == null) LoadingBox() else if (list.isEmpty()) EmptyText("No items yet.")
+            if (list == null) LoadingBox() else if (list.isEmpty()) MizanEmptyState(Icons.Filled.Inventory, "No items yet", "Add your first product or service with the + button.")
             else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(list) { item ->
                     MizanCard(Modifier.clickable { item.id?.let(onEdit) }) {
@@ -143,7 +148,7 @@ fun ContactsScreen(vm: MizanViewModel, onNew: () -> Unit, onEdit: (Int) -> Unit)
     }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).padding(16.dp)) {
             val list = rows
-            if (list == null) LoadingBox() else if (list.isEmpty()) EmptyText("No contacts yet.")
+            if (list == null) LoadingBox() else if (list.isEmpty()) MizanEmptyState(Icons.Filled.Contacts, "No contacts yet", "Add your first customer or supplier with the + button.")
             else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(list) { ct ->
                     MizanCard(Modifier.clickable { ct.id?.let(onEdit) }) {
@@ -274,7 +279,7 @@ fun ExpensesScreen(vm: MizanViewModel, onNew: () -> Unit) {
     }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).padding(16.dp)) {
             val list = rows
-            if (list == null) LoadingBox() else if (list.isEmpty()) EmptyText("No expenses yet.")
+            if (list == null) LoadingBox() else if (list.isEmpty()) MizanEmptyState(Icons.Filled.MonetizationOn, "No expenses yet", "Add your first expense with the + button.")
             else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(list) { e ->
                     MizanCard {
@@ -347,10 +352,8 @@ fun PaymentsScreen(vm: MizanViewModel, type: String) {
     suspend fun reload() { ApiClient.call { vm.api().payments(type) }.fold(onSuccess = { rows = it.data ?: emptyList() }, onFailure = { rows = emptyList() }) }
     LaunchedEffect(type) { reload() }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text("Record a payment from an invoice or bill detail page.", color = c.inkSoft, fontSize = 12.sp)
-        Spacer(Modifier.height(10.dp))
         val list = rows
-        if (list == null) LoadingBox() else if (list.isEmpty()) EmptyText("No payments yet.")
+        if (list == null) LoadingBox() else if (list.isEmpty()) MizanEmptyState(Icons.Filled.Wallet, "No payments yet", "Record a payment from an invoice or bill detail page.")
         else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(list) { p ->
                 MizanCard(Modifier.clickable { deleteId = p.id }) {
@@ -364,7 +367,6 @@ fun PaymentsScreen(vm: MizanViewModel, type: String) {
                 }
             }
         }
-        Text("Tap a payment to delete it.", color = c.inkSoft, fontSize = 11.5.sp)
     }
     MizanConfirmDialog(deleteId != null, "Are you sure?", "Delete this payment? Balances will be corrected.", "Yes, delete",
         onConfirm = {

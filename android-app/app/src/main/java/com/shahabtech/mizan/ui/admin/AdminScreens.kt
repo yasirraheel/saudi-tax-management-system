@@ -13,6 +13,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Business
+import androidx.compose.material.icons.filled.People
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,6 +41,7 @@ import com.shahabtech.mizan.data.str
 import com.shahabtech.mizan.theme.MizanTheme
 import com.shahabtech.mizan.ui.components.BtnKind
 import com.shahabtech.mizan.ui.components.EmptyText
+import com.shahabtech.mizan.ui.components.MizanEmptyState
 import com.shahabtech.mizan.ui.components.KpiCard
 import com.shahabtech.mizan.ui.components.LoadingBox
 import com.shahabtech.mizan.ui.components.MizanButton
@@ -120,7 +124,7 @@ fun AdminTenantsScreen(vm: MizanViewModel) {
         }
         Spacer(Modifier.height(12.dp))
         val list = rows
-        if (list == null) LoadingBox() else if (list.isEmpty()) EmptyText("No tenants yet.")
+        if (list == null) LoadingBox() else if (list.isEmpty()) MizanEmptyState(Icons.Filled.Business, "No tenants yet")
         else list.forEach { t ->
             MizanCard {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -154,7 +158,7 @@ fun AdminUsersScreen(vm: MizanViewModel) {
     }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         val list = rows
-        if (list == null) LoadingBox() else if (list.isEmpty()) EmptyText("No users yet.")
+        if (list == null) LoadingBox() else if (list.isEmpty()) MizanEmptyState(Icons.Filled.People, "No users yet")
         else LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
             items(list) { u ->
                 MizanCard {

@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -42,6 +43,7 @@ import com.shahabtech.mizan.data.str
 import com.shahabtech.mizan.theme.MizanTheme
 import com.shahabtech.mizan.ui.components.BtnKind
 import com.shahabtech.mizan.ui.components.EmptyText
+import com.shahabtech.mizan.ui.components.MizanEmptyState
 import com.shahabtech.mizan.ui.components.LoadingBox
 import com.shahabtech.mizan.ui.components.MizanButton
 import com.shahabtech.mizan.ui.components.MizanCard
@@ -82,7 +84,7 @@ fun RecurringScreen(vm: MizanViewModel, onNew: () -> Unit) {
                 val shown = list.filter {
                     tab == 0 || (tab == 1 && it.type == "invoice") || (tab == 2 && it.type == "bill") || (tab == 3 && it.type == "expense")
                 }
-                if (shown.isEmpty()) EmptyText("No profiles here.")
+                if (shown.isEmpty()) MizanEmptyState(Icons.Filled.Repeat, "No profiles here", "Create a recurring profile with the + button.")
                 else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(shown) { p ->
                         MizanCard {
