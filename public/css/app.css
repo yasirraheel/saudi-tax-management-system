@@ -366,7 +366,7 @@ h1,h2,h3,.logo,.kpi .val,.price .amt,.vatbox .big{font-family:"Trebuchet MS",Tah
 @keyframes draw{to{stroke-dashoffset:0}}
 .card table tr{animation:rowIn .5s ease both}
 .card table tr:nth-child(2){animation-delay:.06s}.card table tr:nth-child(3){animation-delay:.12s}.card table tr:nth-child(4){animation-delay:.18s}.card table tr:nth-child(5){animation-delay:.24s}
-@keyframes rowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes rowIn{from{opacity:0}to{opacity:1}}
 .vatbox{animation:glowPulse 3.2s ease-in-out infinite}
 @keyframes glowPulse{0%,100%{box-shadow:0 0 0 0 rgba(4,231,98,0)}50%{box-shadow:0 0 0 6px rgba(4,231,98,.13)}}
 .screen.active .top{animation:slideDown .45s cubic-bezier(.22,.61,.36,1) both}
@@ -451,7 +451,7 @@ html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3{font-family:"Segoe UI",
 .page-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
 .page-head h2{font-size:23px;letter-spacing:-.02em}
 .page-head p{color:var(--muted);font-size:13px;width:100%}
-.tbl-wrap{overflow-x:auto}
+.tbl-wrap{overflow-x:auto;overflow-y:hidden}
 table.data{width:100%;border-collapse:collapse;font-size:13.5px}
 table.data th{text-align:start;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding:9px 10px;border-bottom:1px solid var(--line)}
 table.data td{padding:11px 10px;border-bottom:1px solid var(--line)}
