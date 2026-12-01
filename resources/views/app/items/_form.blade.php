@@ -42,7 +42,7 @@
           </div>
         </div>
 
-        <div class="field" style="margin-top:14px"><label>Status</label><select name="is_active"><option value="1" {{ ($it->is_active ?? true) ? 'selected' : '' }}>Active</option><option value="0" {{ isset($it) && ! $it->is_active ? 'selected' : '' }}>Inactive</option></select></div>
+        <div class="field" style="margin-top:14px;max-width:340px"><label>Status</label><select name="is_active"><option value="1" {{ ($it->is_active ?? true) ? 'selected' : '' }}>Active</option><option value="0" {{ isset($it) && ! $it->is_active ? 'selected' : '' }}>Inactive</option></select></div>
         <script>
         (function(){
           function syncType(){

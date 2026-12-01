@@ -821,3 +821,22 @@ html[dir="rtl"] .nav-group.closed .nl.grp .chev{transform:rotate(90deg)}
 .tab-btn:hover{color:var(--text)}
 .tab-btn.on{color:var(--cyan-d);border-bottom-color:var(--cyan)}
 html[data-theme="dark"] .tab-btn.on{color:var(--cyan)}
+
+/* Form grids + switch rows (layout fix 2026-12-02): grid3 and grid4 were used
+   across the forms but never defined, so every field fell back to full width,
+   and the switch-track markup had no styles, leaving a bare checkbox crammed
+   against its label. Both are defined once here for the whole app. */
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px}
+.grid2>*,.grid3>*,.grid4>*{min-width:0}
+@media(max-width:1000px){.grid4{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.grid3,.grid4{grid-template-columns:1fr}}
+.switch-row{display:flex;align-items:center;gap:12px;cursor:pointer;font-weight:600;color:var(--ink);line-height:1.35}
+.switch-row:has(.switch-track) input[type="checkbox"]{position:absolute;opacity:0;width:0;height:0;margin:0}
+.switch-row .switch-track{flex:none;width:46px;height:26px;border-radius:99px;background:var(--surface2);border:2px solid var(--muted);position:relative;transition:background .18s ease,border-color .18s ease}
+.switch-row .switch-thumb{position:absolute;top:2px;inset-inline-start:2px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:transform .18s ease,background .18s ease}
+.switch-row input:checked ~ .switch-track{background:var(--cyan);border-color:var(--cyan)}
+.switch-row input:checked ~ .switch-track .switch-thumb{transform:translateX(20px);background:#053523}
+[dir="rtl"] .switch-row input:checked ~ .switch-track .switch-thumb{transform:translateX(-20px)}
+.switch-row input:focus-visible ~ .switch-track{outline:2px solid var(--orange);outline-offset:2px}
