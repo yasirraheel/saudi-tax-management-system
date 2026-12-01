@@ -727,3 +727,19 @@ textarea{min-height:0}
 .ob-body .ob-note{color:var(--muted);font-size:13px;line-height:1.55}
 .ob-body .field{flex:1 1 100%;margin:0}
 @media(max-width:760px){.ob-step{grid-template-columns:1fr}}
+
+/* ---- One control height everywhere (Asif, 2026-12-01): line rows, file picker, checks and textareas join the same 50px system ---- */
+.dl-row input,.dl-row select{height:50px;min-height:50px;padding:13px 12px;font-size:14.5px;border-radius:12px}
+.dl-row .cs-btn{height:50px;min-height:50px;padding:13px 12px;font-size:14.5px;border-radius:12px}
+textarea{min-height:84px}
+input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type="number"]{-moz-appearance:textfield;appearance:textfield}
+input[type="checkbox"]:not(.switch){width:19px;height:19px;min-height:0;padding:0;accent-color:var(--cyan-d);vertical-align:-4px;cursor:pointer}
+input[type="radio"]{width:18px;height:18px;min-height:0;padding:0;accent-color:var(--cyan-d);cursor:pointer}
+input[type="file"]{width:100%;height:50px;background:var(--surface);border:1.5px solid var(--line2);border-radius:12px;padding:6px 14px 6px 6px;font:inherit;font-size:14px;color:var(--muted);cursor:pointer}
+input[type="file"]::file-selector-button{font:inherit;font-size:13.5px;font-weight:800;color:#fff;background:var(--orange);border:0;border-radius:9px;height:36px;padding:0 16px;margin-right:12px;cursor:pointer;transition:background .2s}
+input[type="file"]::file-selector-button:hover{background:var(--orange-d)}
+input[type="file"]:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(4,231,98,.25)}
+.field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]){height:50px;min-height:50px;padding:13px 15px;font-size:14.5px;border-radius:12px}
+input:not([type]){height:50px;min-height:50px;padding:13px 15px;font-size:14.5px}
+textarea,.field textarea{min-height:84px}
