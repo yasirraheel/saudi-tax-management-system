@@ -48,7 +48,7 @@ class DashboardController extends Controller
             'aging' => $aging,
             'pendingCount' => $queue->count(),
             'unreconciled' => BankTransaction::whereIn('bank_account_id', $accountIds)->whereNull('matched_ref')->count(),
-            'latest' => Invoice::where('company_id', $cid)->latest('id')->first(),
+            'latest' => Invoice::where('company_id', $cid)->orderByDesc('date')->orderByDesc('number')->first(),
             'revenue' => Invoice::where('company_id', $cid)->sum('net'),
             'invoiceCount' => Invoice::where('company_id', $cid)->count(),
         ]);

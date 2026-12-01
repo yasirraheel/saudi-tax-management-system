@@ -1,6 +1,8 @@
 @extends('layouts.site')
 @section('title', 'Mizan - Saudi Accounting and VAT')
 @section('content')
+<div class="wrap">
+
 
   <div class="hero">
     <div>
@@ -53,5 +55,6 @@
     </div>
   </div>
 </div>
-
+</div>
+<script>window.addEventListener('DOMContentLoaded',function(){ setTimeout(function(){ showFlash('success', 'Welcome back, Ahmed', '3 documents are waiting in your review queue.'); },700); });</script>
 @endsection
