@@ -41,11 +41,14 @@
 
       <div class="card form-card">
         <h3 style="margin-top:0">Send a test email</h3>
+        <p style="color:var(--muted);margin:0 0 14px;font-size:13px">Send a test to any address to confirm the SMTP server saved above is working.</p>
         <form method="POST" action="{{ route('admin.mail.test') }}">
           @csrf
-          <div class="grid2">
-            <div class="field"><label>Send test to</label><input class="input" type="email" name="test_email" required placeholder="you@example.com"></div>
-            <div class="field"><label>&nbsp;</label><br><button class="btn btn-g" type="submit">Send test email</button></div>
+          <div class="field" style="margin-bottom:0"><label>Send test to</label>
+            <div class="test-row">
+              <input class="input" type="email" name="test_email" required placeholder="you@example.com">
+              <button class="btn btn-o" type="submit">Send test email</button>
+            </div>
           </div>
         </form>
       </div>
