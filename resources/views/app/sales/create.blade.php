@@ -16,7 +16,7 @@
           <div class="field"><label>Reference</label><input class="input" type="text" name="reference" placeholder="PO number or note"></div>
         </div>
         <div class="field"><label>Notes</label><textarea class="input" name="notes" rows="3"></textarea></div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-o" type="submit">Save invoice</button><a class="btn btn-line" href="{ route('app.sales.index') }">Cancel</a></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-o" type="submit">Save invoice</button><a class="btn btn-line" href="{{ route('app.sales.index') }}">Cancel</a></div>
       </form>
       </div>
 
