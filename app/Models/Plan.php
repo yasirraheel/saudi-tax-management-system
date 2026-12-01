@@ -8,4 +8,6 @@ class Plan extends Model
 {
     protected $table = 'plans';
     protected $guarded = [];
+
+    public function companies() { return $this->hasMany(Company::class); }
 }

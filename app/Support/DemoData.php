@@ -3,9 +3,8 @@
 namespace App\Support;
 
 /**
- * Static demo data for the template build.
- * Replace these arrays with Eloquent queries when the real backend lands.
- * The seeded database contains the same records (see database/seeders).
+ * Legacy static arrays from the first template build.
+ * All controllers now read from the database (Eloquent); this class is kept only as a reference copy of the seed fixture.
  */
 class DemoData
 {

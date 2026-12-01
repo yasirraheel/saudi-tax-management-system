@@ -3,14 +3,63 @@
 namespace App\Http\Controllers\App;
 
 use App\Http\Controllers\Controller;
-use App\Support\DemoData;
+use App\Models\Contact;
+use App\Models\Invoice;
+use App\Support\CurrentCompany;
 use Illuminate\Http\Request;
 
 class SalesController extends Controller
 {
-    public function index() { return view('app.sales.index', ['invoices' => DemoData::invoices()]); }
-    public function create() { return view('app.sales.create', ['contacts' => DemoData::contacts()]); }
-    public function store(Request $request) { return redirect()->route('app.sales.index')->with('success', 'Invoice INV-2088 saved as draft.'); }
-    public function edit(string $number) { return view('app.sales.edit', ['invoice' => DemoData::invoices()[0], 'contacts' => DemoData::contacts()]); }
-    public function update(Request $request, string $number) { return redirect()->route('app.sales.index')->with('success', 'Invoice updated successfully.'); }
+    public function index()
+    {
+        $cid = CurrentCompany::id();
+        $invoices = Invoice::with('contact')->where('company_id', $cid)->orderByDesc('date')->get()->map(fn ($i) => [
+            'number' => $i->number, 'contact' => $i->contact->name ?? '', 'date' => $i->date,
+            'net' => $i->net, 'vat' => $i->vat_amount, 'gross' => $i->gross, 'status' => $i->status,
+        ]);
+        $stats = [
+            'count' => $invoices->count(),
+            'gross' => $invoices->sum('gross'),
+            'vat' => $invoices->sum('vat'),
+            'drafts' => $invoices->where('status', 'Draft')->count(),
+        ];
+        return view('app.sales.index', ['invoices' => $invoices, 'stats' => $stats]);
+    }
+
+    public function create()
+    {
+        return view('app.sales.create', ['contacts' => Contact::where('company_id', CurrentCompany::id())->whereIn('type', ['Customer', 'Both'])->get()]);
+    }
+
+    public function store(Request $request)
+    {
+        $cid = CurrentCompany::id();
+        $net = (float) $request->input('net', 0);
+        $rate = $request->input('vat_rate') === 'exempt' ? 0 : (float) $request->input('vat_rate', 15);
+        $vat = round($net * $rate / 100, 2);
+        $number = 'INV-'.(2088 + Invoice::where('company_id', $cid)->count());
+        Invoice::create([
+            'company_id' => $cid, 'contact_id' => $request->input('contact_id'),
+            'number' => $number, 'date' => $request->input('date', now()->toDateString()),
+            'net' => $net, 'vat_rate' => $rate, 'vat_amount' => $vat, 'gross' => $net + $vat,
+            'status' => 'Draft', 'notes' => $request->input('notes'),
+        ]);
+        return redirect()->route('app.sales.index')->with('success', "Invoice {$number} saved as draft.");
+    }
+
+    public function edit(string $number)
+    {
+        $invoice = Invoice::with('contact')->where('company_id', CurrentCompany::id())->where('number', $number)->firstOrFail();
+        return view('app.sales.edit', ['invoice' => $invoice, 'contacts' => Contact::where('company_id', CurrentCompany::id())->get()]);
+    }
+
+    public function update(Request $request, string $number)
+    {
+        $invoice = Invoice::where('company_id', CurrentCompany::id())->where('number', $number)->firstOrFail();
+        $net = (float) $request->input('net', $invoice->net);
+        $rate = $request->input('vat_rate') === 'exempt' ? 0 : (float) $request->input('vat_rate', $invoice->vat_rate);
+        $vat = round($net * $rate / 100, 2);
+        $invoice->update(['net' => $net, 'vat_rate' => $rate, 'vat_amount' => $vat, 'gross' => $net + $vat, 'notes' => $request->input('notes')]);
+        return redirect()->route('app.sales.index')->with('success', 'Invoice updated successfully.');
+    }
 }

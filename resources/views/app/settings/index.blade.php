@@ -7,10 +7,10 @@
       <form method="POST" action="{{ route('app.settings.update') }}">
         @csrf
         @method('PUT')
-        <div class="field"><label>Company name</label><input class="input" type="text" name="company" value="Al Noor Trading LLC"></div>
+        <div class="field"><label>Company name</label><input class="input" type="text" name="company" value="{{ $company->name }}"></div>
         <div class="grid2">
-          <div class="field"><label>VAT number</label><input class="input" type="text" name="vat" value="300112223300003" maxlength="15"></div>
-          <div class="field"><label>City</label><input class="input" type="text" name="city" value="Riyadh"></div>
+          <div class="field"><label>VAT number</label><input class="input" type="text" name="vat" value="{{ $company->vat_number }}" maxlength="15"></div>
+          <div class="field"><label>City</label><input class="input" type="text" name="city" value="{{ $company->city }}"></div>
         </div>
         <div class="grid2">
           <div class="field"><label>Default language</label><select name="language"><option>English</option><option>Arabic</option></select></div>

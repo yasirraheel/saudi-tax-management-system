@@ -3,14 +3,51 @@
 namespace App\Http\Controllers\App;
 
 use App\Http\Controllers\Controller;
-use App\Support\DemoData;
+use App\Models\Bill;
+use App\Models\Contact;
+use App\Models\Invoice;
+use App\Support\CurrentCompany;
 use Illuminate\Http\Request;
 
 class ContactsController extends Controller
 {
-    public function index() { return view('app.contacts.index', ['contacts' => DemoData::contacts()]); }
-    public function create() { return view('app.contacts.create'); }
-    public function store(Request $request) { return redirect()->route('app.contacts.index')->with('success', 'Contact added successfully.'); }
-    public function edit(string $name) { return view('app.contacts.edit', ['contact' => DemoData::contacts()[0]]); }
-    public function update(Request $request, string $name) { return redirect()->route('app.contacts.index')->with('success', 'Contact updated successfully.'); }
+    public function index()
+    {
+        $cid = CurrentCompany::id();
+        $contacts = Contact::where('company_id', $cid)->orderBy('name')->get()->map(function ($c) use ($cid) {
+            $balance = $c->type === 'Supplier'
+                ? -1 * Bill::where('company_id', $cid)->where('contact_id', $c->id)->sum('gross')
+                : Invoice::where('company_id', $cid)->where('contact_id', $c->id)->sum('gross');
+            return ['name' => $c->name, 'type' => $c->type, 'vat' => $c->vat_number, 'email' => $c->email, 'balance' => $balance];
+        });
+        return view('app.contacts.index', ['contacts' => $contacts]);
+    }
+
+    public function create()
+    {
+        return view('app.contacts.create');
+    }
+
+    public function store(Request $request)
+    {
+        Contact::create([
+            'company_id' => CurrentCompany::id(), 'name' => $request->input('name'),
+            'type' => $request->input('type', 'Customer'), 'vat_number' => $request->input('vat'),
+            'email' => $request->input('email'), 'phone' => $request->input('phone'),
+        ]);
+        return redirect()->route('app.contacts.index')->with('success', 'Contact added successfully.');
+    }
+
+    public function edit(string $name)
+    {
+        $contact = Contact::where('company_id', CurrentCompany::id())->where('name', $name)->firstOrFail();
+        return view('app.contacts.edit', ['contact' => $contact]);
+    }
+
+    public function update(Request $request, string $name)
+    {
+        $contact = Contact::where('company_id', CurrentCompany::id())->where('name', $name)->firstOrFail();
+        $contact->update(['name' => $request->input('name'), 'type' => $request->input('type'), 'vat_number' => $request->input('vat'), 'email' => $request->input('email'), 'phone' => $request->input('phone')]);
+        return redirect()->route('app.contacts.index')->with('success', 'Contact updated successfully.');
+    }
 }

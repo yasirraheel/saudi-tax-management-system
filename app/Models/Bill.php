@@ -8,4 +8,7 @@ class Bill extends Model
 {
     protected $table = 'bills';
     protected $guarded = [];
+
+    public function contact() { return $this->belongsTo(Contact::class); }
+    public function company() { return $this->belongsTo(Company::class); }
 }

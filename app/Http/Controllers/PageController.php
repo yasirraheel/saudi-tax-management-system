@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Plan;
 use Illuminate\Http\Request;
 
 class PageController extends Controller
 {
     public function home() { return view('site.home'); }
     public function features() { return view('site.features'); }
-    public function pricing() { return view('site.pricing'); }
+    public function pricing() { return view('site.pricing', ['plans' => Plan::orderBy('price')->get()]); }
     public function vatGuide() { return view('site.vat-guide'); }
     public function accountants() { return view('site.accountants'); }
     public function about() { return view('site.about'); }

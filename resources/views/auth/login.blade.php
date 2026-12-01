@@ -2,7 +2,8 @@
 @section('title', 'Sign in - Mizan')
 @section('content')
 
-    <p class="auth-sub" data-i18n="signin">Sign in</p>
+    <h1 data-i18n="signin">Sign in</h1>
+    <p class="auth-sub">Welcome back. Sign in to your company workspace.</p>
     <form method="POST" action="{{ route('login.submit') }}">
       @csrf
       <div class="field"><label>Email</label><input class="input" type="email" name="email" required placeholder="you@company.sa"></div>

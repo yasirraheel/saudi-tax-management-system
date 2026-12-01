@@ -2,7 +2,8 @@
 @section('title', 'Reset password - Mizan')
 @section('content')
 
-    <p class="auth-sub">Set a new password</p>
+    <h1>Set a new password</h1>
+    <p class="auth-sub">Choose a strong password you do not use anywhere else.</p>
     <form method="POST" action="{{ route('reset.submit') }}">
       @csrf
       <div class="field"><label>New password</label><input class="input" type="password" name="password" required></div>

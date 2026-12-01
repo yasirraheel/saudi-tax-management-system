@@ -2,7 +2,8 @@
 @section('title', 'Forgot password - Mizan')
 @section('content')
 
-    <p class="auth-sub">Forgot your password?</p>
+    <h1>Forgot your password?</h1>
+    <p class="auth-sub">Enter your account email and we will send you a secure reset link.</p>
     <form method="POST" action="{{ route('forgot.submit') }}">
       @csrf
       <div class="field"><label>Email</label><input class="input" type="email" name="email" required></div>

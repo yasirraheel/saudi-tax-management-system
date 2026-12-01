@@ -6,7 +6,7 @@
       <div class="card form-card">
       <form method="POST" action="{{ route('app.purchases.store') }}">
         @csrf
-        <div class="field"><label>Supplier</label><select name="contact">@foreach($contacts as $c)<option>{{ $c['name'] }}</option>@endforeach</select></div>
+        <div class="field"><label>Supplier</label><select name="contact_id">@foreach($contacts as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select></div>
         <div class="grid2">
           <div class="field"><label>Bill date</label><input class="input" type="date" name="date" value="2026-10-01"></div>
           <div class="field"><label>VAT treatment</label><select name="vat_rate"><option value="15">Standard rated 15%</option><option value="0">Zero rated 0%</option><option value="exempt">Exempt</option></select></div>
