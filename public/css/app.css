@@ -861,3 +861,13 @@ html[data-theme="dark"] .tab-btn.on{color:var(--cyan)}
 .rep-row .rep-actions{flex:none;display:flex;gap:8px;white-space:nowrap}
 .rep-none{color:var(--muted);padding:14px 4px}
 @media(max-width:900px){.rep-shell{grid-template-columns:1fr}.rep-folders{position:static}.rep-row{flex-wrap:wrap}}
+
+/* Dashboard consistency (2026-12-02): KPI values never wrap to a second line,
+   so every card keeps the same height; the review queue rows open their
+   document (the link in the first cell stretches over the whole row). */
+.kpi .val{white-space:nowrap}
+.vatbox .big{white-space:nowrap}
+.qtable tr{position:relative}
+.qtable a.row-link{color:inherit;text-decoration:none}
+.qtable a.row-link::after{content:'';position:absolute;inset:0;cursor:pointer}
+.qtable tr:hover td{background:var(--surface2)}

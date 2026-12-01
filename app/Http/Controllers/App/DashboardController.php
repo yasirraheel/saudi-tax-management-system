@@ -35,13 +35,13 @@ class DashboardController extends Controller
 
         $queue = collect();
         foreach (Invoice::with('contact')->where('company_id', $cid)->whereIn('status', ['Draft'])->get() as $i) {
-            $queue->push(['doc' => $i->number, 'party' => $i->contact->name ?? '', 'amount' => $i->gross, 'status' => $i->status]);
+            $queue->push(['doc' => $i->number, 'party' => $i->contact->name ?? '', 'amount' => $i->gross, 'status' => $i->status, 'url' => route('app.sales.show', $i->number)]);
         }
         foreach (Bill::with('contact')->where('company_id', $cid)->whereIn('status', ['Draft'])->get() as $b) {
-            $queue->push(['doc' => $b->number, 'party' => $b->contact->name ?? '', 'amount' => $b->gross, 'status' => $b->status]);
+            $queue->push(['doc' => $b->number, 'party' => $b->contact->name ?? '', 'amount' => $b->gross, 'status' => $b->status, 'url' => route('app.purchases.show', $b->number)]);
         }
         foreach (Expense::where('company_id', $cid)->where('status', 'VAT check')->get() as $e) {
-            $queue->push(['doc' => $e->number, 'party' => $e->paid_to, 'amount' => $e->gross, 'status' => $e->status]);
+            $queue->push(['doc' => $e->number, 'party' => $e->paid_to, 'amount' => $e->gross, 'status' => $e->status, 'url' => route('app.expenses.edit', $e->number)]);
         }
 
         $vat = VatReturn::where('company_id', $cid)->latest('id')->first();
