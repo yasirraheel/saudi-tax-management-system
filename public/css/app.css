@@ -627,3 +627,13 @@ html[data-theme="light"] .auth-visual .auth-stats div span{color:#5c7264}
 .flow-bar.out{background:var(--cyan)}
 .flow-lbl{font-size:11.5px;color:var(--muted);font-weight:700}
 .card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+/* Dark theme: the same palette, lifted a step so the table action
+   buttons and the confirm dialog stay clearly visible at night. */
+html[data-theme="dark"] .act-btn{color:#33b5ec}
+html[data-theme="dark"] .act-btn:hover{background:var(--orange);color:#fff}
+html[data-theme="dark"] .act-btn.green{color:var(--cyan)}
+html[data-theme="dark"] .act-btn.green:hover{background:var(--cyan-d);color:#fff}
+html[data-theme="dark"] .act-btn.danger{color:#f06ba8}
+html[data-theme="dark"] .act-btn.danger:hover{background:#dc0073;color:#fff}
+html[data-theme="dark"] .confirm-ico{background:rgba(220,0,115,.18);color:#f06ba8}
+html[data-theme="dark"] .btn-danger{background:#dc0073;border-color:#dc0073;color:#fff}

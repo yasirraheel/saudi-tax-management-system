@@ -5,6 +5,16 @@ The design is the approved Mizan template (Coolors palette: green #04E762, gold 
 
 Current state: real multi-tenant app. Authentication is live with two separate guards (company users on `web`, platform admins on `admin`), and all tenant data is Eloquent-backed and scoped to the signed-in user's company. The Zoho Books adoption is under way: Part 1 (auth foundation), Part 2 (documents engine), Part 3 (banking), Part 4 (accountant) and Part 5 (VAT return and reports) are done. Invoices and bills carry real line items with per-line tax and discount, tax exclusive/inclusive modes, Zoho style statuses (Draft, Sent/Open, Partially Paid, Paid), payments received/made that settle balances and move bank account balances, credit notes and vendor credits that apply up to what a document owes and keep the rest as open credit, an Items catalogue, and delete-with-confirm on every list. Banking is real: multiple accounts (Bank, Credit Card, Cash) with opening balances, manual money in/out, CSV statement import whose lines wait uncategorized until they are categorized (they then join the books) or matched to a recorded payment (never double counted), and reconciliation against a statement ending balance. Payments recorded on an invoice or bill also appear in their account as matched lines, so an account balance always equals its opening balance plus its counted lines. The accountant layer is real double entry: every company gets the Saudi default chart of accounts, and every invoice, bill, expense, payment, credit note and vendor credit posts a balanced journal entry on its own (drafts post nothing; edits repost; deletes remove the entry). Manual journals refuse to save unless total debits equal total credits. The chart shows live balances with a ledger per account, and the trial balance reads straight from the journal. The VAT return is the ZATCA 16-box form built live from the period's documents (month or quarter), with credit notes and vendor credits as in-box adjustments, manual per-box adjustments, box 15 corrections, a PDF download, and a filing action that posts the settlement journal into VAT Payable. Reports are 14 strong, all with PDF: P&L and balance sheet, trial balance and general ledger from the journal, account transactions, VAT reconciliation and a VAT audit report, receivables and payables aging on balances due, sales by customer and by item, purchases by vendor, expenses by category and counted cash flow. Still demo-grade: the forgot/reset password flow (no mail server yet).
 
+## COLOR PALETTE: STRICT, LOCKED, READ FIRST
+
+This project's colors are locked by the owner in **[PALETTE.md](PALETTE.md)**.
+The only brand colors are green `#04E762`, blue `#00A1E4`, magenta
+`#DC0073`, gold `#F5B700` and lime `#89FC00`, plus the documented shades
+of those same hues. Any AI agent or developer working on this project
+must read PALETTE.md before touching CSS or views, must never introduce
+a new hue, and must keep every control visible in both the light and
+dark themes. No exceptions.
+
 ## Requirements
 
 - PHP 8.2 or higher (with sqlite3 or mysql extensions)
