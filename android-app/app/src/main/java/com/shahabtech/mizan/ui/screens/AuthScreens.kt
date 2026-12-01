@@ -142,7 +142,7 @@ private fun LoginTab(label: String, selected: Boolean, onClick: () -> Unit, modi
             .height(48.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(if (selected) c.blue else c.surface)
-            .border(1.dp, if (selected) c.blue else c.line, RoundedCornerShape(12.dp))
+            .border(1.dp, if (selected) c.blue else c.border, RoundedCornerShape(12.dp))
             .clickable { onClick() }
             .padding(horizontal = 8.dp),
         contentAlignment = Alignment.Center
