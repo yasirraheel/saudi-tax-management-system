@@ -339,7 +339,7 @@ private fun MizanShell(
             ModalDrawerSheet(
                 modifier = Modifier.width(300.dp),
                 // Square corners and the same color as the top bar, so the drawer reads as one piece with it.
-                shape = RectangleShape,
+                drawerShape = RectangleShape,
                 drawerContainerColor = c.background,
                 drawerContentColor = c.ink
             ) {
