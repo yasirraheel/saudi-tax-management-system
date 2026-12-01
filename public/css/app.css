@@ -149,7 +149,7 @@ footer a{display:block;margin-bottom:8px}footer a:hover{color:var(--cyan)}
 .phead{display:flex;align-items:flex-end;gap:15px;flex-wrap:wrap}
 .phead h2{font-size:26px;letter-spacing:-.025em}.phead p{color:var(--muted);font-size:14px;margin-top:4px}.phead .sp{flex:1}
 .pill{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:9px 15px;font-size:13px;font-weight:800;color:var(--ink2)}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-top:22px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-top:22px;margin-bottom:20px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:19px 20px;border-top:5px solid var(--cyan)}
 .kpi:nth-child(2){border-top-color:var(--orange)}.kpi:nth-child(3){border-top-color:var(--navy)}html[data-theme="dark"] .kpi:nth-child(3){border-top-color:var(--cream)}.kpi:nth-child(4){border-top-color:var(--cyan-d)}
 .kpi .lbl{font-size:11.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -593,6 +593,8 @@ html[data-theme="light"] .auth-visual .auth-stats div span{color:#5c7264}
 .act-btn.green:hover{background:var(--cyan-d);color:#fff}
 .act-btn.danger{border-color:#dc0073;color:#dc0073}
 .act-btn.danger:hover{background:#dc0073;color:#fff}
+td form{display:inline}
+td .act-btn{white-space:nowrap}
 .btn-danger{background:#dc0073;border:1.5px solid #dc0073;color:#fff}
 .btn-danger:hover{background:#b4005f;border-color:#b4005f}
 .confirm-overlay{position:fixed;inset:0;background:rgba(2,24,14,.55);backdrop-filter:blur(3px);display:grid;place-items:center;z-index:200;padding:18px}
