@@ -171,3 +171,33 @@ setLang(savedLang==='ar'?'ar':'en');
   body.addEventListener('scroll',function(){ clearTimeout(t); t=setTimeout(function(){ try{ sessionStorage.setItem(KEY,String(body.scrollTop)); }catch(e){} },80); },{passive:true});
   body.querySelectorAll('a.ni').forEach(function(a){ a.addEventListener('click',function(){ try{ sessionStorage.setItem(KEY,String(body.scrollTop)); }catch(e){} }); });
 })();
+
+// Custom confirm dialog: any form with data-confirm asks here first,
+// in the app's own theme, never the browser's native box.
+(function () {
+  var overlay = document.getElementById('confirmOverlay');
+  if (!overlay) return;
+  var msg = document.getElementById('confirmMsg');
+  var ok = document.getElementById('confirmOk');
+  var cancel = document.getElementById('confirmCancel');
+  var pending = null;
+  function close() { overlay.hidden = true; pending = null; }
+  cancel.addEventListener('click', close);
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !overlay.hidden) close(); });
+  ok.addEventListener('click', function () {
+    var form = pending;
+    close();
+    if (form) { form.dataset.confirmed = '1'; form.submit(); }
+  });
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (form.dataset && form.dataset.confirm && form.dataset.confirmed !== '1') {
+      e.preventDefault();
+      pending = form;
+      msg.textContent = form.dataset.confirm;
+      overlay.hidden = false;
+      cancel.focus();
+    }
+  }, true);
+})();

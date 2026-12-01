@@ -6,18 +6,38 @@
       <div class="kpis">
         <div class="kpi"><div class="lbl">Total balance in books</div><div class="val num">SAR {{ number_format($totalBalance, 2) }}</div><div class="sub">Across {{ $accounts->count() }} account(s)</div></div>
         <div class="kpi"><div class="lbl">Lines waiting</div><div class="val num">{{ $totalPending }}</div><div class="sub">Uncategorized and unmatched</div></div>
+        <div class="kpi"><div class="lbl">This month</div><div class="val num">SAR {{ number_format($accounts->sum('monthIn') - $accounts->sum('monthOut'), 2) }}</div><div class="sub">Net counted movement</div></div>
       </div>
-      <div class="grid2">
-        @forelse($accounts as $a)
-        <div class="card">
-          <div style="display:flex;gap:10px;align-items:flex-start"><div><h3 style="margin:0">{{ $a->bank_name }}</h3><p style="color:var(--muted);margin:4px 0 0">{{ $a->type }}{{ $a->account_last4 ? ' ····'.$a->account_last4 : '' }}</p></div><div class="sp" style="flex:1"></div>@if($a->pending > 0)<span class="chip chip-o">{{ $a->pending }} waiting</span>@else<span class="chip chip-c">All clear</span>@endif</div>
-          <div class="val num" style="font-size:26px;margin:12px 0 2px">SAR {{ number_format($a->balance, 2) }}</div>
-          <p style="color:var(--muted);margin:0 0 12px">Balance in books · Last reconciled: {{ $a->lastReconciled ? \Illuminate\Support\Carbon::parse($a->lastReconciled)->format('d M Y') : 'never' }}</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-green btn-sm" href="{{ route('app.banking.show', $a->id) }}">Open account</a><a class="btn btn-line btn-sm" href="{{ route('app.banking.import', $a->id) }}">Import statement</a><a class="btn btn-line btn-sm" href="{{ route('app.banking.reconcile', $a->id) }}">Reconcile</a></div>
+
+      @if($accounts->isEmpty())
+      <div class="card" style="text-align:center;padding:38px 20px"><h3 style="margin-top:0">No bank accounts yet</h3><p style="color:var(--muted)">Add your first bank, card or cash account and start importing statements.</p><a class="btn btn-o" href="{{ route('app.banking.create') }}">+ Add account</a></div>
+      @else
+      <div class="bank-grid">
+        @foreach($accounts as $a)
+        <div class="bank-card">
+          <div class="bank-card-top">
+            <div class="bank-ico">{{ strtoupper(substr($a->bank_name, 0, 1)) }}</div>
+            <div style="min-width:0">
+              <div style="font-weight:800;font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $a->bank_name }}</div>
+              <div class="bank-meta">{{ $a->type }}@if($a->account_last4) ····{{ $a->account_last4 }}@endif</div>
+            </div>
+            <div class="sp" style="flex:1"></div>
+            @if($a->pending > 0)<span class="chip chip-o">{{ $a->pending }} waiting</span>@else<span class="chip cg">All clear</span>@endif
+          </div>
+          <div class="bal num">SAR {{ number_format($a->balance, 2) }}</div>
+          <div class="bank-meta">Balance in books · Last reconciled: {{ $a->lastReconciled ? \Illuminate\Support\Carbon::parse($a->lastReconciled)->format('d M Y') : 'never' }} · {{ $a->linesCount }} statement line(s)</div>
+          <div class="bank-io">
+            <span>In this month<b class="num" style="color:var(--cyan-d)">SAR {{ number_format($a->monthIn, 2) }}</b></span>
+            <span>Out this month<b class="num">SAR {{ number_format($a->monthOut, 2) }}</b></span>
+          </div>
+          <div class="row-actions">
+            <a class="btn btn-green btn-sm" href="{{ route('app.banking.show', $a->id) }}">Open account</a>
+            <a class="btn btn-line btn-sm" href="{{ route('app.banking.import', $a->id) }}">Import statement</a>
+            <a class="btn btn-line btn-sm" href="{{ route('app.banking.reconcile', $a->id) }}">Reconcile</a>
+          </div>
         </div>
-        @empty
-        <div class="card"><h3 style="margin-top:0">No accounts yet</h3><p style="color:var(--muted)">Add your first bank account and its opening balance, then import a statement or add transactions by hand.</p><a class="btn btn-green" href="{{ route('app.banking.create') }}">+ Add account</a></div>
-        @endforelse
+        @endforeach
       </div>
+      @endif
 
 @endsection

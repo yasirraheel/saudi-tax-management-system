@@ -25,7 +25,6 @@
     <div class="nl" data-i18n="nl_manage">Manage</div>
         <a class="ni {{ request()->routeIs('app.users.*') ? 'on' : '' }}" href="{{ route('app.users.index') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19M16 5.5a3.2 3.2 0 0 1 0 6M17.5 14.9c1.7.6 2.7 1.9 3 4.1"/></svg><span data-i18n="n_users">Users</span></a>
         <a class="ni {{ request()->routeIs('app.subscription.*') ? 'on' : '' }}" href="{{ route('app.subscription.index') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg><span data-i18n="n_plan">Plan</span></a>
-        <a class="ni" href="{{ route('home') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span data-i18n="ni_site">View website</span></a>
     </div>
     <div class="side-foot"><div class="mini"><b>{{ $planName ?? 'Professional' }} plan</b><br><span>Invoice scans this month</span><div class="meter"><i style="width:{{ $meterPct ?? 0 }}%"></i></div><span>{{ $scansUsed ?? 0 }} of {{ $scansQuota ?? 100 }} scans</span></div></div>
   </aside>

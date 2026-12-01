@@ -7,7 +7,7 @@
         @if($invoice->status !== 'Draft' && $invoice->balanceDue() > 0)<a class="btn btn-o btn-sm" href="{{ route('app.payments.create', ['invoice' => $invoice->number]) }}">Record Payment</a>@endif
         @if($invoice->status !== 'Draft')<a class="btn btn-line btn-sm" href="{{ route('app.credit-notes.create', ['invoice' => $invoice->number]) }}">Create Credit Note</a>@endif
         <a class="btn btn-line btn-sm" href="{{ route('app.sales.edit', $invoice->number) }}">Edit</a>
-        <form method="POST" action="{{ route('app.sales.destroy', $invoice->number) }}" onsubmit="return confirm('Delete invoice {{ $invoice->number }}? Its payments and credit applications are removed too.')">@csrf @method('DELETE')<button class="btn btn-line btn-sm" type="submit">Delete</button></form>
+        <form method="POST" action="{{ route('app.sales.destroy', $invoice->number) }}" data-confirm="Delete invoice {{ $invoice->number }}? Its payments and credit applications are removed too.">@csrf @method('DELETE')<button class="btn btn-line btn-sm" type="submit">Delete</button></form>
       </div>
       <div class="kpis">
         <div class="kpi"><div class="lbl">Total</div><div class="val num">SAR {{ number_format($invoice->gross, 2) }}</div><div class="sub">Net SAR {{ number_format($invoice->net, 2) }} + VAT SAR {{ number_format($invoice->vat_amount, 2) }}</div></div>
@@ -33,7 +33,7 @@
         </div>
         <div class="card"><h3 style="margin-top:0">Payments</h3>
           @forelse($invoice->payments as $p)
-          <div style="display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)"><span>{{ $p->date->format('d M Y') }}</span><span class="chip chip-n">{{ $p->mode }}</span><span style="color:var(--muted)">{{ $p->bankAccount->bank_name ?? '' }}</span><span class="sp" style="flex:1"></span><b class="num">SAR {{ number_format($p->amount, 2) }}</b><form method="POST" action="{{ route('app.payments.destroy', $p->id) }}" onsubmit="return confirm('Delete this payment? The invoice balance and status will be recalculated.')">@csrf @method('DELETE')<button type="submit" style="background:none;border:0;padding:0;color:var(--cyan-d);cursor:pointer;font:inherit">Delete</button></form></div>
+          <div style="display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)"><span>{{ $p->date->format('d M Y') }}</span><span class="chip chip-n">{{ $p->mode }}</span><span style="color:var(--muted)">{{ $p->bankAccount->bank_name ?? '' }}</span><span class="sp" style="flex:1"></span><b class="num">SAR {{ number_format($p->amount, 2) }}</b><form method="POST" action="{{ route('app.payments.destroy', $p->id) }}" data-confirm="Delete this payment? The invoice balance and status will be recalculated.">@csrf @method('DELETE')<button type="submit" class="act-btn danger">Delete</button></form></div>
           @empty<p style="color:var(--muted)">No payments recorded yet.</p>@endforelse
           @if($invoice->creditApplications->count() > 0)
           <h3>Credits applied</h3>

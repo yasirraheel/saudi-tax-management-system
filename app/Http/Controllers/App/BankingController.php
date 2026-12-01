@@ -22,6 +22,11 @@ class BankingController extends Controller
         foreach ($accounts as $account) {
             $account->pending = $account->uncategorizedCount();
             $account->lastReconciled = $account->reconciliations()->first()?->statement_date;
+            $month = $account->transactions()->where('counted', true)
+                ->whereYear('date', now()->year)->whereMonth('date', now()->month);
+            $account->monthIn = (clone $month)->where('amount', '>', 0)->sum('amount');
+            $account->monthOut = abs((clone $month)->where('amount', '<', 0)->sum('amount'));
+            $account->linesCount = $account->transactions()->count();
         }
         return view('app.banking.index', [
             'accounts' => $accounts,

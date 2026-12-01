@@ -10,9 +10,9 @@
         <div class="kpi"><div class="lbl">VAT checks</div><div class="val num">{{ $stats['checks'] }}</div><div class="sub">Need review</div></div>
       </div>
       <div class="card"><div class="tbl-wrap"><table class="data">
-        <tr><th>Number</th><th>Paid to</th><th>Date</th><th>Category</th><th>Total</th><th>Status</th><th></th></tr>
+        <tr><th>Number</th><th>Paid to</th><th>Date</th><th>Category</th><th>Total</th><th>Status</th><th style="text-align:right">Actions</th></tr>
         @foreach($expenses as $e)
-        <tr><td><b>{{ $e['number'] }}</b></td><td>{{ $e['contact'] }}</td><td>{{ $e['date'] }}</td><td>{{ $e['category'] }}</td><td class="num"><b>SAR {{ number_format($e['gross']) }}</b></td><td><span class="chip {{ $chip[$e['status']] ?? 'chip-c' }}">{{ $e['status'] }}</span></td><td class="num" style="white-space:nowrap">@if($e['status'] === 'VAT check')<form method="POST" action="{{ route('app.expenses.mark-checked', $e['number']) }}" style="display:inline">@csrf<button type="submit" style="background:none;border:0;padding:0;color:var(--cyan-d);cursor:pointer;font:inherit">Mark checked</button></form> · @endif<form method="POST" action="{{ route('app.expenses.destroy', $e['number']) }}" onsubmit="return confirm('Delete expense {{ $e['number'] }}?')">@csrf @method('DELETE')<button type="submit" style="background:none;border:0;padding:0;color:var(--cyan-d);cursor:pointer;font:inherit">Delete</button></form></td></tr>
+        <tr><td><b>{{ $e['number'] }}</b></td><td>{{ $e['contact'] }}</td><td>{{ $e['date'] }}</td><td>{{ $e['category'] }}</td><td class="num"><b>SAR {{ number_format($e['gross']) }}</b></td><td><span class="chip {{ $chip[$e['status']] ?? 'chip-c' }}">{{ $e['status'] }}</span></td><td class="num" style="white-space:nowrap">@if($e['status'] === 'VAT check')<form method="POST" action="{{ route('app.expenses.mark-checked', $e['number']) }}" style="display:inline">@csrf<button type="submit" class="act-btn green">Mark checked</button></form> @endif<form method="POST" action="{{ route('app.expenses.destroy', $e['number']) }}" data-confirm="Delete expense {{ $e['number'] }}?">@csrf @method('DELETE')<button type="submit" class="act-btn danger">Delete</button></form></td></tr>
         @endforeach
       </table></div></div>
 

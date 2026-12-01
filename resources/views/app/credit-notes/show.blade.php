@@ -3,7 +3,7 @@
 @section('content')
 @php($chip = ['Open' => 'chip-n', 'Closed' => 'chip-c'])
       <div class="page-head"><div><h2>Credit note {{ $note->number }} <span class="chip {{ $chip[$note->status] ?? 'chip-n' }}">{{ $note->status }}</span></h2><p>{{ $note->contact->name ?? '' }} · {{ $note->date->format('d M Y') }}@if($note->reason) · {{ $note->reason }}@endif</p></div><div class="sp"></div>
-        <form method="POST" action="{{ route('app.credit-notes.destroy', $note->number) }}" onsubmit="return confirm('Delete credit note {{ $note->number }}? Its applications will be reversed.')">@csrf @method('DELETE')<button class="btn btn-line btn-sm" type="submit">Delete</button></form>
+        <form method="POST" action="{{ route('app.credit-notes.destroy', $note->number) }}" data-confirm="Delete credit note {{ $note->number }}? Its applications will be reversed.">@csrf @method('DELETE')<button class="btn btn-line btn-sm" type="submit">Delete</button></form>
       </div>
       <div class="kpis">
         <div class="kpi"><div class="lbl">Total credit</div><div class="val num">SAR {{ number_format($note->gross, 2) }}</div><div class="sub">Net SAR {{ number_format($note->net, 2) }} + VAT SAR {{ number_format($note->vat_amount, 2) }}</div></div>

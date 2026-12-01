@@ -30,6 +30,7 @@
 @if(session('error'))
 <script>window.addEventListener('DOMContentLoaded',function(){ showFlash('error', @json(session('error'))); });</script>
 @endif
+@include('partials.confirm-dialog')
 <script src="{{ asset('js/app.js') }}"></script>
 </body>
 </html>

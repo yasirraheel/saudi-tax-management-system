@@ -585,3 +585,45 @@ html[data-theme="light"] .auth-visual .auth-stats div span{color:#5c7264}
 .dl-trow span{color:var(--muted)}
 .dl-grand{border-top:2px solid var(--line);margin-top:6px;padding-top:11px;font-size:16px}
 .dl-grand span{color:var(--ink);font-weight:800}
+
+/* ---- UI fixes (Asif, 2026-12-01): real action buttons, custom confirm dialog, banking cards ---- */
+.act-btn{display:inline-block;padding:5px 13px;border-radius:9px;border:1.5px solid var(--orange);color:var(--orange-d);background:transparent;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1.4;transition:background .15s,color .15s;vertical-align:middle}
+.act-btn:hover{background:var(--orange);color:#fff}
+.act-btn.green{border-color:var(--cyan-d);color:var(--cyan-d)}
+.act-btn.green:hover{background:var(--cyan-d);color:#fff}
+.act-btn.danger{border-color:#dc0073;color:#dc0073}
+.act-btn.danger:hover{background:#dc0073;color:#fff}
+.btn-danger{background:#dc0073;border:1.5px solid #dc0073;color:#fff}
+.btn-danger:hover{background:#b4005f;border-color:#b4005f}
+.confirm-overlay{position:fixed;inset:0;background:rgba(2,24,14,.55);backdrop-filter:blur(3px);display:grid;place-items:center;z-index:200;padding:18px}
+.confirm-overlay[hidden]{display:none}
+.confirm-card{background:var(--surface);color:var(--ink);border-radius:18px;border-top:4px solid #dc0073;box-shadow:var(--shadow);max-width:420px;width:100%;padding:26px 24px 20px;text-align:center;animation:confirmPop .18s ease-out}
+@keyframes confirmPop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+.confirm-ico{width:52px;height:52px;margin:0 auto 12px;border-radius:50%;background:#fde7f2;color:#dc0073;font-size:26px;font-weight:800;display:grid;place-items:center}
+.confirm-card h3{margin:0 0 8px;font-size:19px}
+.confirm-card p{color:var(--muted);margin:0 0 20px;line-height:1.55}
+.confirm-actions{display:flex;gap:10px;justify-content:center}
+.bank-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;margin-top:16px}
+.bank-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow-sm)}
+.bank-card-top{display:flex;gap:12px;align-items:center}
+.bank-ico{width:46px;height:46px;border-radius:13px;background:var(--orange);color:#fff;font-weight:800;font-size:19px;display:grid;place-items:center;flex:none}
+.bank-card .bal{font-size:27px;font-weight:800;margin:14px 0 2px}
+.bank-meta{color:var(--muted);font-size:13px;line-height:1.6}
+.bank-io{display:flex;gap:18px;margin:12px 0 4px;font-size:13px}
+.bank-io b{display:block;font-size:15px}
+.bank-card .row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:560px){.bank-grid{grid-template-columns:1fr}}
+/* Page head: the title block grows, so the action buttons always sit
+   at the far right of the header, whatever the title text length. */
+.page-head{justify-content:flex-end}
+.page-head>div:first-child{flex:1 1 260px;min-width:0}
+.page-head .sp{display:none}
+.pill-select{appearance:none;border:1.5px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 30px 7px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23038c3f' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.flow-chart{display:flex;gap:14px;align-items:flex-end;margin-top:18px;padding:0 4px}
+.flow-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.flow-bars{display:flex;gap:5px;align-items:flex-end;height:130px}
+.flow-bar{width:16px;border-radius:5px 5px 2px 2px;display:block}
+.flow-bar.in{background:var(--orange)}
+.flow-bar.out{background:var(--cyan)}
+.flow-lbl{font-size:11.5px;color:var(--muted);font-weight:700}
+.card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
