@@ -316,3 +316,145 @@ setLang(savedLang==='ar'?'ar':'en');
     });
   }).observe(document.documentElement, { childList: true, subtree: true });
 })();
+
+/* ---- Custom date picker (Mizan): a raised calendar that drives the native date inputs ---- */
+(function () {
+  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var MON_S = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var openPanel = null, openInput = null, openBtn = null, viewY = 0, viewM = 0;
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function toKey(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
+  function parseVal(v) {
+    if (!v) return null;
+    var p = v.split('-');
+    if (p.length !== 3) return null;
+    return { y: +p[0], m: +p[1] - 1, d: +p[2] };
+  }
+  function fmtLabel(v) {
+    var p = parseVal(v);
+    if (!p) return null;
+    return p.d + ' ' + MON_S[p.m] + ' ' + p.y;
+  }
+  function closePanel() {
+    if (openPanel) { openPanel.remove(); openPanel = null; openInput = null; openBtn = null; }
+  }
+  function position() {
+    if (!openPanel || !openBtn) return;
+    var r = openBtn.getBoundingClientRect();
+    openPanel.style.left = Math.max(6, Math.min(r.left, window.innerWidth - openPanel.offsetWidth - 6)) + 'px';
+    var below = r.bottom + 6, h = openPanel.offsetHeight;
+    if (below + h > window.innerHeight - 6 && r.top - h - 6 > 0) openPanel.style.top = (r.top - h - 6) + 'px';
+    else openPanel.style.top = below + 'px';
+  }
+  function render() {
+    var sel = parseVal(openInput.value);
+    var today = new Date();
+    var first = new Date(viewY, viewM, 1);
+    var startDay = first.getDay();
+    var daysInMonth = new Date(viewY, viewM + 1, 0).getDate();
+    var daysInPrev = new Date(viewY, viewM, 0).getDate();
+    var minP = parseVal(openInput.min), maxP = parseVal(openInput.max);
+    var html = '<div class="dp-head"><button type="button" class="dp-nav" data-nav="-1" aria-label="Previous month"><svg width="9" height="14" viewBox="0 0 9 14" fill="none"><path d="M7.5 1L1.5 7l6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>'
+      + '<div class="dp-title">' + MONTHS[viewM] + ' ' + viewY + '</div>'
+      + '<button type="button" class="dp-nav" data-nav="1" aria-label="Next month"><svg width="9" height="14" viewBox="0 0 9 14" fill="none"><path d="M1.5 1l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>'
+      + '<div class="dp-week"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="dp-grid">';
+    var cells = [], i, d1, t;
+    for (i = startDay - 1; i >= 0; i--) cells.push({ d: daysInPrev - i, off: -1 });
+    for (d1 = 1; d1 <= daysInMonth; d1++) cells.push({ d: d1, off: 0 });
+    var tail = 7 - (cells.length % 7); if (tail === 7) tail = 0;
+    for (t = 1; t <= tail; t++) cells.push({ d: t, off: 1 });
+    cells.forEach(function (c) {
+      var dt = new Date(viewY, viewM + c.off, c.d);
+      var key = toKey(dt.getFullYear(), dt.getMonth(), dt.getDate());
+      var cls = 'dp-day' + (c.off !== 0 ? ' dim' : '');
+      if (sel && key === toKey(sel.y, sel.m, sel.d)) cls += ' sel';
+      if (key === toKey(today.getFullYear(), today.getMonth(), today.getDate())) cls += ' today';
+      var dis = '';
+      if ((minP && key < toKey(minP.y, minP.m, minP.d)) || (maxP && key > toKey(maxP.y, maxP.m, maxP.d))) dis = ' disabled';
+      html += '<button type="button" class="' + cls + '" data-date="' + key + '"' + dis + '>' + c.d + '</button>';
+    });
+    html += '</div><div class="dp-foot"><button type="button" class="dp-today">Today</button><button type="button" class="dp-clear">Clear</button></div>';
+    openPanel.innerHTML = html;
+    openPanel.querySelectorAll('.dp-nav').forEach(function (b) {
+      b.addEventListener('click', function () {
+        viewM += +b.getAttribute('data-nav');
+        if (viewM < 0) { viewM = 11; viewY--; }
+        if (viewM > 11) { viewM = 0; viewY++; }
+        render(); position();
+      });
+    });
+    openPanel.querySelectorAll('.dp-day').forEach(function (b) {
+      b.addEventListener('click', function () { pick(b.getAttribute('data-date')); });
+    });
+    openPanel.querySelector('.dp-today').addEventListener('click', function () {
+      var t = new Date();
+      pick(toKey(t.getFullYear(), t.getMonth(), t.getDate()));
+    });
+    openPanel.querySelector('.dp-clear').addEventListener('click', function () { pick(''); });
+  }
+  function pick(key) {
+    if (!openInput) return;
+    openInput.value = key;
+    openInput.dispatchEvent(new Event('input', { bubbles: true }));
+    openInput.dispatchEvent(new Event('change', { bubbles: true }));
+    var btn = openBtn;
+    closePanel();
+    if (btn) btn.focus();
+  }
+  function open(input, btn) {
+    if (openInput === input) { closePanel(); return; }
+    closePanel();
+    openInput = input; openBtn = btn;
+    var base = parseVal(input.value);
+    if (!base) { var t = new Date(); base = { y: t.getFullYear(), m: t.getMonth(), d: t.getDate() }; }
+    viewY = base.y; viewM = base.m;
+    openPanel = document.createElement('div');
+    openPanel.className = 'dp-panel';
+    document.body.appendChild(openPanel);
+    render();
+    position();
+  }
+  function enhance(input) {
+    if (input.dataset.dpDone || input.closest('template')) return;
+    input.dataset.dpDone = '1';
+    var wrap = document.createElement('div');
+    wrap.className = 'dp-wrap';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'dp-btn';
+    btn.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="dp-label"></span>';
+    var label = btn.querySelector('.dp-label');
+    function sync() {
+      var f = fmtLabel(input.value);
+      label.textContent = f || 'Select date';
+      label.classList.toggle('empty', !f);
+    }
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    wrap.appendChild(btn);
+    input.classList.add('dp-native');
+    sync();
+    input.addEventListener('change', sync);
+    btn.addEventListener('click', function (e) { e.preventDefault(); open(input, btn); });
+  }
+  function scan(root) {
+    (root || document).querySelectorAll('input[type="date"]').forEach(enhance);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { scan(); });
+  else scan();
+  new MutationObserver(function (muts) {
+    muts.forEach(function (m) {
+      m.addedNodes.forEach(function (n) {
+        if (n.nodeType !== 1) return;
+        if (n.tagName === 'INPUT' && n.type === 'date') enhance(n);
+        if (n.querySelectorAll) n.querySelectorAll('input[type="date"]').forEach(enhance);
+      });
+    });
+  }).observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('mousedown', function (e) {
+    if (openPanel && !openPanel.contains(e.target) && openBtn && !openBtn.contains(e.target)) closePanel();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); });
+  window.addEventListener('resize', closePanel);
+})();

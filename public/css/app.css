@@ -743,3 +743,33 @@ input[type="file"]:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 
 .field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]){height:50px;min-height:50px;padding:13px 15px;font-size:14.5px;border-radius:12px}
 input:not([type]){height:50px;min-height:50px;padding:13px 15px;font-size:14.5px}
 textarea,.field textarea{min-height:84px}
+
+/* ---- Custom radios and calendar picker (Asif, 2026-12-01) ---- */
+input[type="radio"]{appearance:none;-webkit-appearance:none;width:26px !important;height:26px !important;min-height:0;padding:0;margin:0;border:2.5px solid var(--muted);border-radius:50%;background:var(--surface);display:inline-grid;place-content:center;cursor:pointer;vertical-align:-8px;flex:none;transition:border-color .15s,box-shadow .15s}
+input[type="radio"]::before{content:"";width:13px;height:13px;border-radius:50%;background:var(--cyan-d);transform:scale(0);transition:transform .15s ease}
+input[type="radio"]:checked{border-color:var(--cyan-d);box-shadow:0 0 0 4.5px rgba(4,231,98,.25)}
+input[type="radio"]:checked::before{transform:scale(1)}
+input[type="radio"]:focus-visible{outline:2px solid var(--cyan-d);outline-offset:2px}
+.dp-wrap{position:relative}
+.dp-native{display:none !important}
+.dp-btn{width:100%;height:50px;display:flex;align-items:center;gap:10px;background:var(--surface);border:1.5px solid var(--line2);border-radius:12px;padding:13px 15px;font:inherit;font-size:14.5px;color:var(--ink);cursor:pointer;text-align:left;transition:border-color .2s,box-shadow .2s}
+.dp-btn svg{color:var(--cyan-d);flex:none}
+.dp-btn:hover{border-color:var(--cyan-d)}
+.dp-btn:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(4,231,98,.25)}
+.dp-label.empty{color:var(--muted)}
+.dp-panel{position:fixed;z-index:330;width:302px;background:var(--surface);border:1.5px solid var(--line2);border-radius:16px;box-shadow:0 18px 44px rgba(2,24,14,.28),0 4px 12px rgba(2,24,14,.14);padding:14px;animation:confirmPop .15s ease-out}
+.dp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.dp-title{font-family:'Trebuchet MS',Tahoma,sans-serif;font-weight:800;font-size:15.5px;color:var(--ink)}
+.dp-nav{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--line2);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:border-color .15s,background .15s}
+.dp-nav:hover{border-color:var(--cyan-d);background:rgba(4,231,98,.12)}
+.dp-week,.dp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.dp-week span{text-align:center;font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--muted);padding:4px 0}
+.dp-day{height:38px;border:0;background:none;border-radius:50%;font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:background .12s}
+.dp-day:hover{background:rgba(4,231,98,.18)}
+.dp-day.dim{color:var(--muted);opacity:.5}
+.dp-day.today{box-shadow:inset 0 0 0 2px var(--orange)}
+.dp-day.sel{background:var(--cyan);color:#02180e;font-weight:800}
+.dp-day:disabled{opacity:.28;cursor:default;background:none;box-shadow:none}
+.dp-foot{display:flex;justify-content:space-between;margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.dp-foot button{background:none;border:0;font:inherit;font-size:13px;font-weight:800;cursor:pointer;color:var(--orange-d);padding:2px 4px}
+.dp-foot .dp-clear{color:#dc0073}
