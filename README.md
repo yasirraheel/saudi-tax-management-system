@@ -1,0 +1,91 @@
+# Mizan - Saudi Accounting and VAT (Laravel)
+
+A multi-tenant Saudi accounting and VAT preparation app, built in Laravel with Blade.
+The design is the approved Mizan template (Coolors palette: green #04E762, gold #F5B700, blue #00A1E4, magenta #DC0073, lime #89FC00). **Do not change the palette or the design system.** All styling lives in one file, `public/css/app.css`, and all front-end behaviour in `public/js/app.js` (theme light/dark/system, English/Arabic language switch with RTL, flash messages, scroll animations). There is no build step and no Node requirement.
+
+Current state: complete working front-end with static demo data (the same records are also seeded into the database). Real authentication and Eloquent-backed data are the next phase.
+
+## Requirements
+
+- PHP 8.2 or higher (with sqlite3 or mysql extensions)
+- Composer 2
+- SQLite (zero config, default) or MySQL / MariaDB
+
+## Quick start (local machine, SQLite)
+
+```bash
+git clone <repo-url> mizan-app
+cd mizan-app
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate --seed
+php artisan serve
+```
+
+Then open:
+
+- Landing site: http://127.0.0.1:8000/
+- Tenant app: http://127.0.0.1:8000/app
+- Super admin: http://127.0.0.1:8000/admin
+- Sign in: http://127.0.0.1:8000/login
+
+## Database
+
+Two ways to get the same data:
+
+1. **Migrations + seeders (recommended, works for SQLite and MySQL):** `php artisan migrate --seed`
+2. **Ready-made SQL dump (SQLite format):** `database/database.sql` - import into an empty SQLite file, for example `sqlite3 database/database.sqlite < database/database.sql`
+
+For MySQL: create an empty database, set `DB_CONNECTION=mysql` and the `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` values in `.env`, then run option 1.
+
+Seeded demo accounts (password for all: `password`):
+
+| Email | Role |
+| --- | --- |
+| admin@mizan.sa | Super Admin |
+| ahmed@alnoor.sa | Tenant Owner (Al Noor Trading LLC) |
+| fatima@alnoor.sa | Accountant |
+| sara@jeddahfoods.sa | Tenant Owner (Jeddah Foods Group) |
+
+Demo fixture used everywhere: sales SAR 20,000 + VAT 3,000 = 23,000; purchases SAR 12,000 + VAT 1,800 = 13,800; **net VAT due SAR 1,200**.
+
+Note: the auth pages currently run the approved static demo flow - submitting a form redirects into the app with a flash message. Wiring Laravel's real authentication is the next phase and does not change any view design.
+
+## Project map
+
+| Area | Where |
+| --- | --- |
+| Routes | `routes/web.php` (site, legal, auth, `app.` tenant, `admin.` super admin) |
+| Controllers | `app/Http/Controllers` (`PageController`, `AuthController`, `App/*`, `Admin/*`) |
+| Static demo data | `app/Support/DemoData.php` (swap these arrays for Eloquent queries later) |
+| Models | `app/Models` (Plan, Company, Contact, Invoice, Bill, Expense, BankAccount, BankTransaction, JournalEntry, VatReturn, SiteSetting) |
+| Migrations + seeders | `database/migrations`, `database/seeders/MizanSeeder.php` |
+| Layouts | `resources/views/layouts` (`site`, `app`, `admin`, `auth`) |
+| Reusable partials | `resources/views/partials` (site header/footer, app sidebar, admin sidebar, topbar, app footer, mobile bottom bar) |
+| Pages | `resources/views/site` (home, features, pricing, VAT guide, accountants, about, contact, support, legal x4), `resources/views/auth` x5, `resources/views/app` (one folder per module), `resources/views/admin` |
+| Assets | `public/css/app.css`, `public/js/app.js` |
+
+## House rules for anyone (or any agent) extending this app
+
+1. **Design is locked.** Never introduce new colors, fonts or component styles outside `public/css/app.css`. Reuse the existing classes (`.card`, `.kpi`, `.btn`, `.chip`, `.feat`, `.price`, `.vatbox`, tables `.data`).
+2. **No modals for data entry.** Every form is a dedicated view (for example `app/sales/create.blade.php`). Modals are reserved for rare confirmations only.
+3. **Every module gets its own views**, and shared chrome (header, sidebar, footer) is only ever edited in `resources/views/partials`.
+4. **Header, footer and sidebar are reused** through the layouts. The brand logo is always a link (home on the site, dashboard in the app, admin dashboard in admin).
+5. The language switcher (EN / Arabic with RTL) and the theme toggle must keep working on every page; new user-facing strings should get a `data-i18n` key and an Arabic entry in `public/js/app.js`.
+6. VAT return is **preparation only**. Never claim direct ZATCA filing; submission stays on the ZATCA portal.
+
+## Adding a new module (example)
+
+1. Add routes in `routes/web.php` under the `app.` or `admin.` group.
+2. Add a controller in `app/Http/Controllers/App` or `Admin`.
+3. Add views under `resources/views/app/<module>/` (list view + a separate create/edit form view).
+4. Add the sidebar link in the matching partial with `request()->routeIs(...)` for the active state.
+5. If it needs data, add the table by migration + model + seeder, and mirror the demo rows in `DemoData` until the real queries land.
+
+## Deploy notes
+
+- `vendor/` and `.env` are git-ignored; run `composer install` and create `.env` on every machine.
+- The seeded SQLite file itself is not committed; `database/database.sql` is the portable copy of the data.
+- For production: set `APP_ENV=production`, `APP_DEBUG=false`, run `php artisan config:cache` and `php artisan view:cache`, and point the web server document root at `public/`.
