@@ -27,4 +27,6 @@
 })();
 </script>
 
+
+      @include('app.partials.module-guide', ['guide' => 'banking'])
 @endsection

@@ -19,4 +19,6 @@
         @endforeach
       </div>
 
+
+      @include('app.partials.module-guide', ['guide' => 'reports'])
 @endsection

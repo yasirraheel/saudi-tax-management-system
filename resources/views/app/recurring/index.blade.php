@@ -43,4 +43,6 @@
       </table></div></div>
       <p style="color:var(--muted);font-size:13px;margin-top:12px">Automatic runs happen through the Laravel scheduler on the server (the daily <b>recurring:generate</b> command). The Run due now button does the same thing by hand, for this company only.</p>
 
+
+      @include('app.partials.module-guide', ['guide' => 'recurring'])
 @endsection

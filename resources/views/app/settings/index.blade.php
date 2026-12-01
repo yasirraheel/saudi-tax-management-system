@@ -72,4 +72,6 @@
         <p style="color:var(--muted);font-size:13px;margin-bottom:0">Once the production CSID is in, issued invoices and credit notes are signed automatically, and the Send to ZATCA button on each document clears or reports it. Invoices issued before onboarding keep their Phase 1 QR.</p>
       </div>
 
+
+      @include('app.partials.module-guide', ['guide' => 'settings'])
 @endsection

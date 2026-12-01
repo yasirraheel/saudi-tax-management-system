@@ -64,4 +64,6 @@
 })();
 </script>
 
+
+      @include('app.partials.module-guide', ['guide' => 'journals'])
 @endsection

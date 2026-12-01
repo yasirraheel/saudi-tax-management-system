@@ -8,4 +8,6 @@
         <div style="display:flex;gap:10px"><button class="btn btn-green" type="submit" name="action" value="send">Save and Send</button><button class="btn btn-line" type="submit" name="action" value="draft">Save as Draft</button><a class="btn btn-line" href="{{ route('app.sales.index') }}">Cancel</a></div>
       </form></div>
 
+
+      @include('app.partials.module-guide', ['guide' => 'sales'])
 @endsection

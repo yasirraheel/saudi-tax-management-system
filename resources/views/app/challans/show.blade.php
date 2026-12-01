@@ -37,4 +37,6 @@
       </div>
       @endif
 
+
+      @include('app.partials.module-guide', ['guide' => 'challans'])
 @endsection

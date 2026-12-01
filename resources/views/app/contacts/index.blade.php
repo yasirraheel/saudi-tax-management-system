@@ -10,4 +10,6 @@
         @endforeach
       </table></div></div>
 
+
+      @include('app.partials.module-guide', ['guide' => 'contacts'])
 @endsection

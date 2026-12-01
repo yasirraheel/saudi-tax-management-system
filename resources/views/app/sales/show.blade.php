@@ -48,4 +48,6 @@
       @endif
 @include('app.partials.fatoora-panel', ['doc' => $invoice, 'qrUrl' => route('app.sales.fatoora.qr', $invoice->number), 'xmlUrl' => route('app.sales.fatoora.xml', $invoice->number), 'sendUrl' => route('app.sales.fatoora.send', $invoice->number)])
 
+
+      @include('app.partials.module-guide', ['guide' => 'sales'])
 @endsection

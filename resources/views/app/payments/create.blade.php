@@ -27,4 +27,7 @@
         <div style="display:flex;gap:10px"><button class="btn btn-green" type="submit">Record payment</button><a class="btn btn-line" href="{{ route('app.sales.index') }}">Cancel</a></div>
       </form></div>
 
+
+      @include('app.partials.module-guide', ['guide' => 'payments-received'])
+      @include('app.partials.module-guide', ['guide' => 'payments-made'])
 @endsection

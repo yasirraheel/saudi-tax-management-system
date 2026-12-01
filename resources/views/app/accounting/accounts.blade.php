@@ -14,4 +14,6 @@
       @endif
       @endforeach
 
+
+      @include('app.partials.module-guide', ['guide' => 'chart'])
 @endsection

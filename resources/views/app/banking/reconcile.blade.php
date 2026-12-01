@@ -21,4 +21,6 @@
       </table></div></div>
       @endif
 
+
+      @include('app.partials.module-guide', ['guide' => 'banking'])
 @endsection

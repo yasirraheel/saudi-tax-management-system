@@ -11,4 +11,6 @@
         <tr><td colspan="2"><b>Total</b></td><td class="num"><b>SAR {{ number_format($entry->totalDebit(), 2) }}</b></td><td class="num"><b>SAR {{ number_format($entry->totalCredit(), 2) }}</b></td></tr>
       </table></div></div>
 
+
+      @include('app.partials.module-guide', ['guide' => 'journals'])
 @endsection

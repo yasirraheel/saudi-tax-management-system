@@ -24,4 +24,6 @@
         @endforeach
       </div>
 
+
+      @include('app.partials.module-guide', ['guide' => 'subscription'])
 @endsection

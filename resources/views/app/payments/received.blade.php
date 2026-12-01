@@ -12,4 +12,6 @@
         @endforelse
       </table></div></div>
 
+
+      @include('app.partials.module-guide', ['guide' => 'payments-received'])
 @endsection

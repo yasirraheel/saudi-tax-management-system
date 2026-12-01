@@ -27,4 +27,6 @@
         <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-o" type="submit">Save contact</button><a class="btn btn-line" href="{{ route('app.contacts.index') }}">Cancel</a></div>
       </form>
       </div>
+
+      @include('app.partials.module-guide', ['guide' => 'contacts'])
 @endsection

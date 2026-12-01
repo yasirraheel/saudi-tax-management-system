@@ -13,4 +13,6 @@
       </table></div></div>
       <p><a href="{{ route('app.banking.show', $line->bank_account_id) }}">Back to the account</a></p>
 
+
+      @include('app.partials.module-guide', ['guide' => 'banking'])
 @endsection

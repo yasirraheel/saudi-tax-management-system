@@ -34,4 +34,6 @@
         </div>
       </div>
 
+
+      @include('app.partials.module-guide', ['guide' => 'vendor-credits'])
 @endsection

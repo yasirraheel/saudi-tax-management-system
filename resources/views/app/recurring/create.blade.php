@@ -8,4 +8,6 @@
         <div style="display:flex;gap:10px"><button class="btn btn-green" type="submit">Create profile</button><a class="btn btn-line" href="{{ route('app.recurring.index') }}">Cancel</a></div>
       </form></div>
 
+
+      @include('app.partials.module-guide', ['guide' => 'recurring'])
 @endsection

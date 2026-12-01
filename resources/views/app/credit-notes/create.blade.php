@@ -22,4 +22,6 @@
         <div style="display:flex;gap:10px"><button class="btn btn-green" type="submit">Create credit note</button><a class="btn btn-line" href="{{ route('app.credit-notes.index') }}">Cancel</a></div>
       </form></div>
 
+
+      @include('app.partials.module-guide', ['guide' => 'credit-notes'])
 @endsection

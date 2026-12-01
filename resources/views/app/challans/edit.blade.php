@@ -8,4 +8,6 @@
         <div style="display:flex;gap:10px"><button class="btn btn-green" type="submit">Save changes</button><a class="btn btn-line" href="{{ route('app.challans.show', $challan->number) }}">Cancel</a></div>
       </form></div>
 
+
+      @include('app.partials.module-guide', ['guide' => 'challans'])
 @endsection

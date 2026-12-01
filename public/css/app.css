@@ -773,3 +773,32 @@ input[type="radio"]:focus-visible{outline:2px solid var(--cyan-d);outline-offset
 .dp-foot{display:flex;justify-content:space-between;margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
 .dp-foot button{background:none;border:0;font:inherit;font-size:13px;font-weight:800;cursor:pointer;color:var(--orange-d);padding:2px 4px}
 .dp-foot .dp-clear{color:#dc0073}
+
+/* Module guides (bottom of every module view, EN and AR, follow the app language) */
+.guide{margin-top:22px;padding:26px 28px}
+.guide-ar{display:none}
+html[lang="ar"] .guide-ar{display:block}
+html[lang="ar"] .guide-en{display:none}
+.guide-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.guide-badge{background:#f7d774;color:#053523;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 11px;border-radius:999px}
+.guide-head h3{font-size:20px;margin:0}
+.guide-intro{color:var(--muted);font-size:14.5px;line-height:1.75;margin:12px 0 4px}
+.guide-h{font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--orange);margin:20px 0 10px}
+.guide-fields{border-top:1px solid var(--line)}
+.guide-field{display:grid;grid-template-columns:210px 1fr;gap:6px 16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.guide-field b{font-size:13.5px}
+.guide-field span{color:var(--muted);font-size:13.5px;line-height:1.65}
+.guide-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px 26px}
+.guide-cols ul{padding-inline-start:18px;margin:0}
+.guide-cols li{color:var(--muted);font-size:13.5px;line-height:1.6;margin:6px 0}
+.guide-col.good .guide-h{color:var(--cyan-d)}
+.guide-col.bad .guide-h{color:#b4005f}
+html[data-theme="dark"] .guide-col.good .guide-h{color:var(--cyan)}
+html[data-theme="dark"] .guide-col.bad .guide-h{color:#f06ba8}
+.guide-tip{margin:18px 0 0;background:rgba(245,183,0,.10);border:1px solid rgba(245,183,0,.35);border-radius:12px;padding:12px 15px;font-size:13.5px;line-height:1.65}
+.guide-tip b{color:inherit}
+@media (max-width:760px){
+  .guide{padding:20px 16px}
+  .guide-field{grid-template-columns:1fr}
+  .guide-cols{grid-template-columns:1fr}
+}

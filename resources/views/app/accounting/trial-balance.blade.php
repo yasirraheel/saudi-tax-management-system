@@ -15,4 +15,6 @@
       @if(round($totalDebit, 2) === round($totalCredit, 2))<p style="margin:14px 0 0"><span class="chip chip-c">In balance</span></p>@endif
       </div>
 
+
+      @include('app.partials.module-guide', ['guide' => 'trial-balance'])
 @endsection

@@ -51,4 +51,6 @@
           <p style="font-size:12.5px;color:var(--muted);margin-top:16px"><span data-i18n="unrec1">Unreconciled bank lines:</span> <b style="color:var(--ink)">{{ $unreconciled }}</b> <span data-i18n="unrec2">· Last import 2 hours ago</span></p>
         </div>
       </div>
+
+      @include('app.partials.module-guide', ['guide' => 'dashboard'])
 @endsection
