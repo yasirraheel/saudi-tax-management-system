@@ -693,3 +693,37 @@ input.switch:checked::after{left:24px}
 .empty-state .empty-title{font-family:'Trebuchet MS',Tahoma,sans-serif;font-size:17.5px;font-weight:800;color:var(--ink);margin:0 0 6px}
 .empty-state .empty-sub{color:var(--muted);font-size:13.5px;line-height:1.6;max-width:430px;margin:0}
 .empty-state .btn{margin-top:18px}
+
+/* ---- Spacing rhythm (Asif, 2026-12-01): the global reset zeroes every margin, so rhythm is set here once for all views: headings breathe, paragraphs breathe, stacked cards never touch ---- */
+.card h3{margin-bottom:14px}
+.card h2{margin-bottom:12px}
+.card h4{margin-bottom:10px}
+.card p{margin:10px 0}
+.card p:first-child{margin-top:0}
+.card p:last-child{margin-bottom:0}
+.content > .card ~ .card{margin-top:18px}
+.content > .g2 ~ .card{margin-top:18px}
+.content > .card ~ .g2{margin-top:18px}
+.card .field:last-child{margin-bottom:0}
+form > .btn{margin-top:2px}
+
+/* ---- Controls (Asif, 2026-12-01): one tall, designed look for every input, dropdown and label across the whole app ---- */
+.input,.field select,.field textarea,input[type="text"],input[type="email"],input[type="password"],input[type="number"],input[type="date"],input[type="search"],input[type="tel"],input[type="url"],select,textarea{min-height:50px;padding:13px 15px;font-size:14.5px;border-radius:12px}
+textarea{min-height:0}
+.cs-btn{min-height:50px;padding:13px 15px;font-size:14.5px;border-radius:12px}
+.field label{font-size:13px;letter-spacing:.02em;margin-bottom:7px}
+.btn{white-space:nowrap}
+.btn-sm{min-height:44px}
+.vatbox p{margin-top:8px}
+.tpl-row{padding-top:15px;padding-bottom:15px}
+
+/* ---- Fatoora onboarding steps (Asif, 2026-12-01): aligned step rows, name and status left, controls right ---- */
+.ob-steps{margin-top:6px}
+.ob-step{display:grid;grid-template-columns:235px 1fr;gap:8px 18px;padding:17px 0;border-top:1px solid var(--line);align-items:start}
+.ob-step:first-child{border-top:0;padding-top:8px}
+.ob-name{font-weight:800;font-size:14.5px;color:var(--ink)}
+.ob-name .chip{display:flex;margin-top:8px;width:max-content}
+.ob-body{display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-width:0}
+.ob-body .ob-note{color:var(--muted);font-size:13px;line-height:1.55}
+.ob-body .field{flex:1 1 100%;margin:0}
+@media(max-width:760px){.ob-step{grid-template-columns:1fr}}

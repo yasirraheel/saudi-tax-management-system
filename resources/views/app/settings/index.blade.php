@@ -41,27 +41,32 @@
       <div class="card form-card" style="margin-top:16px">
         <h3 style="margin-top:0">Fatoora e-invoicing (ZATCA)</h3>
         <p style="color:var(--muted)">Onboarding connects this company to ZATCA. Save the company address above first, it goes into the CSR and every invoice XML. The OTP comes from the Fatoora portal for your VAT number (sandbox OTPs come from the developer portal).</p>
-        <div style="display:grid;gap:12px">
-          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <b style="min-width:230px">1. Key pair and CSR</b>
-            @if($company->fatoora_csr)<span class="chip chip-c">Ready</span>@else<span class="chip chip-o">Not generated</span>@endif
-            <form method="POST" action="{{ route('app.fatoora.keys') }}" style="display:inline" data-confirm="Generate a new key pair and CSR? A CSID issued for an older CSR will stop matching this key.">@csrf<button class="btn btn-line btn-sm" type="submit">{{ $company->fatoora_csr ? 'Regenerate' : 'Generate' }}</button></form>
+        <div class="ob-steps">
+          <div class="ob-step">
+            <div class="ob-name">1. Key pair and CSR @if($company->fatoora_csr)<span class="chip chip-c">Ready</span>@else<span class="chip chip-o">Not generated</span>@endif</div>
+            <div class="ob-body">
+              <form method="POST" action="{{ route('app.fatoora.keys') }}" data-confirm="Generate a new key pair and CSR? A CSID issued for an older CSR will stop matching this key.">@csrf<button class="btn btn-line btn-sm" type="submit">{{ $company->fatoora_csr ? 'Regenerate' : 'Generate' }}</button></form>
+              @if($company->fatoora_csr)<div class="field"><label>CSR (sent to ZATCA in step 2)</label><textarea rows="4" readonly>{{ $company->fatoora_csr }}</textarea></div>@endif
+            </div>
           </div>
-          @if($company->fatoora_csr)<div class="field" style="margin:0"><label>CSR (sent to ZATCA in step 2)</label><textarea rows="4" readonly>{{ $company->fatoora_csr }}</textarea></div>@endif
-          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <b style="min-width:230px">2. Compliance CSID</b>
-            @if($company->fatoora_compliance_token)<span class="chip chip-c">Received</span>@else<span class="chip chip-o">Pending</span>@endif
-            <form method="POST" action="{{ route('app.fatoora.compliance') }}" style="display:inline-flex;gap:8px;align-items:center">@csrf<input class="input" type="text" name="otp" placeholder="OTP from Fatoora portal" style="max-width:210px" required><button class="btn btn-line btn-sm" type="submit">Request compliance CSID</button></form>
+          <div class="ob-step">
+            <div class="ob-name">2. Compliance CSID @if($company->fatoora_compliance_token)<span class="chip chip-c">Received</span>@else<span class="chip chip-o">Pending</span>@endif</div>
+            <div class="ob-body">
+              <form method="POST" action="{{ route('app.fatoora.compliance') }}" style="display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap">@csrf<input class="input" type="text" name="otp" placeholder="OTP from Fatoora portal" style="width:230px" required><button class="btn btn-line btn-sm" type="submit">Request compliance CSID</button></form>
+            </div>
           </div>
-          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <b style="min-width:230px">3. Compliance check</b>
-            <span style="color:var(--muted);font-size:13px">Sends a sample standard invoice, simplified invoice and credit note.</span>
-            <form method="POST" action="{{ route('app.fatoora.compliance-check') }}" style="display:inline">@csrf<button class="btn btn-line btn-sm" type="submit">Run compliance check</button></form>
+          <div class="ob-step">
+            <div class="ob-name">3. Compliance check</div>
+            <div class="ob-body">
+              <span class="ob-note">Sends a sample standard invoice, simplified invoice and credit note.</span>
+              <form method="POST" action="{{ route('app.fatoora.compliance-check') }}">@csrf<button class="btn btn-line btn-sm" type="submit">Run compliance check</button></form>
+            </div>
           </div>
-          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <b style="min-width:230px">4. Production CSID</b>
-            @if($company->fatoora_production_token)<span class="chip chip-c">Received</span>@else<span class="chip chip-o">Pending</span>@endif
-            <form method="POST" action="{{ route('app.fatoora.production') }}" style="display:inline">@csrf<button class="btn btn-line btn-sm" type="submit">Request production CSID</button></form>
+          <div class="ob-step">
+            <div class="ob-name">4. Production CSID @if($company->fatoora_production_token)<span class="chip chip-c">Received</span>@else<span class="chip chip-o">Pending</span>@endif</div>
+            <div class="ob-body">
+              <form method="POST" action="{{ route('app.fatoora.production') }}">@csrf<button class="btn btn-line btn-sm" type="submit">Request production CSID</button></form>
+            </div>
           </div>
         </div>
         <p style="color:var(--muted);font-size:13px;margin-bottom:0">Once the production CSID is in, issued invoices and credit notes are signed automatically, and the Send to ZATCA button on each document clears or reports it. Invoices issued before onboarding keep their Phase 1 QR.</p>
