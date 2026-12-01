@@ -5,6 +5,7 @@
       <div class="page-head"><div><h2>Vendor credit {{ $credit->number }} <span class="chip {{ $chip[$credit->status] ?? 'chip-n' }}">{{ $credit->status }}</span></h2><p>{{ $credit->contact->name ?? '' }} · {{ $credit->date->format('d M Y') }}@if($credit->reason) · {{ $credit->reason }}@endif</p></div><div class="sp"></div>
         <form method="POST" action="{{ route('app.vendor-credits.destroy', $credit->number) }}" data-confirm="Delete vendor credit {{ $credit->number }}? Its applications will be reversed.">@csrf @method('DELETE')<button class="btn btn-line btn-sm" type="submit">Delete</button></form>
       </div>
+      @include('app.partials.lifecycle', ['kind' => 'vendor_credit', 'status' => $credit->status])
       <div class="kpis">
         <div class="kpi"><div class="lbl">Total credit</div><div class="val num">SAR {{ number_format($credit->gross, 2) }}</div><div class="sub">Net SAR {{ number_format($credit->net, 2) }} + VAT SAR {{ number_format($credit->vat_amount, 2) }}</div></div>
         <div class="kpi"><div class="lbl">Applied</div><div class="val num">SAR {{ number_format($credit->applied_amount, 2) }}</div><div class="sub">Settled against bills</div></div>

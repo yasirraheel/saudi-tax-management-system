@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -353,7 +354,57 @@ fun KpiCard(label: String, value: String, modifier: Modifier = Modifier, accent:
             Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(4.dp)).background(accent ?: c.gold))
             Spacer(Modifier.height(8.dp))
             Text(label.uppercase(), fontSize = 10.5.sp, color = c.inkSoft, fontWeight = FontWeight.SemiBold)
-            Text(value, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.ink)
+            Text(value, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.ink, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** The Zoho style document life cycle: ordered stages for each document kind,
+ *  done stages green with a check, the current stage blue, later stages muted.
+ *  Off-path endings (Declined, Void) and flags (Overdue, Expired) show as a tag. */
+fun lifecycleStages(kind: String): List<String> = when (kind) {
+    "invoice" -> listOf("Draft", "Sent", "Partially Paid", "Paid")
+    "bill" -> listOf("Draft", "Open", "Partially Paid", "Paid")
+    "quote" -> listOf("Draft", "Sent", "Accepted", "Invoiced")
+    "challan" -> listOf("Draft", "Dispatched", "Delivered", "Invoiced")
+    "credit", "vendorcredit" -> listOf("Open", "Closed")
+    else -> emptyList()
+}
+
+@Composable
+fun LifecycleStepper(kind: String, status: String?, displayStatus: String?) {
+    val stages = lifecycleStages(kind)
+    if (stages.isEmpty()) return
+    val c = MizanTheme.colors
+    val current = stages.indexOf(status ?: "")
+    val terminal = if (current < 0) (status ?: "") else null
+    val flag = terminal ?: displayStatus?.takeIf { it != status && (it == "Overdue" || it == "Expired") }
+    MizanCard {
+        Column {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                stages.forEachIndexed { i, stage ->
+                    if (i > 0) {
+                        Box(Modifier.weight(1f).padding(top = 11.dp).height(3.dp).clip(RoundedCornerShape(2.dp))
+                            .background(if (current >= i) c.green else c.border))
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.size(24.dp).clip(CircleShape)
+                            .background(when { i < current -> c.green; i == current -> c.blue; else -> c.surfaceAlt }),
+                            contentAlignment = Alignment.Center) {
+                            if (i < current) Icon(Icons.Filled.Check, null, tint = c.onPrimary, modifier = Modifier.size(14.dp))
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Text(stage, fontSize = 10.sp, fontWeight = if (i == current) FontWeight.Bold else FontWeight.Medium,
+                            color = when { i < current -> c.greenDark; i == current -> c.ink; else -> c.inkSoft }, maxLines = 1)
+                    }
+                }
+            }
+            if (flag != null) {
+                Spacer(Modifier.height(8.dp))
+                Box(Modifier.clip(RoundedCornerShape(99.dp)).background(c.magentaSoft).padding(horizontal = 10.dp, vertical = 4.dp)) {
+                    Text(flag, color = c.magentaDark, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+            }
         }
     }
 }

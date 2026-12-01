@@ -11,6 +11,7 @@
         @if($challan->status !== 'Invoiced')<a class="btn btn-line btn-sm" href="{{ route('app.challans.edit', $challan->number) }}">Edit</a>@endif
         <form method="POST" action="{{ route('app.challans.destroy', $challan->number) }}" data-confirm="Delete challan {{ $challan->number }}?">@csrf @method('DELETE')<button class="btn btn-line btn-sm" type="submit">Delete</button></form>
       </div>
+      @include('app.partials.lifecycle', ['kind' => 'challan', 'status' => $challan->status])
       <div class="kpis">
         <div class="kpi"><div class="lbl">Goods value</div><div class="val num">SAR {{ number_format($challan->gross, 2) }}</div><div class="sub">Net SAR {{ number_format($challan->net, 2) }} + VAT SAR {{ number_format($challan->vat_amount, 2) }}</div></div>
         <div class="kpi"><div class="lbl">Status</div><div class="val">{{ $challan->status }}</div><div class="sub">{{ $challan->status === 'Invoiced' ? 'Converted to an invoice' : 'Challans never post to the ledger or the VAT return' }}</div></div>

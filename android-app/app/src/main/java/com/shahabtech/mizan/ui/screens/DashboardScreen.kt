@@ -1,5 +1,6 @@
 package com.shahabtech.mizan.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,6 +27,7 @@ import com.shahabtech.mizan.data.ApiClient
 import com.shahabtech.mizan.data.MizanViewModel
 import com.shahabtech.mizan.data.dbl
 import com.shahabtech.mizan.data.int
+import com.shahabtech.mizan.data.compactMoney
 import com.shahabtech.mizan.data.money
 import com.shahabtech.mizan.data.str
 import com.shahabtech.mizan.theme.MizanTheme
@@ -66,19 +68,19 @@ fun DashboardScreen(vm: MizanViewModel, onOpenInvoice: (String) -> Unit) {
         LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    KpiCard("Sales", money(d.dbl("sales")), Modifier.weight(1f), accent = c.green)
-                    KpiCard("Purchases", money(d.dbl("purchases")), Modifier.weight(1f), accent = c.blue)
+                    KpiCard("Sales", compactMoney(d.dbl("sales")), Modifier.weight(1f), accent = c.green)
+                    KpiCard("Purchases", compactMoney(d.dbl("purchases")), Modifier.weight(1f), accent = c.blue)
                 }
             }
             item {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    KpiCard("Expenses", money(d.dbl("expenses")), Modifier.weight(1f), accent = c.gold)
-                    KpiCard("Receivables", money(d.dbl("receivables")), Modifier.weight(1f), accent = c.lime)
+                    KpiCard("Expenses", compactMoney(d.dbl("expenses")), Modifier.weight(1f), accent = c.gold)
+                    KpiCard("Receivables", compactMoney(d.dbl("receivables")), Modifier.weight(1f), accent = c.lime)
                 }
             }
             item {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    KpiCard("Payables", money(d.dbl("payables")), Modifier.weight(1f), accent = c.magentaSoft)
+                    KpiCard("Payables", compactMoney(d.dbl("payables")), Modifier.weight(1f), accent = c.magentaSoft)
                     KpiCard("Drafts", "${d.int("draft_invoices")} inv · ${d.int("draft_bills")} bills", Modifier.weight(1f), accent = c.blueSoft)
                 }
             }
@@ -87,7 +89,7 @@ fun DashboardScreen(vm: MizanViewModel, onOpenInvoice: (String) -> Unit) {
             }
             val recent = d.getAsJsonArray("recent_invoices") ?: com.google.gson.JsonArray()
             items(recent.map { it.asJsonObject }) { inv ->
-                MizanCard {
+                MizanCard(Modifier.clickable { onOpenInvoice(inv.str("number")) }) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Column {
                             Text(inv.str("number"), fontWeight = FontWeight.Bold, color = c.ink)

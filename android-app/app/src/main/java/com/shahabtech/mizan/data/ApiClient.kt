@@ -89,3 +89,25 @@ fun JsonObject.int(key: String): Int =
     if (has(key) && !get(key).isJsonNull) runCatching { get(key).asInt }.getOrDefault(0) else 0
 
 fun money(v: Double): String = "SAR " + String.format("%,.2f", v)
+
+/**
+ * Short form for dashboard KPI cards, where the full figure wraps to a second
+ * line and makes one card taller than the rest. Below 10,000 the full number
+ * with no decimals; from 10,000 up K form (13.8K, 250K); from a million M form.
+ * Lists and detail screens keep the exact money() figure.
+ */
+fun compactMoney(v: Double): String {
+    val sign = if (v < 0) "-" else ""
+    val abs = kotlin.math.abs(v)
+    val core = when {
+        abs < 10_000 -> String.format("%,.0f", abs)
+        abs < 1_000_000 -> trimmedK(abs / 1_000) + "K"
+        else -> trimmedK(abs / 1_000_000) + "M"
+    }
+    return "SAR " + sign + core
+}
+
+private fun trimmedK(v: Double): String {
+    val s = String.format("%.1f", v)
+    return if (s.endsWith(".0")) s.dropLast(2) else s
+}

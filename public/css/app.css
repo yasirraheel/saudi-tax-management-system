@@ -871,3 +871,20 @@ html[data-theme="dark"] .tab-btn.on{color:var(--cyan)}
 .qtable a.row-link{color:inherit;text-decoration:none}
 .qtable a.row-link::after{content:'';position:absolute;inset:0;cursor:pointer}
 .qtable tr:hover td{background:var(--surface2)}
+
+/* Document life cycle stepper (2026-12-02): the Zoho style status journey on
+   every document page. Done stages green with a check, the current stage blue
+   and ringed, later stages muted; overdue and off-path endings are flags. */
+.lc{display:flex;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 20px 12px;margin-bottom:16px}
+.lc-step{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.lc-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);border:2px solid var(--line2);flex:none}
+.lc-step.done .lc-dot{background:var(--cyan);border-color:var(--cyan)}
+.lc-step.now .lc-dot{background:var(--orange);border-color:var(--orange);box-shadow:0 0 0 4.5px rgba(0,161,228,.22)}
+.lc-name{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.lc-step.done .lc-name{color:var(--cyan-d)}
+.lc-step.now .lc-name{color:var(--ink)}
+.lc-bar{flex:1;min-width:14px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--muted) 30%,transparent);margin-top:12px}
+.lc-step.todo .lc-dot{border-color:color-mix(in srgb,var(--muted) 40%,transparent)}
+.lc-bar.done{background:var(--cyan)}
+.lc-flag{align-self:center;margin-inline-start:14px;background:rgba(220,0,115,.12);color:#dc0073;font-size:11.5px;font-weight:800;padding:5px 11px;border-radius:99px;white-space:nowrap}
+@media(max-width:640px){.lc{padding:13px 12px 9px}.lc-name{font-size:10px}.lc-dot{width:22px;height:22px}.lc-bar{margin-top:10px}}

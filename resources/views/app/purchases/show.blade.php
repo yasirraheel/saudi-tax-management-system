@@ -9,6 +9,7 @@
         <a class="btn btn-line btn-sm" href="{{ route('app.purchases.edit', $bill->number) }}">Edit</a>
         <form method="POST" action="{{ route('app.purchases.destroy', $bill->number) }}" data-confirm="Delete bill {{ $bill->number }}? Its payments and credit applications are removed too.">@csrf @method('DELETE')<button class="btn btn-line btn-sm" type="submit">Delete</button></form>
       </div>
+      @include('app.partials.lifecycle', ['kind' => 'bill', 'status' => $bill->status, 'overdue' => !in_array($bill->status, ['Draft', 'Paid'], true) && $bill->due_date && $bill->due_date->isPast() && $bill->balanceDue() > 0])
       <div class="kpis">
         <div class="kpi"><div class="lbl">Total</div><div class="val num">SAR {{ number_format($bill->gross, 2) }}</div><div class="sub">Net SAR {{ number_format($bill->net, 2) }} + VAT SAR {{ number_format($bill->vat_amount, 2) }}@if($bill->discount_amount > 0) · Discount SAR {{ number_format($bill->discount_amount, 2) }}@endif</div></div>
         <div class="kpi"><div class="lbl">Payments made</div><div class="val num">SAR {{ number_format($bill->amount_paid, 2) }}</div><div class="sub">{{ $bill->payments->count() }} payment(s)</div></div>

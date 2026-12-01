@@ -51,6 +51,7 @@ import com.shahabtech.mizan.theme.MizanTheme
 import com.shahabtech.mizan.ui.components.BtnKind
 import com.shahabtech.mizan.ui.components.EmptyText
 import com.shahabtech.mizan.ui.components.MizanEmptyState
+import com.shahabtech.mizan.ui.components.LifecycleStepper
 import com.shahabtech.mizan.ui.components.LoadingBox
 import com.shahabtech.mizan.ui.components.MizanButton
 import com.shahabtech.mizan.ui.components.MizanCard
@@ -220,6 +221,8 @@ fun DocDetailScreen(
             }
             StatusChip(d.displayStatus ?: d.status ?: "")
         }
+        Spacer(Modifier.height(12.dp))
+        LifecycleStepper(kind, d.status, d.displayStatus)
         Spacer(Modifier.height(12.dp))
         MizanCard {
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {

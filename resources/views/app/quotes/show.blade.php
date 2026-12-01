@@ -11,6 +11,7 @@
         @if($quote->status !== 'Invoiced')<a class="btn btn-line btn-sm" href="{{ route('app.quotes.edit', $quote->number) }}">Edit</a>@endif
         <form method="POST" action="{{ route('app.quotes.destroy', $quote->number) }}" data-confirm="Delete quote {{ $quote->number }}?">@csrf @method('DELETE')<button class="btn btn-line btn-sm" type="submit">Delete</button></form>
       </div>
+      @include('app.partials.lifecycle', ['kind' => 'quote', 'status' => $quote->status, 'flag' => $quote->displayStatus() !== $quote->status ? $quote->displayStatus() : null])
       <div class="kpis">
         <div class="kpi"><div class="lbl">Total</div><div class="val num">SAR {{ number_format($quote->gross, 2) }}</div><div class="sub">Net SAR {{ number_format($quote->net, 2) }} + VAT SAR {{ number_format($quote->vat_amount, 2) }}</div></div>
         <div class="kpi"><div class="lbl">Status</div><div class="val">{{ $quote->displayStatus() }}</div><div class="sub">{{ $quote->status === 'Invoiced' ? 'Converted to an invoice' : 'Quotes never post to the ledger or the VAT return' }}</div></div>

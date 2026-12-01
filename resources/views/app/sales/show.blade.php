@@ -11,6 +11,7 @@
         @if($invoice->status !== 'Draft')<form method="POST" action="{{ route('app.sales.email', $invoice->number) }}">@csrf<button class="btn btn-line btn-sm" type="submit">Email Invoice</button></form>@endif
         <form method="POST" action="{{ route('app.sales.destroy', $invoice->number) }}" data-confirm="Delete invoice {{ $invoice->number }}? Its payments and credit applications are removed too.">@csrf @method('DELETE')<button class="btn btn-line btn-sm" type="submit">Delete</button></form>
       </div>
+      @include('app.partials.lifecycle', ['kind' => 'invoice', 'status' => $invoice->status, 'overdue' => !in_array($invoice->status, ['Draft', 'Paid'], true) && $invoice->due_date && $invoice->due_date->isPast() && $invoice->balanceDue() > 0])
       <div class="kpis">
         <div class="kpi"><div class="lbl">Total</div><div class="val num">SAR {{ number_format($invoice->gross, 2) }}</div><div class="sub">Net SAR {{ number_format($invoice->net, 2) }} + VAT SAR {{ number_format($invoice->vat_amount, 2) }}</div></div>
         <div class="kpi"><div class="lbl">Payments received</div><div class="val num">SAR {{ number_format($invoice->amount_paid, 2) }}</div><div class="sub">{{ $invoice->payments->count() }} payment(s)</div></div>
