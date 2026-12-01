@@ -675,13 +675,13 @@ html[data-theme="dark"] .cs-opt .cs-check{color:var(--cyan)}
 .test-row .btn{white-space:nowrap}
 @media (max-width:560px){.test-row{flex-direction:column}.test-row .btn{width:100%}}
 /* Toggle switch (Asif, 2026-12-01): a plain checkbox was invisible on the dark card, use a real switch */
-.switch-row{display:flex;align-items:center;gap:12px;cursor:pointer;padding:4px 0}
-.switch-row .switch-txt{font-size:14px;font-weight:700;color:var(--ink)}
-.switch-row .switch-state{font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.field label.switch-row{display:flex;align-items:center;gap:14px;cursor:pointer;padding:6px 0;margin-bottom:0}
+.field label.switch-row .switch-txt{font-size:14.5px;font-weight:700;color:var(--ink);line-height:1}
+.field label.switch-row .switch-state{font-size:11.5px;font-weight:800;line-height:1;padding:5px 11px;border-radius:99px;background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
 .switch-row .switch-state::after{content:attr(data-off)}
 input.switch{appearance:none;-webkit-appearance:none;width:50px;height:28px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);position:relative;cursor:pointer;transition:background .2s ease,border-color .2s ease;flex:none;margin:0;padding:0}
 input.switch::after{content:'';position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);transition:left .2s ease}
 input.switch:checked{background:var(--cyan);border-color:var(--cyan)}
 input.switch:checked::after{left:24px}
-.switch-row input.switch:checked ~ .switch-state{background:var(--cyan);color:#053523;border-color:var(--cyan)}
-.switch-row input.switch:checked ~ .switch-state::after{content:attr(data-on)}
+.field label.switch-row input.switch:checked ~ .switch-state{background:var(--cyan);color:#053523;border-color:var(--cyan)}
+.field label.switch-row input.switch:checked ~ .switch-state::after{content:attr(data-on)}
