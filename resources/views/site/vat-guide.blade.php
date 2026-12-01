@@ -14,7 +14,7 @@
     <p>Your return compares total output tax on sales against total input tax on purchases and expenses. The difference is what you pay, or what ZATCA owes you. Mizan tracks both sides on every transaction, so the return is prepared from your real records, box by box, ready to submit on the ZATCA portal.</p>
     <h3>Deadlines and penalties</h3>
     <p>Returns are due by the last day of the month following the tax period. Late filing and late payment carry penalties, which is why Mizan keeps the return ready all quarter instead of rebuilding it at the end.</p>
-    <div class="cta" style="margin-top:22px"><a class="btn btn-o" href="{{ route('register') }}">Start 14 day free trial</a><a class="btn btn-n" href="{{ route('app.vat.index') }}">See a sample return</a></div>
+    <div class="cta" style="margin-top:22px">@if(auth()->check())<a class="btn btn-o" href="{{ route('app.dashboard') }}" data-i18n="go_dash">Go to dashboard</a>@else<a class="btn btn-o" href="{{ route('register') }}">Start 14 day free trial</a>@endif<a class="btn btn-n" href="{{ route('app.vat.index') }}">See a sample return</a></div>
   </div>
 </div>
 @endsection

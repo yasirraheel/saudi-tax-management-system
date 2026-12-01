@@ -637,3 +637,25 @@ html[data-theme="dark"] .act-btn.danger{color:#f06ba8}
 html[data-theme="dark"] .act-btn.danger:hover{background:#dc0073;color:#fff}
 html[data-theme="dark"] .confirm-ico{background:rgba(220,0,115,.18);color:#f06ba8}
 html[data-theme="dark"] .btn-danger{background:#dc0073;border-color:#dc0073;color:#fff}
+
+/* ---- Custom dropdowns: native selects are hidden and replaced by a
+   themed control that follows PALETTE.md in both themes. ---- */
+.cs-native{display:none!important}
+.cs-wrap{position:relative;display:inline-block;max-width:100%;vertical-align:middle}
+.field .cs-wrap{display:block;width:100%}
+.cs-btn{width:100%;display:flex;align-items:center;gap:8px;background:var(--surface);border:1.5px solid var(--line2);border-radius:11px;padding:11px 13px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;text-align:left;transition:border-color .2s,box-shadow .2s}
+.cs-btn:hover{border-color:var(--cyan-d)}
+.cs-wrap.open .cs-btn{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(4,231,98,.25);outline:none}
+.cs-btn .cs-label{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-btn .cs-chev{flex:none;color:var(--cyan-d);transition:transform .18s}
+.cs-wrap.open .cs-chev{transform:rotate(180deg)}
+td .cs-btn,.data .cs-btn{padding:7px 10px;font-size:13px;border-radius:9px}
+.dl-row .cs-btn{padding:9px 10px;font-size:13.5px;border-radius:10px}
+.cs-btn.pill-select{border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;width:auto}
+.cs-panel{position:fixed;z-index:320;background:var(--surface);border:1.5px solid var(--line2);border-radius:12px;box-shadow:var(--shadow);padding:5px;max-height:264px;overflow:auto;animation:confirmPop .15s ease-out}
+.cs-opt{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:8px;font-size:14px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.cs-opt:hover,.cs-opt.active{background:var(--surface2)}
+.cs-opt.selected{font-weight:700;color:var(--cyan-d)}
+html[data-theme="dark"] .cs-opt.selected{color:var(--cyan)}
+.cs-opt .cs-check{margin-left:auto;color:var(--cyan-d);flex:none}
+html[data-theme="dark"] .cs-opt .cs-check{color:var(--cyan)}

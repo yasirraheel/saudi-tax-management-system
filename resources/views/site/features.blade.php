@@ -22,6 +22,6 @@
       <div class="step" style="background:var(--navy)"><b>04</b><h3 data-i18n="s4t">File</h3><p data-i18n="s4p">The VAT return is prepared box by box, ready to submit on the ZATCA portal.</p></div>
     </div>
   </div>
-  <div class="sec" style="padding-bottom:30px"><div class="cta"><a class="btn btn-o" href="{{ route('register') }}" data-i18n="cta_trial">Start 14 day free trial</a></div></div>
+  <div class="sec" style="padding-bottom:30px"><div class="cta">@if(auth()->check())<a class="btn btn-o" href="{{ route('app.dashboard') }}" data-i18n="go_dash">Go to dashboard</a>@else<a class="btn btn-o" href="{{ route('register') }}" data-i18n="cta_trial">Start 14 day free trial</a>@endif</div></div>
 </div>
 @endsection

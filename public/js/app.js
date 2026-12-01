@@ -69,7 +69,7 @@ document.querySelectorAll('[data-flash]').forEach(function(b){ b.addEventListene
 /* language switcher: English and Arabic with RTL */
 var I18N_AR={
 nav_features:"المميزات",nav_vat:"الضريبة",nav_pricing:"الأسعار",nav_accountants:"للمحاسبين",
-signin:"تسجيل الدخول",trial:"ابدأ التجربة المجانية",
+signin:"تسجيل الدخول",trial:"ابدأ التجربة المجانية",go_dash:"الذهاب إلى لوحة التحكم",admin_panel:"لوحة الإدارة",
 hero_chip:"● مصمم للشركات السعودية",
 hero_h1:"دفاتر نظيفة. <span class=\"hl-o\">إقرار ضريبي</span> <u>جاهز دائماً.</u>",
 hero_p:"سجّل الدخل والمصروفات في ثوانٍ، بالعربية أو الإنجليزية. يبني ميزان دفتراً مزدوج القيد بشكل صحيح في الخلفية، ويبقي إقرارك الضريبي لدى هيئة الزكاة جاهزاً من معاملاتك الحقيقية، لا من جدول بيانات في اليوم الأخير.",
@@ -200,4 +200,119 @@ setLang(savedLang==='ar'?'ar':'en');
       cancel.focus();
     }
   }, true);
+})();
+
+// Custom dropdowns: every native select is replaced by a themed
+// control (the select stays in the form, hidden, and still submits).
+(function () {
+  var openPanel = null, openWrap = null, openBtn = null, openTime = 0;
+
+  function closePanel() {
+    if (openPanel) { openPanel.remove(); openPanel = null; }
+    if (openWrap) { openWrap.classList.remove('open'); openWrap = null; openBtn = null; }
+  }
+  document.addEventListener('click', function (e) {
+    if (openPanel && !openPanel.contains(e.target) && openBtn && !openBtn.contains(e.target)) closePanel();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); });
+  window.addEventListener('resize', closePanel);
+  document.addEventListener('scroll', function (e) {
+    if (!openPanel) return;
+    if (e.target === openPanel || openPanel.contains(e.target)) return;
+    if (Date.now() - openTime < 350) return;
+    positionOpenPanel();
+  }, true);
+  function positionOpenPanel() {
+    if (!openPanel || !openBtn) return;
+    var r = openBtn.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) { closePanel(); return; }
+    openPanel.style.minWidth = r.width + 'px';
+    openPanel.style.left = Math.max(6, Math.min(r.left, window.innerWidth - openPanel.offsetWidth - 6)) + 'px';
+    var below = r.bottom + 6, panelH = openPanel.offsetHeight;
+    if (below + panelH > window.innerHeight - 6 && r.top - panelH - 6 > 0) {
+      openPanel.style.top = (r.top - panelH - 6) + 'px';
+    } else {
+      openPanel.style.top = below + 'px';
+    }
+  }
+
+  function enhance(sel) {
+    if (sel.dataset.csDone || sel.multiple || sel.closest('template')) return;
+    sel.dataset.csDone = '1';
+    var wrap = document.createElement('div');
+    wrap.className = 'cs-wrap';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cs-btn' + (sel.className ? ' ' + sel.className : '');
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.innerHTML = '<span class="cs-label"></span><svg class="cs-chev" width="11" height="7" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="2"/></svg>';
+    var label = btn.querySelector('.cs-label');
+    function sync() {
+      var o = sel.options[sel.selectedIndex];
+      label.textContent = o ? o.textContent : '';
+    }
+    sel.parentNode.insertBefore(wrap, sel);
+    wrap.appendChild(sel);
+    wrap.appendChild(btn);
+    sel.classList.add('cs-native');
+    sync();
+    sel.addEventListener('change', sync);
+
+    function open() {
+      closePanel();
+      openWrap = wrap; openBtn = btn;
+      wrap.classList.add('open');
+      var panel = document.createElement('div');
+      panel.className = 'cs-panel';
+      panel.setAttribute('role', 'listbox');
+      Array.prototype.forEach.call(sel.options, function (opt, idx) {
+        var item = document.createElement('div');
+        item.className = 'cs-opt' + (idx === sel.selectedIndex ? ' selected' : '');
+        item.setAttribute('role', 'option');
+        item.innerHTML = '<span></span>' + (idx === sel.selectedIndex ? '<svg class="cs-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '');
+        item.querySelector('span').textContent = opt.textContent;
+        item.addEventListener('click', function () {
+          sel.selectedIndex = idx;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+          sync();
+          closePanel();
+          btn.focus();
+        });
+        panel.appendChild(item);
+      });
+      document.body.appendChild(panel);
+      openPanel = panel;
+      openTime = Date.now();
+      positionOpenPanel();
+      var selItem = panel.querySelector('.cs-opt.selected');
+      if (selItem) selItem.scrollIntoView({ block: 'nearest' });
+    }
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (openWrap === wrap) { closePanel(); } else { open(); }
+    });
+    btn.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+        if (openWrap !== wrap) { e.preventDefault(); open(); }
+      }
+    });
+  }
+
+  function scan(root) {
+    (root || document).querySelectorAll('select').forEach(enhance);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { scan(); });
+  } else {
+    scan();
+  }
+  new MutationObserver(function (muts) {
+    muts.forEach(function (m) {
+      m.addedNodes.forEach(function (n) {
+        if (n.nodeType !== 1) return;
+        if (n.tagName === 'SELECT') enhance(n);
+        if (n.querySelectorAll) n.querySelectorAll('select').forEach(enhance);
+      });
+    });
+  }).observe(document.documentElement, { childList: true, subtree: true });
 })();
