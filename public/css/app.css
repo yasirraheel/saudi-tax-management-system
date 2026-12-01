@@ -661,3 +661,12 @@ td .cs-btn,.data .cs-btn{padding:7px 10px;font-size:13px;border-radius:9px}
 html[data-theme="dark"] .cs-opt.selected{color:var(--cyan)}
 .cs-opt .cs-check{margin-left:auto;color:var(--cyan-d);flex:none}
 html[data-theme="dark"] .cs-opt .cs-check{color:var(--cyan)}
+
+/* ---- Email admin (Asif, 2026-12-01): stacked cards need real gaps, template editor + live preview ---- */
+.stack-cards{display:grid;gap:18px}
+.stack-cards .card{margin:0}
+.tpl-edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.tpl-preview{width:100%;height:540px;border:1px solid var(--line);border-radius:12px;background:#f2fdf4}
+.tpl-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.tpl-row:last-child{border-bottom:none}
+@media (max-width:900px){.tpl-edit-grid{grid-template-columns:1fr}.tpl-preview{height:440px}}

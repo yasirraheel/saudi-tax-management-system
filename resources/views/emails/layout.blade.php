@@ -21,7 +21,7 @@
           </tr>
           <tr>
             <td style="padding:24px;font-size:14px;line-height:1.65;color:#053523;">
-              {!! nl2br(e($body)) !!}
+              {!! $body !!}
             </td>
           </tr>
           <tr>

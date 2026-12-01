@@ -8,23 +8,14 @@ use App\Support\MailTemplates;
 use App\Support\SmtpMailer;
 use Illuminate\Http\Request;
 
-/** Super admin: SMTP server settings, email templates and a test send. */
+/** Super admin: SMTP server settings, and the email templates module. */
 class MailController extends Controller
 {
     public function index()
     {
         $s = SmtpMailer::settings();
         $s['password_set'] = SiteSetting::where('key', 'mail_password')->value('value') ? true : false;
-        $templates = [];
-        foreach (MailTemplates::definitions() as $key => $def) {
-            $templates[$key] = [
-                'label' => $def['label'],
-                'placeholders' => $def['placeholders'],
-                'subject' => SiteSetting::where('key', "tpl_{$key}_subject")->value('value') ?: $def['subject'],
-                'body' => SiteSetting::where('key', "tpl_{$key}_body")->value('value') ?: $def['body'],
-            ];
-        }
-        return view('admin.mail.index', ['s' => $s, 'templates' => $templates, 'configured' => SmtpMailer::configured()]);
+        return view('admin.mail.index', ['s' => $s, 'configured' => SmtpMailer::configured()]);
     }
 
     public function update(Request $request)
@@ -44,19 +35,6 @@ class MailController extends Controller
         return redirect()->route('admin.mail.index')->with('success', 'Email server settings saved.');
     }
 
-    public function updateTemplates(Request $request)
-    {
-        foreach (array_keys(MailTemplates::definitions()) as $key) {
-            if ($request->has("tpl_{$key}_subject")) {
-                SiteSetting::updateOrCreate(['key' => "tpl_{$key}_subject"], ['value' => (string) $request->input("tpl_{$key}_subject")]);
-            }
-            if ($request->has("tpl_{$key}_body")) {
-                SiteSetting::updateOrCreate(['key' => "tpl_{$key}_body"], ['value' => (string) $request->input("tpl_{$key}_body")]);
-            }
-        }
-        return redirect()->route('admin.mail.index')->with('success', 'Email templates saved.');
-    }
-
     public function test(Request $request)
     {
         $data = $request->validate(['test_email' => 'required|email']);
@@ -67,11 +45,78 @@ class MailController extends Controller
             SmtpMailer::send(
                 $data['test_email'],
                 'Mizan test email',
-                "Hello,\n\nThis is a test email from your Mizan platform. If you received it, your SMTP server settings are working.\n\nThe Mizan team"
+                '<h2 style="margin:0 0 10px;font-family:\'Trebuchet MS\',Tahoma,sans-serif;font-size:19px;color:#053523">Your email server works</h2><p style="margin:0;font-size:14px;line-height:1.65;color:#053523">Hello, this is a test email from your Mizan platform. If you received it, your SMTP server settings are working.</p>'
             );
             return back()->with('success', 'Test email sent to '.$data['test_email'].'. Check the inbox (and the spam folder).');
         } catch (\Throwable $e) {
             return back()->with('error', 'Test email failed: '.$e->getMessage());
         }
+    }
+
+    /* ---------------- Email templates module ---------------- */
+
+    public function templates()
+    {
+        $items = [];
+        foreach (MailTemplates::definitions() as $key => $def) {
+            $items[$key] = [
+                'label' => $def['label'],
+                'placeholders' => $def['placeholders'],
+                'subject' => SiteSetting::where('key', "tpl_{$key}_subject")->value('value') ?: $def['subject'],
+                'custom' => SiteSetting::where('key', "tpl_{$key}_body")->value('value') ? true : false,
+            ];
+        }
+        return view('admin.mail.templates', ['items' => $items]);
+    }
+
+    public function editTemplate(string $key)
+    {
+        $defs = MailTemplates::definitions();
+        abort_unless(isset($defs[$key]), 404);
+        $tpl = [
+            'label' => $defs[$key]['label'],
+            'placeholders' => $defs[$key]['placeholders'],
+            'subject' => SiteSetting::where('key', "tpl_{$key}_subject")->value('value') ?: $defs[$key]['subject'],
+            'body' => SiteSetting::where('key', "tpl_{$key}_body")->value('value') ?: $defs[$key]['body'],
+            'default_subject' => $defs[$key]['subject'],
+            'default_body' => $defs[$key]['body'],
+        ];
+        return view('admin.mail.edit-template', ['key' => $key, 'tpl' => $tpl]);
+    }
+
+    public function updateTemplate(Request $request, string $key)
+    {
+        $defs = MailTemplates::definitions();
+        abort_unless(isset($defs[$key]), 404);
+        $data = $request->validate([
+            'subject' => 'required|string|max:200',
+            'body' => 'required|string|max:20000',
+        ]);
+        if ($request->has('reset')) {
+            SiteSetting::whereIn('key', ["tpl_{$key}_subject", "tpl_{$key}_body"])->delete();
+            return redirect()->route('admin.mail.templates.edit', $key)->with('success', 'Template restored to the default.');
+        }
+        SiteSetting::updateOrCreate(['key' => "tpl_{$key}_subject"], ['value' => $data['subject']]);
+        SiteSetting::updateOrCreate(['key' => "tpl_{$key}_body"], ['value' => $data['body']]);
+        return redirect()->route('admin.mail.templates.edit', $key)->with('success', 'Template saved.');
+    }
+
+    /** Renders the real mail layout with sample data, for the live preview. */
+    public function previewTemplate(Request $request)
+    {
+        $body = (string) $request->input('body', '');
+        $replace = [];
+        foreach (MailTemplates::samples() as $k => $v) {
+            $replace['{'.$k.'}'] = $v;
+        }
+        $body = strtr($body, $replace);
+        if (! str_contains($body, '<')) {
+            $body = nl2br(e($body));
+        }
+        $html = view('emails.layout', [
+            'body' => $body,
+            'platform' => SiteSetting::where('key', 'platform_name')->value('value') ?: 'Mizan',
+        ])->render();
+        return response($html)->header('Content-Type', 'text/html');
     }
 }

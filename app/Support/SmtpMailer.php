@@ -67,11 +67,23 @@ class SmtpMailer
         }
     }
 
+    /** Turn an HTML fragment into a readable plain text version. */
+    public static function toText(string $html): string
+    {
+        $text = str_replace(['<br>', '<br/>', '<br />', '</p>', '</div>', '</tr>', '</h2>', '</table>'], "\n", $html);
+        $text = html_entity_decode(strip_tags($text), ENT_QUOTES, 'UTF-8');
+        $text = preg_replace("/[ \t]+/", ' ', $text);
+        $text = preg_replace("/\n{3,}/", "\n\n", $text);
+        return trim($text);
+    }
+
     /**
-     * Send one email now. $attachments: list of ['data' => bytes, 'name' => file, 'type' => mime].
+     * Send one email now. $bodyHtml is an HTML fragment for the mail layout;
+     * a body with no HTML in it is treated as plain text. $attachments: list
+     * of ['data' => bytes, 'name' => file, 'type' => mime].
      * Throws on failure so explicit sends (test, invoice) can show the error.
      */
-    public static function send(string $to, string $subject, string $bodyText, array $attachments = []): void
+    public static function send(string $to, string $subject, string $bodyHtml, array $attachments = []): void
     {
         $s = self::settings();
         $scheme = $s['encryption'] === 'ssl' ? 'smtps' : 'smtp';
@@ -80,8 +92,11 @@ class SmtpMailer
         $transport = (new EsmtpTransportFactory())->create($dsn);
         $mailer = new Mailer($transport);
 
+        if (! str_contains($bodyHtml, '<')) {
+            $bodyHtml = nl2br(e($bodyHtml));
+        }
         $html = view('emails.layout', [
-            'body' => $bodyText,
+            'body' => $bodyHtml,
             'platform' => SiteSetting::where('key', 'platform_name')->value('value') ?: 'Mizan',
         ])->render();
 
@@ -90,7 +105,7 @@ class SmtpMailer
             ->to($to)
             ->subject($subject)
             ->html($html)
-            ->text($bodyText);
+            ->text(self::toText($bodyHtml));
         foreach ($attachments as $a) {
             $email->attach($a['data'], $a['name'], $a['type'] ?? 'application/pdf');
         }

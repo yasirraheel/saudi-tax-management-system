@@ -238,7 +238,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::put('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
     Route::get('/mail', [\App\Http\Controllers\Admin\MailController::class, 'index'])->name('mail.index');
     Route::put('/mail', [\App\Http\Controllers\Admin\MailController::class, 'update'])->name('mail.update');
-    Route::put('/mail/templates', [\App\Http\Controllers\Admin\MailController::class, 'updateTemplates'])->name('mail.templates');
     Route::post('/mail/test', [\App\Http\Controllers\Admin\MailController::class, 'test'])->name('mail.test');
+    Route::get('/mail/templates', [\App\Http\Controllers\Admin\MailController::class, 'templates'])->name('mail.templates');
+    Route::get('/mail/templates/{key}', [\App\Http\Controllers\Admin\MailController::class, 'editTemplate'])->name('mail.templates.edit');
+    Route::put('/mail/templates/{key}', [\App\Http\Controllers\Admin\MailController::class, 'updateTemplate'])->name('mail.templates.update');
+    Route::post('/mail/templates/preview', [\App\Http\Controllers\Admin\MailController::class, 'previewTemplate'])->name('mail.templates.preview');
     });
 });
