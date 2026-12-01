@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@yield('title', 'Mizan - Saudi Accounting and VAT')</title>
+@include('partials.favicon')
 <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 <script>try{var t=localStorage.getItem('mizan8-theme')||'light';if(t==='system')t='auto';var d=t==='dark'||(t==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');document.documentElement.setAttribute('data-theme-mode',t);var l=localStorage.getItem('mizan-lang');if(l==='ar'){document.documentElement.setAttribute('lang','ar');document.documentElement.setAttribute('dir','rtl');}}catch(e){}</script>
 </head>
@@ -12,7 +13,7 @@
 
 <div class="auth-shell">
   <div class="auth-visual">
-    <a href="{{ route('home') }}" style="text-decoration:none;color:inherit"><div class="logo"><span class="logo-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M4 20V9M4 9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg></span><span>Mizan<small style="color:#9fb8d2">Saudi Accounting and VAT</small></span></div></a>
+    <a href="{{ route('home') }}" style="text-decoration:none;color:inherit"><div class="logo">@include('partials.logo', ['logoTag' => 'Saudi Accounting and VAT', 'logoTagStyle' => 'color:#9fb8d2'])</div></a>
     <div class="auth-mid">
       <h1>Clean books. A VAT return that is <em>always ready</em>.</h1>
       <p>Record income and expenses in seconds, in Arabic or English. Mizan keeps a proper double entry ledger underneath and prepares your ZATCA VAT return from your real transactions.</p>

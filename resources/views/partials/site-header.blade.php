@@ -1,7 +1,7 @@
 
 <div class="wrap">
   <nav class="lp">
-    <a href="{{ route('home') }}" style="text-decoration:none;color:inherit"><div class="logo"><span class="logo-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M4 20V9M4 9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg></span><span>{{ $platformName ?? 'Mizan' }}<small>Saudi Accounting and VAT</small></span></div></a>
+    <a href="{{ route('home') }}" style="text-decoration:none;color:inherit"><div class="logo">@include('partials.logo', ['logoTag' => 'Saudi Accounting and VAT'])</div></a>
     <div class="lp-links"><a href="{{ route('features') }}" data-i18n="nav_features">Features</a><a href="{{ route('vat-guide') }}" data-i18n="nav_vat">VAT</a><a href="{{ route('pricing') }}" data-i18n="nav_pricing">Pricing</a><a href="{{ route('accountants') }}" data-i18n="nav_accountants">Accountants</a></div>
     <div style="flex:1"></div>
     <div class="lang-switch" role="group" aria-label="Language"><button data-lang="en" class="on">EN</button><button data-lang="ar">عربي</button></div>

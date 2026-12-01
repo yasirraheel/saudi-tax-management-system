@@ -1,6 +1,6 @@
 
   <aside class="side">
-    <div class="side-head"><a href="{{ route('app.dashboard') }}" style="text-decoration:none;color:inherit"><div class="logo"><span class="logo-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M4 20V9M4 9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg></span><span>Mizan<small>Saudi Accounting</small></span></div></a></div>
+    <div class="side-head"><a href="{{ route('app.dashboard') }}" style="text-decoration:none;color:inherit"><div class="logo">@include('partials.logo', ['logoTag' => 'Saudi Accounting'])</div></a></div>
     <div class="side-body">
     <div class="co"><span class="av">{{ $companyInitials ?? 'AN' }}</span><span style="flex:1"><b>{{ $currentCompany->name ?? 'Al Noor Trading LLC' }}</b><span>{{ $currentCompany->city ?? 'Riyadh' }} · {{ !empty($currentCompany->vat_number) ? 'VAT registered' : 'Not VAT registered' }}</span></span><span>▾</span></div>
     <span class="nl" data-i18n="side_overview">Overview</span>

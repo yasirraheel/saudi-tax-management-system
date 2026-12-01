@@ -25,6 +25,8 @@ use Illuminate\Support\Facades\Route;
 
 /* Public site */
 Route::get('/', [PageController::class, 'home'])->name('home');
+Route::get('/favicon', \App\Http\Controllers\FaviconController::class)->name('favicon');
+Route::get('/favicon.ico', \App\Http\Controllers\FaviconController::class);
 Route::get('/features', [PageController::class, 'features'])->name('features');
 Route::get('/pricing', [PageController::class, 'pricing'])->name('pricing');
 Route::get('/vat-guide', [PageController::class, 'vatGuide'])->name('vat-guide');
@@ -236,6 +238,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::put('/content', [AdminContentController::class, 'update'])->name('content.update');
     Route::get('/settings', [AdminSettingsController::class, 'index'])->name('settings.index');
     Route::put('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
+    Route::post('/settings/branding', [AdminSettingsController::class, 'branding'])->name('settings.branding');
     Route::get('/mail', [\App\Http\Controllers\Admin\MailController::class, 'index'])->name('mail.index');
     Route::put('/mail', [\App\Http\Controllers\Admin\MailController::class, 'update'])->name('mail.update');
     Route::post('/mail/test', [\App\Http\Controllers\Admin\MailController::class, 'test'])->name('mail.test');

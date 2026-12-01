@@ -1,6 +1,6 @@
 
   <aside class="side">
-    <div class="side-head"><a href="{{ route('admin.dashboard') }}" style="text-decoration:none;color:inherit"><div class="logo"><span class="logo-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M4 20V9M4 9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg></span><span>{{ $platformName ?? 'Mizan' }}<small>Super Admin</small></span></div></a></div>
+    <div class="side-head"><a href="{{ route('admin.dashboard') }}" style="text-decoration:none;color:inherit"><div class="logo">@include('partials.logo', ['logoTag' => 'Super Admin'])</div></a></div>
     <div class="side-body">
     <span class="nl">Platform</span>
     <a class="ni {{ request()->routeIs('admin.dashboard') ? 'on' : '' }}" href="{{ route('admin.dashboard') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span data-i18n="adm_dash">Admin Dashboard</span></a>
