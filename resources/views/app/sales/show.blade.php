@@ -7,6 +7,7 @@
         @if($invoice->status !== 'Draft' && $invoice->balanceDue() > 0)<a class="btn btn-o btn-sm" href="{{ route('app.payments.create', ['invoice' => $invoice->number]) }}">Record Payment</a>@endif
         @if($invoice->status !== 'Draft')<a class="btn btn-line btn-sm" href="{{ route('app.credit-notes.create', ['invoice' => $invoice->number]) }}">Create Credit Note</a>@endif
         <a class="btn btn-line btn-sm" href="{{ route('app.sales.edit', $invoice->number) }}">Edit</a>
+        <a class="btn btn-line btn-sm" href="{{ route('app.sales.pdf', $invoice->number) }}">Download PDF</a>
         <form method="POST" action="{{ route('app.sales.destroy', $invoice->number) }}" data-confirm="Delete invoice {{ $invoice->number }}? Its payments and credit applications are removed too.">@csrf @method('DELETE')<button class="btn btn-line btn-sm" type="submit">Delete</button></form>
       </div>
       <div class="kpis">
@@ -44,5 +45,6 @@
         </div>
       </div>
       @endif
+@include('app.partials.fatoora-panel', ['doc' => $invoice, 'qrUrl' => route('app.sales.fatoora.qr', $invoice->number), 'xmlUrl' => route('app.sales.fatoora.xml', $invoice->number), 'sendUrl' => route('app.sales.fatoora.send', $invoice->number)])
 
 @endsection

@@ -33,5 +33,6 @@
           @else<p style="color:var(--muted)">This customer has no open invoice with a balance right now.</p>@endif
         </div>
       </div>
+@include('app.partials.fatoora-panel', ['doc' => $note, 'qrUrl' => route('app.credit-notes.fatoora.qr', $note->number), 'xmlUrl' => route('app.credit-notes.fatoora.xml', $note->number), 'sendUrl' => route('app.credit-notes.fatoora.send', $note->number)])
 
 @endsection

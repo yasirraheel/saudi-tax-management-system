@@ -10,6 +10,8 @@ use App\Models\Tax;
 use App\Support\CurrentCompany;
 use App\Support\Poster;
 use App\Support\DocumentCalculator;
+use App\Support\Fatoora\FatooraService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
 class SalesController extends Controller
@@ -54,6 +56,8 @@ class SalesController extends Controller
             'date' => 'required|date',
             'due_date' => 'nullable|date',
             'tax_mode' => 'required|in:exclusive,inclusive',
+            'invoice_kind' => 'nullable|in:auto,standard,simplified',
+            'transaction_type' => 'nullable|in:standard,nominal,export,summary',
             'notes' => 'nullable|string|max:1000',
         ]);
         $totals = DocumentCalculator::compute($rows, $data['tax_mode'], $cid);
@@ -62,12 +66,14 @@ class SalesController extends Controller
             'company_id' => $cid, 'contact_id' => $data['contact_id'], 'number' => $number,
             'date' => $data['date'], 'due_date' => $data['due_date'] ?? $data['date'],
             'tax_mode' => $data['tax_mode'], 'notes' => $data['notes'] ?? null,
+            'invoice_kind' => $data['invoice_kind'] ?? 'auto', 'transaction_type' => $data['transaction_type'] ?? 'standard',
             'net' => $totals['net'], 'vat_amount' => $totals['vat'], 'gross' => $totals['gross'],
             'tax_id' => $this->headerTaxId($totals), 'vat_rate' => $this->headerTaxRate($totals),
             'status' => $request->input('action') === 'send' ? 'Sent' : 'Draft',
         ]);
         $invoice->lines()->createMany($totals['lines']);
         Poster::invoice($invoice);
+        FatooraService::finalizeInvoice($invoice);
         $msg = $invoice->status === 'Sent' ? "Invoice {$number} saved and marked as sent." : "Invoice {$number} saved as draft.";
         return redirect()->route('app.sales.show', $number)->with('success', $msg);
     }
@@ -76,6 +82,8 @@ class SalesController extends Controller
     {
         $invoice = Invoice::with(['contact', 'lines.tax', 'lines.item', 'payments.contact', 'payments.bankAccount', 'creditApplications.creditNote'])
             ->where('company_id', CurrentCompany::id())->where('number', $number)->firstOrFail();
+        FatooraService::finalizeInvoice($invoice);
+        $invoice->refresh();
         $summary = [];
         foreach ($invoice->lines as $line) {
             $key = (string) (float) $line->tax_rate;
@@ -90,6 +98,9 @@ class SalesController extends Controller
     {
         $cid = CurrentCompany::id();
         $invoice = Invoice::with('lines')->where('company_id', $cid)->where('number', $number)->firstOrFail();
+        if ($invoice->fatoora_uuid) {
+            return redirect()->route('app.sales.show', $number)->with('error', 'This invoice is already issued for Fatoora (UUID '.$invoice->fatoora_uuid.'), so it cannot be edited. Issue a credit note if something needs correcting.');
+        }
         if ((float) $invoice->amount_paid > 0 || (float) $invoice->credit_applied > 0) {
             return redirect()->route('app.sales.show', $number)->with('error', 'This invoice has payments or credits applied, so it cannot be edited. Delete those first.');
         }
@@ -105,6 +116,9 @@ class SalesController extends Controller
     {
         $cid = CurrentCompany::id();
         $invoice = Invoice::where('company_id', $cid)->where('number', $number)->firstOrFail();
+        if ($invoice->fatoora_uuid) {
+            return redirect()->route('app.sales.show', $number)->with('error', 'This invoice is already issued for Fatoora (UUID '.$invoice->fatoora_uuid.'), so it cannot be edited. Issue a credit note if something needs correcting.');
+        }
         if ((float) $invoice->amount_paid > 0 || (float) $invoice->credit_applied > 0) {
             return redirect()->route('app.sales.show', $number)->with('error', 'This invoice has payments or credits applied, so it cannot be edited. Delete those first.');
         }
@@ -117,12 +131,15 @@ class SalesController extends Controller
             'date' => 'required|date',
             'due_date' => 'nullable|date',
             'tax_mode' => 'required|in:exclusive,inclusive',
+            'invoice_kind' => 'nullable|in:auto,standard,simplified',
+            'transaction_type' => 'nullable|in:standard,nominal,export,summary',
             'notes' => 'nullable|string|max:1000',
         ]);
         $totals = DocumentCalculator::compute($rows, $data['tax_mode'], $cid);
         $invoice->update([
             'contact_id' => $data['contact_id'], 'date' => $data['date'], 'due_date' => $data['due_date'] ?? $data['date'],
             'tax_mode' => $data['tax_mode'], 'notes' => $data['notes'] ?? null,
+            'invoice_kind' => $data['invoice_kind'] ?? 'auto', 'transaction_type' => $data['transaction_type'] ?? 'standard',
             'net' => $totals['net'], 'vat_amount' => $totals['vat'], 'gross' => $totals['gross'],
             'tax_id' => $this->headerTaxId($totals), 'vat_rate' => $this->headerTaxRate($totals),
         ]);
@@ -139,13 +156,29 @@ class SalesController extends Controller
         if ($invoice->status === 'Draft') {
             $invoice->update(['status' => 'Sent']);
             Poster::invoice($invoice->fresh());
+            FatooraService::finalizeInvoice($invoice->fresh());
         }
         return redirect()->route('app.sales.show', $number)->with('success', "Invoice {$number} marked as sent.");
+    }
+
+    public function pdf(string $number)
+    {
+        $cid = CurrentCompany::id();
+        $invoice = Invoice::with(['contact', 'lines.tax', 'lines.item'])->where('company_id', $cid)->where('number', $number)->firstOrFail();
+        FatooraService::finalizeInvoice($invoice);
+        $invoice->refresh();
+        $company = \App\Models\Company::find($cid);
+        $qr = $invoice->fatoora_qr ? 'data:image/png;base64,'.base64_encode(FatooraService::qrPngBytes($invoice->fatoora_qr)) : null;
+        return Pdf::loadView('app.sales.pdf', ['invoice' => $invoice, 'company' => $company, 'qr' => $qr])
+            ->setPaper('a4')->download("mizan-{$number}.pdf");
     }
 
     public function destroy(string $number)
     {
         $invoice = Invoice::where('company_id', CurrentCompany::id())->where('number', $number)->firstOrFail();
+        if ($invoice->fatoora_uuid) {
+            return redirect()->route('app.sales.show', $number)->with('error', 'This invoice is already issued for Fatoora (UUID '.$invoice->fatoora_uuid.'), so it cannot be deleted. Issue a credit note if something needs correcting.');
+        }
         Poster::unpost('invoice', $invoice->id);
         $invoice->delete();
         return redirect()->route('app.sales.index')->with('success', "Invoice {$number} deleted.");

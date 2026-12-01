@@ -28,7 +28,9 @@ class MizanSeeder extends Seeder
         $pro = Plan::create(['name' => 'Professional', 'price' => 69, 'companies_limit' => 3, 'users_limit' => 5, 'scans_quota' => 100, 'features' => json_encode(['Everything in Starter', 'Bank reconciliation', 'CSV import, recurring entries', 'Invoice scanning quota'])]);
         Plan::create(['name' => 'Accountant', 'price' => 149, 'companies_limit' => 999, 'users_limit' => 999, 'scans_quota' => 500, 'features' => json_encode(['Everything in Professional', 'Client review queues', 'Team roles, audit trail'])]);
 
-        $alNoor = Company::create(['name' => 'Al Noor Trading LLC', 'vat_number' => '300112223300003', 'city' => 'Riyadh', 'plan_id' => $pro->id, 'status' => 'Active']);
+        $alNoor = Company::create(['name' => 'Al Noor Trading LLC', 'vat_number' => '300112223300003', 'city' => 'Riyadh', 'plan_id' => $pro->id, 'status' => 'Active',
+            'cr_number' => '1010123456', 'street' => 'King Fahd Road', 'building_number' => '1234', 'district' => 'Al Olaya', 'postal_code' => '12212',
+            'fatoora_egs_name' => 'Al Noor EGS 1', 'fatoora_short_address' => 'RRRD1234', 'fatoora_business_category' => 'Information Technology']);
         $jeddah = Company::create(['name' => 'Jeddah Foods Group', 'vat_number' => '300155443300003', 'city' => 'Jeddah', 'plan_id' => $starter->id, 'status' => 'Active']);
 
         Admin::create(['name' => 'Platform Admin', 'email' => 'admin@mizan.sa', 'password' => Hash::make('password')]);
@@ -36,7 +38,8 @@ class MizanSeeder extends Seeder
         User::create(['name' => 'Fatima Zahra', 'email' => 'fatima@alnoor.sa', 'password' => Hash::make('password'), 'company_id' => $alNoor->id, 'role' => 'Accountant']);
         User::create(['name' => 'Sara Khan', 'email' => 'sara@jeddahfoods.sa', 'password' => Hash::make('password'), 'company_id' => $jeddah->id, 'role' => 'Owner']);
 
-        $riyadh = Contact::create(['company_id' => $alNoor->id, 'name' => 'Riyadh Retail Co', 'type' => 'Customer', 'vat_number' => '300122345600003', 'email' => 'accounts@riyadhretail.sa']);
+        $riyadh = Contact::create(['company_id' => $alNoor->id, 'name' => 'Riyadh Retail Co', 'type' => 'Customer', 'vat_number' => '300122345600003', 'email' => 'accounts@riyadhretail.sa',
+            'city' => 'Riyadh', 'street' => 'Tahlia Street', 'building_number' => '55', 'district' => 'Al Malaz', 'postal_code' => '11411']);
         $gulf = Contact::create(['company_id' => $alNoor->id, 'name' => 'Gulf Supplies', 'type' => 'Supplier', 'vat_number' => '300198765400003', 'email' => 'sales@gulfsupplies.sa']);
         Contact::create(['company_id' => $alNoor->id, 'name' => 'Jeddah Foods Group', 'type' => 'Customer', 'vat_number' => '300155443300003', 'email' => 'finance@jeddahfoods.sa']);
         $stc = Contact::create(['company_id' => $alNoor->id, 'name' => 'Saudi Telecom', 'type' => 'Supplier', 'vat_number' => '300100200300003', 'email' => 'billing@stc.sa']);

@@ -12,6 +12,7 @@ use App\Models\Tax;
 use App\Support\CurrentCompany;
 use App\Support\Poster;
 use App\Support\DocumentCalculator;
+use App\Support\Fatoora\FatooraService;
 use Illuminate\Http\Request;
 
 class CreditNotesController extends Controller
@@ -75,6 +76,7 @@ class CreditNotesController extends Controller
             'invoice_id' => 'nullable|exists:invoices,id',
             'date' => 'required|date',
             'reason' => 'nullable|string|max:120',
+            'transaction_type' => 'nullable|in:standard,nominal,export,summary',
             'tax_mode' => 'required|in:exclusive,inclusive',
             'notes' => 'nullable|string|max:1000',
         ]);
@@ -83,6 +85,7 @@ class CreditNotesController extends Controller
         $note = CreditNote::create([
             'company_id' => $cid, 'contact_id' => $data['contact_id'], 'invoice_id' => $data['invoice_id'] ?? null,
             'number' => $number, 'date' => $data['date'], 'reason' => $data['reason'] ?? null, 'notes' => $data['notes'] ?? null,
+            'transaction_type' => $data['transaction_type'] ?? 'standard',
             'net' => $totals['net'], 'vat_amount' => $totals['vat'], 'gross' => $totals['gross'], 'status' => 'Open',
         ]);
         $note->lines()->createMany($totals['lines']);
@@ -93,6 +96,7 @@ class CreditNotesController extends Controller
             }
         }
         Poster::creditNote($note);
+        FatooraService::finalizeCreditNote($note);
         return redirect()->route('app.credit-notes.show', $number)->with('success', "Credit note {$number} created.");
     }
 
@@ -101,6 +105,8 @@ class CreditNotesController extends Controller
         $cid = CurrentCompany::id();
         $note = CreditNote::with(['contact', 'invoice', 'lines.tax', 'lines.item', 'applications.invoice'])
             ->where('company_id', $cid)->where('number', $number)->firstOrFail();
+        FatooraService::finalizeCreditNote($note);
+        $note->refresh();
         $openInvoices = Invoice::with('contact')->where('company_id', $cid)->where('contact_id', $note->contact_id)
             ->where('status', '!=', 'Draft')->get()->filter(fn ($i) => $i->balanceDue() > 0)->values();
         return view('app.credit-notes.show', ['note' => $note, 'openInvoices' => $openInvoices]);
@@ -126,6 +132,9 @@ class CreditNotesController extends Controller
     public function destroy(string $number)
     {
         $note = CreditNote::with('applications.invoice')->where('company_id', CurrentCompany::id())->where('number', $number)->firstOrFail();
+        if ($note->fatoora_uuid) {
+            return redirect()->route('app.credit-notes.show', $number)->with('error', 'This credit note is already issued for Fatoora (UUID '.$note->fatoora_uuid.'), so it cannot be deleted.');
+        }
         Poster::unpost('credit_note', $note->id);
         foreach ($note->applications as $app) {
             $app->invoice->decrement('credit_applied', $app->amount);

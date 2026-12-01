@@ -12,6 +12,7 @@
           <div class="field"><label>Date</label><input type="date" name="date" required value="{{ now()->toDateString() }}"></div>
           <div class="field"><label>Reason</label><select name="reason">@foreach($reasons as $r)<option {{ $r === 'Goods or services refund' ? 'selected' : '' }}>{{ $r }}</option>@endforeach</select></div>
         </div>
+        <div class="field"><label>Transaction type (ZATCA)</label><select name="transaction_type"><option value="standard">Standard supply</option><option value="nominal">Nominal supply</option><option value="export">Export</option><option value="summary">Summary invoice</option></select></div>
         @if($invoice)<input type="hidden" name="invoice_id" value="{{ $invoice->id }}">
         @else
         <div class="field"><label>Apply to invoice (optional)</label><select name="invoice_id"><option value="">Do not apply yet</option>@foreach($openInvoices as $i)<option value="{{ $i->id }}">{{ $i->number }} · {{ $i->contact->name ?? '' }} · Balance SAR {{ number_format($i->balanceDue(), 2) }}</option>@endforeach</select></div>

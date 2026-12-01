@@ -15,6 +15,15 @@
           <div class="field"><label>Email</label><input class="input" type="email" name="email" value=""></div>
           <div class="field"><label>Phone</label><input class="input" type="text" name="phone"></div>
         </div>
+        <div class="grid2">
+          <div class="field"><label>City</label><input class="input" type="text" name="city"></div>
+          <div class="field"><label>District</label><input class="input" type="text" name="district"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Street</label><input class="input" type="text" name="street"></div>
+          <div class="field"><label>Building number</label><input class="input" type="text" name="building_number"></div>
+        </div>
+        <div class="field"><label>Postal code</label><input class="input" type="text" name="postal_code"><p style="color:var(--muted);font-size:12.5px;margin:6px 0 0">The address is needed on standard (B2B) Fatoora invoices.</p></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-o" type="submit">Save contact</button><a class="btn btn-line" href="{{ route('app.contacts.index') }}">Cancel</a></div>
       </form>
       </div>

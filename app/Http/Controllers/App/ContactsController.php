@@ -34,6 +34,9 @@ class ContactsController extends Controller
             'company_id' => CurrentCompany::id(), 'name' => $request->input('name'),
             'type' => $request->input('type', 'Customer'), 'vat_number' => $request->input('vat'),
             'email' => $request->input('email'), 'phone' => $request->input('phone'),
+            'city' => $request->input('city'), 'street' => $request->input('street'),
+            'building_number' => $request->input('building_number'), 'district' => $request->input('district'),
+            'postal_code' => $request->input('postal_code'),
         ]);
         return redirect()->route('app.contacts.index')->with('success', 'Contact added successfully.');
     }
@@ -47,7 +50,7 @@ class ContactsController extends Controller
     public function update(Request $request, string $name)
     {
         $contact = Contact::where('company_id', CurrentCompany::id())->where('name', $name)->firstOrFail();
-        $contact->update(['name' => $request->input('name'), 'type' => $request->input('type'), 'vat_number' => $request->input('vat'), 'email' => $request->input('email'), 'phone' => $request->input('phone')]);
+        $contact->update(['name' => $request->input('name'), 'type' => $request->input('type'), 'vat_number' => $request->input('vat'), 'email' => $request->input('email'), 'phone' => $request->input('phone'), 'city' => $request->input('city'), 'street' => $request->input('street'), 'building_number' => $request->input('building_number'), 'district' => $request->input('district'), 'postal_code' => $request->input('postal_code')]);
         return redirect()->route('app.contacts.index')->with('success', 'Contact updated successfully.');
     }
 

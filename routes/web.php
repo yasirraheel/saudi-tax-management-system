@@ -63,6 +63,10 @@ Route::prefix('app')->name('app.')->middleware('auth:web')->group(function () {
     Route::get('/sales/{number}', [SalesController::class, 'show'])->name('sales.show');
     Route::post('/sales/{number}/mark-sent', [SalesController::class, 'markSent'])->name('sales.mark-sent');
     Route::delete('/sales/{number}', [SalesController::class, 'destroy'])->name('sales.destroy');
+    Route::get('/sales/{number}/pdf', [SalesController::class, 'pdf'])->name('sales.pdf');
+    Route::post('/sales/{number}/fatoora/send', [\App\Http\Controllers\App\FatooraController::class, 'sendInvoice'])->name('sales.fatoora.send');
+    Route::get('/sales/{number}/fatoora/xml', [\App\Http\Controllers\App\FatooraController::class, 'xmlInvoice'])->name('sales.fatoora.xml');
+    Route::get('/sales/{number}/fatoora/qr', [\App\Http\Controllers\App\FatooraController::class, 'qrInvoice'])->name('sales.fatoora.qr');
     Route::get('/quotes', [\App\Http\Controllers\App\QuotesController::class, 'index'])->name('quotes.index');
     Route::get('/quotes/create', [\App\Http\Controllers\App\QuotesController::class, 'create'])->name('quotes.create');
     Route::post('/quotes', [\App\Http\Controllers\App\QuotesController::class, 'store'])->name('quotes.store');
@@ -121,6 +125,9 @@ Route::prefix('app')->name('app.')->middleware('auth:web')->group(function () {
     Route::get('/credit-notes/{number}', [\App\Http\Controllers\App\CreditNotesController::class, 'show'])->name('credit-notes.show');
     Route::post('/credit-notes/{number}/apply', [\App\Http\Controllers\App\CreditNotesController::class, 'apply'])->name('credit-notes.apply');
     Route::delete('/credit-notes/{number}', [\App\Http\Controllers\App\CreditNotesController::class, 'destroy'])->name('credit-notes.destroy');
+    Route::post('/credit-notes/{number}/fatoora/send', [\App\Http\Controllers\App\FatooraController::class, 'sendCreditNote'])->name('credit-notes.fatoora.send');
+    Route::get('/credit-notes/{number}/fatoora/xml', [\App\Http\Controllers\App\FatooraController::class, 'xmlCreditNote'])->name('credit-notes.fatoora.xml');
+    Route::get('/credit-notes/{number}/fatoora/qr', [\App\Http\Controllers\App\FatooraController::class, 'qrCreditNote'])->name('credit-notes.fatoora.qr');
     Route::get('/vendor-credits', [\App\Http\Controllers\App\VendorCreditsController::class, 'index'])->name('vendor-credits.index');
     Route::get('/vendor-credits/create', [\App\Http\Controllers\App\VendorCreditsController::class, 'create'])->name('vendor-credits.create');
     Route::post('/vendor-credits', [\App\Http\Controllers\App\VendorCreditsController::class, 'store'])->name('vendor-credits.store');
@@ -198,6 +205,10 @@ Route::prefix('app')->name('app.')->middleware('auth:web')->group(function () {
     Route::put('/subscription', [SubscriptionController::class, 'update'])->name('subscription.update');
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+    Route::post('/settings/fatoora/keys', [\App\Http\Controllers\App\FatooraController::class, 'keys'])->name('fatoora.keys');
+    Route::post('/settings/fatoora/compliance', [\App\Http\Controllers\App\FatooraController::class, 'compliance'])->name('fatoora.compliance');
+    Route::post('/settings/fatoora/compliance-check', [\App\Http\Controllers\App\FatooraController::class, 'complianceCheck'])->name('fatoora.compliance-check');
+    Route::post('/settings/fatoora/production', [\App\Http\Controllers\App\FatooraController::class, 'production'])->name('fatoora.production');
 });
 
 /* Platform admin (guard: admin, fully separate from company users) */
