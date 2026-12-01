@@ -13,6 +13,8 @@ import java.util.concurrent.TimeUnit
 
 /** Builds the Retrofit service for the current server + token, and runs calls with friendly errors. */
 object ApiClient {
+    const val BASE_URL = "https://previewforge.online/api/"
+
     @Volatile private var cachedBase: String = ""
     @Volatile private var cachedToken: String = ""
     @Volatile private var service: ApiService? = null

@@ -46,7 +46,6 @@ fun LoginScreen(vm: MizanViewModel, onLoggedIn: () -> Unit) {
     var adminTab by remember { mutableStateOf(false) }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var server by remember { mutableStateOf(vm.session.value.serverUrl) }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
@@ -83,16 +82,14 @@ fun LoginScreen(vm: MizanViewModel, onLoggedIn: () -> Unit) {
         MizanTextField(email, { email = it }, stringResource(R.string.email))
         Spacer(Modifier.height(10.dp))
         MizanTextField(password, { password = it }, stringResource(R.string.password))
-        Spacer(Modifier.height(10.dp))
-        MizanTextField(server, { server = it }, stringResource(R.string.server_url))
         Spacer(Modifier.height(18.dp))
         MizanButton(
             stringResource(R.string.sign_in),
             onClick = {
                 busy = true
                 scope.launch {
-                    val base = if (server.endsWith("/")) server else "$server/"
-                    val api = com.shahabtech.mizan.data.ApiClient.api(base, "")
+                    val base = ApiClient.BASE_URL
+                    val api = ApiClient.api(base, "")
                     val body = jsonOf("email" to email.trim(), "password" to password)
                     val result = ApiClient.call { if (adminTab) api.adminLogin(body) else api.login(body) }
                     busy = false
