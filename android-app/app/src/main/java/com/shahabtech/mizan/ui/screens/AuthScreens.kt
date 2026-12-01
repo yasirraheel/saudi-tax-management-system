@@ -1,6 +1,8 @@
 package com.shahabtech.mizan.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -59,10 +61,11 @@ fun LoginScreen(vm: MizanViewModel, onLoggedIn: () -> Unit) {
         Spacer(Modifier.height(26.dp))
 
         // Company / Admin switch: two areas, two sign-ins, same as the web app.
+        // Custom segmented control: labels always stay on one line.
         Row(Modifier.fillMaxWidth()) {
-            MizanButton(stringResource(R.string.login_company), { adminTab = false }, Modifier.weight(1f), kind = if (!adminTab) BtnKind.Primary else BtnKind.Ghost)
+            LoginTab(stringResource(R.string.login_company), !adminTab, { adminTab = false }, Modifier.weight(1f))
             Spacer(Modifier.padding(4.dp))
-            MizanButton(stringResource(R.string.login_admin), { adminTab = true }, Modifier.weight(1f), kind = if (adminTab) BtnKind.Primary else BtnKind.Ghost)
+            LoginTab(stringResource(R.string.login_admin), adminTab, { adminTab = true }, Modifier.weight(1f))
         }
         Spacer(Modifier.height(16.dp))
         MizanTextField(email, { email = it }, stringResource(R.string.email))
@@ -105,10 +108,52 @@ fun LoginScreen(vm: MizanViewModel, onLoggedIn: () -> Unit) {
             loading = busy,
             enabled = email.isNotBlank() && password.isNotBlank()
         )
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(14.dp))
+        // Demo logins: one tap fills the form, no typing needed.
+        Row(Modifier.fillMaxWidth()) {
+            MizanButton("Demo company", {
+                adminTab = false
+                email = "ahmed@alnoor.sa"
+                password = "password"
+                vm.showToast("Demo company login filled.")
+            }, Modifier.weight(1f), kind = BtnKind.Ghost)
+            Spacer(Modifier.padding(4.dp))
+            MizanButton("Demo admin", {
+                adminTab = true
+                email = "admin@mizan.sa"
+                password = "password"
+                vm.showToast("Demo admin login filled.")
+            }, Modifier.weight(1f), kind = BtnKind.Ghost)
+        }
+        Spacer(Modifier.height(8.dp))
         Text(
-            "Demo: ahmed@alnoor.sa / admin@mizan.sa, password: password",
+            "Tap a demo button to auto fill. Demo password: password",
             color = c.inkSoft, fontSize = 11.5.sp
+        )
+    }
+}
+
+/** One segment of the login switch. The label never wraps to a second line. */
+@Composable
+private fun LoginTab(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val c = MizanTheme.colors
+    Box(
+        modifier
+            .height(48.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (selected) c.blue else c.surface)
+            .border(1.dp, if (selected) c.blue else c.line, RoundedCornerShape(12.dp))
+            .clickable { onClick() }
+            .padding(horizontal = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            label,
+            maxLines = 1,
+            softWrap = false,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = if (selected) c.onPrimary else c.blueDark
         )
     }
 }

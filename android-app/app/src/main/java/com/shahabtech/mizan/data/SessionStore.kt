@@ -16,7 +16,7 @@ data class Session(
     val userName: String = "",
     val userEmail: String = "",
     val companyName: String = "",
-    val serverUrl: String = "http://10.0.2.2:8000/api/",
+    val serverUrl: String = "http://192.168.100.85:8000/api/",
     val themeMode: String = "system", // system | light | dark
     val language: String = "en", // en | ar
     val colorOverrides: Map<String, Long> = emptyMap()
@@ -42,7 +42,7 @@ class SessionStore(private val context: Context) {
             userName = p[Keys.userName] ?: "",
             userEmail = p[Keys.userEmail] ?: "",
             companyName = p[Keys.companyName] ?: "",
-            serverUrl = p[Keys.serverUrl] ?: "http://10.0.2.2:8000/api/",
+            serverUrl = p[Keys.serverUrl] ?: "http://192.168.100.85:8000/api/",
             themeMode = p[Keys.themeMode] ?: "system",
             language = p[Keys.language] ?: "en",
             colorOverrides = (p[Keys.overrides] ?: "").split(";").mapNotNull { part ->

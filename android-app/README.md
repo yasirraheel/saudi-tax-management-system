@@ -18,9 +18,10 @@ exactly like the two web areas.
 1. Open this `android-app` folder in Android Studio (JDK 17, Android SDK 34).
 2. Let Gradle sync, then Run on an emulator or a phone.
 3. The login screen has a Server URL field. The default is
-   `http://10.0.2.2:8000/api/`, which reaches the Laravel app running on your
-   PC (`php artisan serve --port=8000`) from the Android emulator. On a real
-   phone, use your PC's LAN address or the live server URL instead.
+   `http://192.168.100.85:8000/api/`, the owner's PC on the local Wi-Fi, for
+   testing on a real phone connected to the same network (the Laravel server
+   must be started with `php artisan serve --host=0.0.0.0 --port=8000`).
+   For the Android emulator instead, use `http://10.0.2.2:8000/api/`.
 
 Demo logins (after seeding): company `ahmed@alnoor.sa`, admin
 `admin@mizan.sa`, password `password` for both.
