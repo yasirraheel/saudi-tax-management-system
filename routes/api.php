@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BankingController;
 use App\Http\Controllers\Api\CatalogController;
+use App\Http\Controllers\Api\ModulesController;
 use App\Http\Controllers\Api\DocumentsController;
 use App\Http\Controllers\Api\RecurringController;
 use App\Http\Controllers\Api\SettingsController;
@@ -128,6 +129,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/vat/returns/{id}/reopen', [VatReportsController::class, 'reopen']);
     Route::get('/reports', [VatReportsController::class, 'reports']);
     Route::get('/reports/{slug}', [VatReportsController::class, 'report']);
+    Route::get('/projects', [ModulesController::class, 'projects']);
+    Route::post('/projects', [ModulesController::class, 'storeProject']);
+    Route::get('/timesheets', [ModulesController::class, 'timesheets']);
+    Route::post('/timesheets', [ModulesController::class, 'storeTimesheet']);
+    Route::get('/budgets', [ModulesController::class, 'budgets']);
+    Route::get('/documents', [ModulesController::class, 'documents']);
 
     Route::get('/recurring', [RecurringController::class, 'index']);
     Route::post('/recurring', [RecurringController::class, 'store']);

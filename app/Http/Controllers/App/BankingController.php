@@ -8,6 +8,7 @@ use App\Models\BankTransaction;
 use App\Models\Payment;
 use App\Models\Reconciliation;
 use App\Support\CurrentCompany;
+use App\Support\Locks;
 use Illuminate\Http\Request;
 
 class BankingController extends Controller
@@ -107,6 +108,9 @@ class BankingController extends Controller
 
     public function storeTransaction(Request $request, int $id)
     {
+        if (Locks::blocked('Banking', $request->input('date'))) {
+            return back()->with('error', Locks::message('Banking'));
+        }
         $account = $this->account($id);
         $data = $request->validate([
             'direction' => 'required|in:in,out',
@@ -127,6 +131,9 @@ class BankingController extends Controller
     public function destroyTransaction(int $tid)
     {
         $line = $this->line($tid);
+        if (Locks::blocked('Banking', $line->date)) {
+            return back()->with('error', Locks::message('Banking'));
+        }
         if ($line->source === 'payment') {
             return back()->with('error', 'This line belongs to a recorded payment. Delete the payment from its invoice or bill instead, so the document stays correct.');
         }

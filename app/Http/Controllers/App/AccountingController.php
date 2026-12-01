@@ -7,6 +7,7 @@ use App\Models\Account;
 use App\Models\JournalEntry;
 use App\Models\JournalLine;
 use App\Support\CurrentCompany;
+use App\Support\Locks;
 use App\Support\DocumentCalculator;
 use Illuminate\Http\Request;
 
@@ -122,6 +123,9 @@ class AccountingController extends Controller
 
     public function journalStore(Request $request)
     {
+        if (Locks::blocked('Accountant', $request->input('date'))) {
+            return back()->withInput()->with('error', Locks::message('Accountant'));
+        }
         $parsed = $this->parseJournal($request);
         if ($parsed['error'] !== null) {
             return back()->withInput()->with('error', $parsed['error']);
@@ -159,6 +163,9 @@ class AccountingController extends Controller
     public function journalUpdate(Request $request, string $number)
     {
         $entry = $this->manualEntry($number);
+        if (Locks::blocked('Accountant', $entry->date)) {
+            return back()->with('error', Locks::message('Accountant'));
+        }
         $parsed = $this->parseJournal($request);
         if ($parsed['error'] !== null) {
             return back()->withInput()->with('error', $parsed['error']);
@@ -174,6 +181,9 @@ class AccountingController extends Controller
     public function journalDestroy(string $number)
     {
         $entry = $this->manualEntry($number);
+        if (Locks::blocked('Accountant', $entry->date)) {
+            return back()->with('error', Locks::message('Accountant'));
+        }
         $entry->delete();
         return redirect()->route('app.accounting.journals')->with('success', "Journal {$number} deleted.");
     }

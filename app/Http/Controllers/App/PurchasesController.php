@@ -8,6 +8,7 @@ use App\Models\Contact;
 use App\Models\Item;
 use App\Models\Tax;
 use App\Support\CurrentCompany;
+use App\Support\Locks;
 use App\Support\Poster;
 use App\Support\DocumentCalculator;
 use Illuminate\Http\Request;
@@ -43,6 +44,9 @@ class PurchasesController extends Controller
     public function store(Request $request)
     {
         $cid = CurrentCompany::id();
+        if (Locks::blocked('Purchases', $request->input('date'))) {
+            return back()->withInput()->with('error', Locks::message('Purchases'));
+        }
         $rows = $this->lineRows($request);
         if ($rows === null) {
             return back()->withInput()->with('error', 'Add at least one line with a description or an item.');
@@ -102,6 +106,9 @@ class PurchasesController extends Controller
     {
         $cid = CurrentCompany::id();
         $bill = Bill::where('company_id', $cid)->where('number', $number)->firstOrFail();
+        if (Locks::blocked('Purchases', $bill->date)) {
+            return redirect()->route('app.purchases.show', $number)->with('error', Locks::message('Purchases'));
+        }
         if ((float) $bill->amount_paid > 0 || (float) $bill->credit_applied > 0) {
             return redirect()->route('app.purchases.show', $number)->with('error', 'This bill has payments or credits applied, so it cannot be edited. Delete those first.');
         }
@@ -139,6 +146,9 @@ class PurchasesController extends Controller
     public function destroy(string $number)
     {
         $bill = Bill::where('company_id', CurrentCompany::id())->where('number', $number)->firstOrFail();
+        if (Locks::blocked('Purchases', $bill->date)) {
+            return redirect()->route('app.purchases.show', $number)->with('error', Locks::message('Purchases'));
+        }
         Poster::unpost('bill', $bill->id);
         $bill->delete();
         return redirect()->route('app.purchases.index')->with('success', "Bill {$number} deleted.");

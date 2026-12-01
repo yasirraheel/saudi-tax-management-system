@@ -8,6 +8,7 @@ use App\Models\Invoice;
 use App\Models\Item;
 use App\Models\Tax;
 use App\Support\CurrentCompany;
+use App\Support\Locks;
 use App\Support\Poster;
 use App\Support\DocumentCalculator;
 use App\Support\Fatoora\FatooraService;
@@ -47,6 +48,9 @@ class SalesController extends Controller
     public function store(Request $request)
     {
         $cid = CurrentCompany::id();
+        if (Locks::blocked('Sales', $request->input('date'))) {
+            return back()->withInput()->with('error', Locks::message('Sales'));
+        }
         $rows = $this->lineRows($request);
         if ($rows === null) {
             return back()->withInput()->with('error', 'Add at least one line with a description or an item.');
@@ -119,6 +123,9 @@ class SalesController extends Controller
     {
         $cid = CurrentCompany::id();
         $invoice = Invoice::where('company_id', $cid)->where('number', $number)->firstOrFail();
+        if (Locks::blocked('Sales', $invoice->date)) {
+            return redirect()->route('app.sales.show', $number)->with('error', Locks::message('Sales'));
+        }
         if ($invoice->fatoora_uuid) {
             return redirect()->route('app.sales.show', $number)->with('error', 'This invoice is already issued for Fatoora (UUID '.$invoice->fatoora_uuid.'), so it cannot be edited. Issue a credit note if something needs correcting.');
         }
@@ -190,6 +197,9 @@ class SalesController extends Controller
     public function destroy(string $number)
     {
         $invoice = Invoice::where('company_id', CurrentCompany::id())->where('number', $number)->firstOrFail();
+        if (Locks::blocked('Sales', $invoice->date)) {
+            return redirect()->route('app.sales.show', $number)->with('error', Locks::message('Sales'));
+        }
         if ($invoice->fatoora_uuid) {
             return redirect()->route('app.sales.show', $number)->with('error', 'This invoice is already issued for Fatoora (UUID '.$invoice->fatoora_uuid.'), so it cannot be deleted. Issue a credit note if something needs correcting.');
         }

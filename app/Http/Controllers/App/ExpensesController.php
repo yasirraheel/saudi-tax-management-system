@@ -11,6 +11,7 @@ use App\Models\Expense;
 use App\Models\ExpenseLine;
 use App\Models\Tax;
 use App\Support\CurrentCompany;
+use App\Support\Locks;
 use App\Support\Poster;
 use Illuminate\Http\Request;
 
@@ -48,6 +49,7 @@ class ExpensesController extends Controller
             'taxes' => Tax::where('company_id', $cid)->where('is_active', true)->orderByDesc('is_default')->get(),
             'vendors' => Contact::where('company_id', $cid)->whereIn('type', ['Supplier', 'Both'])->orderBy('name')->get(),
             'customers' => Contact::where('company_id', $cid)->whereIn('type', ['Customer', 'Both'])->orderBy('name')->get(),
+            'projects' => \App\Models\Project::where('company_id', $cid)->where('status', 'Active')->orderBy('name')->get(),
             'bankAccounts' => BankAccount::where('company_id', $cid)->get(),
             'gcc' => self::GCC,
             'taxTreatments' => self::TAX_TREATMENTS,
@@ -67,6 +69,9 @@ class ExpensesController extends Controller
 
     public function store(Request $request)
     {
+        if (Locks::blocked('Purchases', $request->input('date'))) {
+            return back()->withInput()->with('error', Locks::message('Purchases'));
+        }
         $expense = $this->saveExpense($request, null);
         return redirect()->route('app.expenses.index')->with('success', "Expense {$expense->number} saved.");
     }
@@ -74,6 +79,9 @@ class ExpensesController extends Controller
     public function update(Request $request, string $number)
     {
         $expense = Expense::where('company_id', CurrentCompany::id())->where('number', $number)->firstOrFail();
+        if (Locks::blocked('Purchases', $expense->date)) {
+            return back()->with('error', Locks::message('Purchases'));
+        }
         $this->saveExpense($request, $expense);
         return redirect()->route('app.expenses.index')->with('success', "Expense {$number} updated.");
     }
@@ -90,6 +98,7 @@ class ExpensesController extends Controller
             'bank_account_id' => 'nullable|integer',
             'vendor_id' => 'nullable|integer',
             'customer_id' => 'nullable|integer',
+            'project_id' => 'nullable|integer',
             'paid_to' => 'nullable|string|max:120',
             'tax_treatment' => 'nullable|string|max:30',
             'place_of_supply' => 'nullable|string|max:40',
@@ -154,7 +163,7 @@ class ExpensesController extends Controller
             'company_id' => $cid, 'number' => $number, 'paid_to' => $paidTo,
             'date' => $data['date'], 'category' => $account?->name ?? 'Other',
             'account_id' => $firstAccountId,
-            'vendor_id' => $vendor?->id, 'customer_id' => ! empty($data['customer_id']) ? (int) $data['customer_id'] : null,
+            'vendor_id' => $vendor?->id, 'customer_id' => ! empty($data['customer_id']) ? (int) $data['customer_id'] : null, 'project_id' => ! empty($data['project_id']) ? (int) $data['project_id'] : null,
             'bank_account_id' => ! empty($data['bank_account_id']) ? (int) $data['bank_account_id'] : null,
             'tax_treatment' => $data['tax_treatment'] ?? null, 'place_of_supply' => $data['place_of_supply'] ?? null,
             'reference' => $data['reference'] ?? null,
@@ -207,6 +216,9 @@ class ExpensesController extends Controller
     public function destroy(string $number)
     {
         $expense = Expense::where('company_id', CurrentCompany::id())->where('number', $number)->firstOrFail();
+        if (Locks::blocked('Purchases', $expense->date)) {
+            return back()->with('error', Locks::message('Purchases'));
+        }
         Poster::unpost('expense', $expense->id);
         $this->removeBankLine($expense);
         $expense->lines()->delete();

@@ -984,6 +984,156 @@ class ModuleGuides
             ],
         ],
 
+        'projects' => [
+            'en' => [
+                'title' => 'Projects guide',
+                'intro' => 'A project is one customer job: it holds the tasks the work breaks into, the people assigned, their rates, and every hour logged against it. The billing method decides how logged time turns into money, so pick it before the first hour is logged.',
+                'fields' => [
+                    ['Billing method', 'Fixed Cost for Project bills the project cost once, whatever the hours. Based on Project Hours multiplies all hours by one rate. Based on Task Hours uses each task rate. Based on Staff Hours uses each person rate.'],
+                    ['Cost, revenue and hours budgets', 'Your own yardsticks. The performance reports compare logged hours and billed value against them, so a drifting job shows early.'],
+                    ['Tasks', 'The pieces of work people log time against. A task can be billable or not, and carries its own rate when billing is by task hours.'],
+                    ['Users and rates', 'The people on the job and what each costs per hour. Staff billing and the profitability report both read these rates.'],
+                ],
+                'pros' => [
+                    'You see a job losing money while there is still time to fix it, not after it ends.',
+                    'Hours, value and booked expenses meet in one place per customer job.',
+                ],
+                'cons' => [
+                    'A project only tells the truth if people log time the same day; a week of memory entries is fiction.',
+                    'Changing the billing method halfway revalues all the hours already logged.',
+                ],
+                'tip' => 'Set the hours budget honestly at the start. The Projects Performance Summary then flags the job the week it crosses the line.',
+            ],
+            'ar' => [
+                'title' => 'دليل المشاريع',
+                'intro' => 'المشروع هو عمل واحد لعميل: يجمع المهام التي ينقسم إليها العمل، والأشخاص المعيّنين، وأسعارهم، وكل ساعة تُسجَّل عليه. طريقة الفوترة تقرر كيف يتحول الوقت المسجل إلى مال، فاخترها قبل تسجيل أول ساعة.',
+                'fields' => [
+                    ['طريقة الفوترة', 'التكلفة الثابتة للمشروع تفوتر تكلفة المشروع مرة واحدة مهما كانت الساعات. حسب ساعات المشروع تضرب كل الساعات بسعر واحد. حسب ساعات المهمة تستخدم سعر كل مهمة. حسب ساعات الموظف تستخدم سعر كل شخص.'],
+                    ['ميزانيات التكلفة والإيراد والساعات', 'مقاييسك الخاصة. تقارير الأداء تقارن الساعات المسجلة والقيمة المفوترة بها، فيظهر انحراف العمل مبكرًا.'],
+                    ['المهام', 'أجزاء العمل التي يسجل الناس الوقت عليها. المهمة قد تكون قابلة للفوترة أو لا، وتحمل سعرها الخاص عندما تكون الفوترة بساعات المهمة.'],
+                    ['المستخدمون والأسعار', 'الأشخاص على العمل وتكلفة كل منهم بالساعة. فوترة الموظفين وتقرير الربحية يقرآن هذه الأسعار.'],
+                ],
+                'pros' => [
+                    'ترى العمل الخاسر وهو ما يزال قابلًا للإصلاح، لا بعد انتهائه.',
+                    'الساعات والقيمة والمصروفات المحجوزة تجتمع في مكان واحد لكل عمل عميل.',
+                ],
+                'cons' => [
+                    'المشروع لا يقول الحقيقة إلا إذا سجل الناس الوقت في نفس اليوم؛ إدخالات ذاكرة أسبوع كامل خيال.',
+                    'تغيير طريقة الفوترة في المنتصف يعيد تقييم كل الساعات المسجلة أصلًا.',
+                ],
+                'tip' => 'ضع ميزانية الساعات بصدق من البداية. ملخص أداء المشاريع عندها ينبهك في الأسبوع الذي يتجاوز فيه العمل الحد.',
+            ],
+        ],
+        'timesheet' => [
+            'en' => [
+                'title' => 'Timesheet guide',
+                'intro' => 'The timesheet is the raw record of who worked on what, for how long, and whether that time can be charged to the customer. Everything in Time Tracking reports is built from these entries, so their quality is the whole game.',
+                'fields' => [
+                    ['Time spent (HH:MM)', 'Hours and minutes, like 02:30 for two and a half hours. Minutes must be under 60.'],
+                    ['Billable', 'Billable time can be charged on; non-billable time is your own cost, like internal meetings. The Yet to Invoice view is billable time not yet put on an invoice.'],
+                    ['Task', 'The project task the time belongs to. Its rate drives billing when the project bills by task hours.'],
+                ],
+                'pros' => [
+                    'Disputes about hours end: the entry, the date and the person are all on record.',
+                    'The billable share per project shows where unpaid effort leaks.',
+                ],
+                'cons' => [
+                    'Entries cannot be edited after saving in this version; a wrong entry is deleted and logged again, which is deliberate so the record stays clean.',
+                ],
+                'tip' => 'Log time at the end of the day, not the end of the month. Same day entries are the only ones anyone can defend.',
+            ],
+            'ar' => [
+                'title' => 'دليل سجل الوقت',
+                'intro' => 'سجل الوقت هو السجل الخام لمن عمل على ماذا، ولكم من الوقت، وهل يمكن تحميل ذلك الوقت على العميل. كل تقارير تتبع الوقت تُبنى من هذه الإدخالات، فجودتها هي كل اللعبة.',
+                'fields' => [
+                    ['الوقت المستغرق (HH:MM)', 'ساعات ودقائق، مثل 02:30 لساعتين ونصف. الدقائق يجب أن تكون أقل من 60.'],
+                    ['قابل للفوترة', 'الوقت القابل للفوترة يمكن تحميله؛ والوقت غير القابل تكلفتك الخاصة، مثل الاجتماعات الداخلية. عرض «لم يُفوتر بعد» هو الوقت القابل للفوترة الذي لم يوضع على فاتورة بعد.'],
+                    ['المهمة', 'مهمة المشروع التي ينتمي إليها الوقت. سعرها يقود الفوترة عندما يفوتر المشروع بساعات المهمة.'],
+                ],
+                'pros' => [
+                    'تنتهي النزاعات حول الساعات: الإدخال والتاريخ والشخص كلها مسجلة.',
+                    'حصة الوقت القابل للفوترة لكل مشروع تظهر أين يتسرب الجهد غير المدفوع.',
+                ],
+                'cons' => [
+                    'لا يمكن تعديل الإدخالات بعد الحفظ في هذا الإصدار؛ الإدخال الخاطئ يُحذف ويُسجل من جديد، وهذا مقصود ليبقى السجل نظيفًا.',
+                ],
+                'tip' => 'سجل الوقت في نهاية اليوم لا نهاية الشهر. إدخالات نفس اليوم هي الوحيدة التي يمكن لأي شخص الدفاع عنها.',
+            ],
+        ],
+        'budgets' => [
+            'en' => [
+                'title' => 'Budgets guide',
+                'intro' => 'A budget is the year written down before it happens: what each account should receive or spend, month by month. The Budget vs Actuals report then holds the real journal balances against it. A budget changes nothing in the books; it is a measuring stick, not a lock.',
+                'fields' => [
+                    ['Fiscal year and period', 'The year the plan covers. Amounts are always entered per month; the period setting is how you think about the plan, in months, quarters, halves or the whole year.'],
+                    ['Amounts per account', 'Only accounts with at least one non zero month are saved. Planned income sits on income accounts, planned spending on expense accounts.'],
+                ],
+                'pros' => [
+                    'Overspending shows in the month it happens, against a number you chose yourself.',
+                    'Banks and partners read a budget as a sign the business is steered, not drifting.',
+                ],
+                'cons' => [
+                    'A budget copied from last year without thinking is worse than none: it blesses old habits.',
+                    'Actuals come from the journal, so documents entered late make a month look better than it was.',
+                ],
+                'tip' => 'Review Budget vs Actuals in the first week of each month, while the difference can still change the next month.',
+            ],
+            'ar' => [
+                'title' => 'دليل الميزانيات',
+                'intro' => 'الميزانية هي السنة مكتوبة قبل حدوثها: ما يجب أن يستلمه أو ينفقه كل حساب، شهرًا بشهر. تقرير الميزانية مقابل الفعلي عندها يقارن أرصدة القيود الحقيقية بها. الميزانية لا تغير شيئًا في الدفاتر؛ هي عصا قياس لا قفل.',
+                'fields' => [
+                    ['السنة المالية والفترة', 'السنة التي يغطيها التخطيط. المبالغ تُدخل دائمًا شهريًا؛ وإعداد الفترة هو كيف تفكر في الخطة: أشهر أو أرباع أو أنصاف أو السنة كلها.'],
+                    ['المبالغ لكل حساب', 'تُحفظ فقط الحسابات التي فيها شهر واحد غير صفري على الأقل. الدخل المخطط على حسابات الإيراد، والإنفاق المخطط على حسابات المصروفات.'],
+                ],
+                'pros' => [
+                    'يظهر الإنفاق الزائد في الشهر الذي يحدث فيه، مقابل رقم اخترته بنفسك.',
+                    'تقرأ البنوك والشركاء الميزانية كعلامة أن العمل يُقاد ولا ينجرف.',
+                ],
+                'cons' => [
+                    'ميزانية منسوخة من السنة الماضية دون تفكير أسوأ من لا شيء: تبارك العادات القديمة.',
+                    'الفعلي يأتي من القيود، فالمستندات المدخلة متأخرًا تجعل الشهر يبدو أفضل مما كان.',
+                ],
+                'tip' => 'راجع الميزانية مقابل الفعلي في الأسبوع الأول من كل شهر، حين يستطيع الفرق أن يغير الشهر التالي.',
+            ],
+        ],
+        'documents' => [
+            'en' => [
+                'title' => 'Documents guide',
+                'intro' => 'Documents is the filing cabinet inside the books: supplier contracts, receipts, bank statements and anything a future audit might ask for, kept in folders next to the numbers they support.',
+                'fields' => [
+                    ['Inboxes: Files and Bank Statements', 'The two standing inboxes. Bank statements belong in theirs, so the person reconciling knows where to look.'],
+                    ['Folders', 'Your own folders sit under the inboxes. A file lives in exactly one folder; moving it is free, so file by where you will look for it, not where it came from.'],
+                    ['Trash', 'Deleting is soft: the file goes to Trash and can be restored. Delete forever is the only final step, and it removes the stored file as well.'],
+                ],
+                'pros' => [
+                    'When ZATCA or an auditor asks for the paper behind a number, it is in the same system as the number.',
+                    'Statements stop living in one person inbox or phone.',
+                ],
+                'cons' => [
+                    'Files here are company records: anyone with company access can download them, so keep personal files out.',
+                    'Storage is on this server; very large archives belong in proper backup storage as well.',
+                ],
+                'tip' => 'Upload the bank statement the day it arrives, into Bank Statements, before reconciling. The habit makes month end short.',
+            ],
+            'ar' => [
+                'title' => 'دليل المستندات',
+                'intro' => 'المستندات هي خزانة الملفات داخل الدفاتر: عقود الموردين والإيصالات وكشوف البنوك وأي شيء قد يطلبه تدقيق مستقبلي، محفوظة في مجلدات بجانب الأرقام التي تدعمها.',
+                'fields' => [
+                    ['البريدان: الملفات وكشوف البنوك', 'البريدان الدائمان. كشوف البنوك مكانها بريدها، ليعرف من يسوّي أين يبحث.'],
+                    ['المجلدات', 'مجلداتك الخاصة تحت البريدين. الملف يعيش في مجلد واحد بالضبط؛ نقله مجاني، فرتّب حسب حيث ستبحث عنه لا حيث جاء منه.'],
+                    ['سلة المهملات', 'الحذف ناعم: يذهب الملف إلى السلة ويمكن استرجاعه. الحذف النهائي هو الخطوة الوحيدة النهائية، ويزيل الملف المخزن أيضًا.'],
+                ],
+                'pros' => [
+                    'عندما تطلب هيئة الزكاة أو مدقق الورقة خلف رقم، تكون في نفس النظام الذي فيه الرقم.',
+                    'تتوقف الكشوف عن العيش في بريد شخص واحد أو هاتفه.',
+                ],
+                'cons' => [
+                    'الملفات هنا سجلات شركة: أي شخص لديه صلاحية الشركة يستطيع تنزيلها، فأبق الملفات الشخصية خارجًا.',
+                    'التخزين على هذا الخادم؛ الأرشيفات الكبيرة جدًا مكانها أيضًا تخزين نسخ احتياطي مناسب.',
+                ],
+                'tip' => 'ارفع كشف البنك يوم وصوله، في كشوف البنوك، قبل التسوية. هذه العادة تقصّر نهاية الشهر.',
+            ],
+        ],
         'vat' => [
             'en' => [
                 'title' => 'VAT return guide',

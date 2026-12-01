@@ -17,6 +17,7 @@ class Expense extends Model
     public function vendor() { return $this->belongsTo(Contact::class, 'vendor_id'); }
 
     public function customer() { return $this->belongsTo(Contact::class, 'customer_id'); }
+    public function project() { return $this->belongsTo(Project::class); }
 
     public function bankAccount() { return $this->belongsTo(BankAccount::class); }
 

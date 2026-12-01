@@ -93,7 +93,7 @@ class ReportsController extends Controller
                 $r('expense-details', 'Expense Details', 'Every expense with account, vendor and totals.'),
                 $r('expenses-by-category', 'Expenses by Category', 'Where the money went, grouped by expense account.'),
                 $r('expenses-by-customer', 'Expenses by Customer', 'Billable expenses grouped by the customer they belong to.'),
-                $r('expenses-by-project', 'Expenses by Project', 'Expenses grouped by project.', 'Arrives with the Time Tracking module, which brings projects.'),
+                $r('expenses-by-project', 'Expenses by Project', 'Expenses grouped by the project they were booked against.'),
                 $r('expenses-by-employee', 'Expenses by Employee', 'Expenses grouped by employee.', 'Mizan keeps no employee records.'),
                 $r('billable-expense-details', 'Billable Expense Details', 'Every expense marked billable to a customer.'),
             ]],
@@ -106,13 +106,13 @@ class ReportsController extends Controller
                 $r('reconciliation-status', 'Reconciliation Status', 'Per account: counted and reconciled movement against the book balance.'),
             ]],
             ['name' => 'Projects and Timesheet', 'reports' => [
-                $r('timesheet-details', 'Timesheet Details', 'Logged time per entry.', 'Arrives with the Time Tracking module.'),
-                $r('timesheet-profitability', 'Timesheet Profitability Summary', 'Billed value against cost per project.', 'Arrives with the Time Tracking module.'),
-                $r('project-summary', 'Project Summary', 'Projects with hours and amounts.', 'Arrives with the Time Tracking module.'),
-                $r('project-details', 'Project Details', 'Every project in detail.', 'Arrives with the Time Tracking module.'),
-                $r('projects-cost-summary', 'Projects Cost Summary', 'Costs booked against projects.', 'Arrives with the Time Tracking module.'),
-                $r('projects-revenue-summary', 'Projects Revenue Summary', 'Revenue booked against projects.', 'Arrives with the Time Tracking module.'),
-                $r('projects-performance-summary', 'Projects Performance Summary', 'Hours and billing performance per project.', 'Arrives with the Time Tracking module.'),
+                $r('timesheet-details', 'Timesheet Details', 'Every logged time entry with project, task and user.'),
+                $r('timesheet-profitability', 'Timesheet Profitability Summary', 'Billed value against staff cost, per project.'),
+                $r('project-summary', 'Project Summary', 'Projects with hours, billed value and booked expenses.'),
+                $r('project-details', 'Project Details', 'Every project with its billing method, budgets and logged hours.'),
+                $r('projects-cost-summary', 'Projects Cost Summary', 'Expenses and staff time cost booked against projects.'),
+                $r('projects-revenue-summary', 'Projects Revenue Summary', 'Billed value against the revenue budget, per project.'),
+                $r('projects-performance-summary', 'Projects Performance Summary', 'Hours against budget and the billable share, per project.'),
             ]],
             ['name' => 'Accountant', 'reports' => [
                 $r('account-transactions', 'Account Transactions', 'The ledger of each account on its own, with closing balances.'),
@@ -123,7 +123,7 @@ class ReportsController extends Controller
                 $r('trial-balance', 'Trial Balance', 'Every account with its debit and credit totals from the journal.'),
             ]],
             ['name' => 'Budgets', 'reports' => [
-                $r('budget-vs-actuals', 'Budget vs Actuals', 'Budgeted against real income and expenses.', 'Arrives with the Budgets module.'),
+                $r('budget-vs-actuals', 'Budget vs Actuals', 'The newest budget against real journal balances for its fiscal year.'),
             ]],
             ['name' => 'Currency', 'reports' => [
                 $r('realized-gain-loss', 'Realized Gain or Loss', 'Exchange gains and losses already settled.', 'Mizan books are single currency (SAR), so there are no exchange differences.'),
@@ -665,6 +665,102 @@ class ReportsController extends Controller
                     $sectionsL[] = ['heading' => $account->name.' ('.$account->type.')', 'headers' => ['Date', 'Journal', 'Description', 'Debit', 'Credit', 'Balance'], 'rows' => $rowsL];
                 }
                 return $base + ['title' => 'Detailed General Ledger', 'subtitle' => 'Every account with a running balance after each journal line.', 'sections' => $sectionsL];
+            case 'timesheet-details':
+                $rows = \App\Models\Timesheet::with(['project', 'task', 'user'])->where('company_id', $cid)->orderByDesc('date')->get()
+                    ->map(fn ($t) => [$t->date->format('d M Y'), $t->project->name ?? '', $t->task->name ?? '', $t->user->name ?? '', intdiv($t->minutes, 60).':'.str_pad((string) ($t->minutes % 60), 2, '0', STR_PAD_LEFT), $t->billingStatus(), $t->notes ?? ''])->all();
+                return $base + ['title' => 'Timesheet Details', 'subtitle' => 'Every time entry, newest first.', 'sections' => [[
+                    'headers' => ['Date', 'Project', 'Task', 'User', 'Time', 'Status', 'Notes'], 'rows' => $rows,
+                ]]];
+            case 'project-summary':
+            case 'project-details':
+                $projects = \App\Models\Project::with('contact')->where('company_id', $cid)->orderBy('name')->get();
+                if ($slug === 'project-summary') {
+                    $rowsPr = $projects->map(function ($p) use ($cid) {
+                        $exp = Expense::where('company_id', $cid)->where('project_id', $p->id)->sum('gross');
+                        return [$p->name, $p->contact->name ?? '', $p->status, number_format($p->totalMinutes() / 60, 2), $this->money($p->billedValue()), $this->money($exp), $this->money($p->billedValue() - (float) $exp)];
+                    })->all();
+                    return $base + ['title' => 'Project Summary', 'subtitle' => 'Hours, billed value under each billing method, and expenses booked to the project.', 'sections' => [[
+                        'headers' => ['Project', 'Customer', 'Status', 'Hours', 'Billed value', 'Expenses', 'Net'], 'rows' => $rowsPr,
+                    ]]];
+                }
+                $rowsPr = $projects->map(fn ($p) => [$p->name, $p->code ?? '', $p->contact->name ?? '', $p->billing_method, $p->hours_budget ? number_format($p->hours_budget, 2) : '', number_format($p->totalMinutes() / 60, 2), $this->money($p->billedValue()), $p->status])->all();
+                return $base + ['title' => 'Project Details', 'subtitle' => 'Every project with its billing setup and progress.', 'sections' => [[
+                    'headers' => ['Project', 'Code', 'Customer', 'Billing method', 'Hours budget', 'Hours logged', 'Value', 'Status'], 'rows' => $rowsPr,
+                ]]];
+            case 'timesheet-profitability':
+            case 'projects-cost-summary':
+            case 'projects-revenue-summary':
+            case 'projects-performance-summary':
+                $projects = \App\Models\Project::with('contact')->where('company_id', $cid)->orderBy('name')->get();
+                $staffCost = function ($p) {
+                    $rates = $p->users()->pluck('hourly_rate', 'user_id');
+                    return (float) $p->timesheets()->get()->sum(fn ($t) => $t->minutes / 60 * (float) ($rates[$t->user_id] ?? 0));
+                };
+                if ($slug === 'timesheet-profitability') {
+                    $rowsPr = $projects->map(fn ($p) => [$p->name, number_format($p->totalMinutes() / 60, 2), $this->money($p->billedValue()), $this->money($staffCost($p)), $this->money($p->billedValue() - $staffCost($p))])->all();
+                    return $base + ['title' => 'Timesheet Profitability Summary', 'subtitle' => 'What the logged time is worth against what the people cost, at the rates set on each project.', 'sections' => [[
+                        'headers' => ['Project', 'Hours', 'Billed value', 'Staff cost', 'Profit'], 'rows' => $rowsPr,
+                    ]]];
+                }
+                if ($slug === 'projects-cost-summary') {
+                    $rowsPr = $projects->map(function ($p) use ($cid, $staffCost) {
+                        $exp = (float) Expense::where('company_id', $cid)->where('project_id', $p->id)->sum('gross');
+                        return [$p->name, $this->money($exp), $this->money($staffCost($p)), $this->money($exp + $staffCost($p))];
+                    })->all();
+                    return $base + ['title' => 'Projects Cost Summary', 'subtitle' => 'Expenses booked to the project plus the staff time cost.', 'sections' => [[
+                        'headers' => ['Project', 'Expenses', 'Staff time cost', 'Total cost'], 'rows' => $rowsPr,
+                    ]]];
+                }
+                if ($slug === 'projects-revenue-summary') {
+                    $rowsPr = $projects->map(fn ($p) => [$p->name, $this->money($p->revenue_budget ?? 0), $this->money($p->billedValue()), $this->money($p->billedValue() - (float) ($p->revenue_budget ?? 0))])->all();
+                    return $base + ['title' => 'Projects Revenue Summary', 'subtitle' => 'Billed value against the revenue budget set on the project.', 'sections' => [[
+                        'headers' => ['Project', 'Revenue budget', 'Billed value', 'Difference'], 'rows' => $rowsPr,
+                    ]]];
+                }
+                $rowsPr = $projects->map(function ($p) {
+                    $entries = $p->timesheets()->get();
+                    $total = (int) $entries->sum('minutes');
+                    $billable = (int) $entries->where('billable', true)->sum('minutes');
+                    $share = $total > 0 ? number_format($billable / $total * 100, 1).'%' : 'n/a';
+                    $used = $p->hours_budget ? number_format($total / 60 / (float) $p->hours_budget * 100, 1).'%' : 'n/a';
+                    return [$p->name, number_format($total / 60, 2), $p->hours_budget ? number_format($p->hours_budget, 2) : '', $used, $share];
+                })->all();
+                return $base + ['title' => 'Projects Performance Summary', 'subtitle' => 'How much of the hours budget is used, and how much of the time is billable.', 'sections' => [[
+                    'headers' => ['Project', 'Hours logged', 'Hours budget', 'Budget used', 'Billable share'], 'rows' => $rowsPr,
+                ]]];
+            case 'budget-vs-actuals':
+                $budget = \App\Models\Budget::where('company_id', $cid)->orderByDesc('fiscal_year')->orderByDesc('id')->first();
+                if (! $budget) {
+                    return $base + ['title' => 'Budget vs Actuals', 'subtitle' => 'No budget exists yet. Create one under Accountant, Budgets.', 'sections' => [[
+                        'headers' => ['Account', 'Budget', 'Actual', 'Difference'], 'rows' => [], 'note' => 'Nothing to compare yet.',
+                    ]]];
+                }
+                $year = (int) $budget->fiscal_year;
+                $rowsBg = [];
+                foreach (Account::where('company_id', $cid)->orderBy('type')->orderBy('name')->get() as $a) {
+                    $planned = $budget->totalFor($a->id);
+                    if ($planned == 0) {
+                        continue;
+                    }
+                    $linesY = JournalLine::where('account_id', $a->id)->whereHas('entry', fn ($q) => $q->where('company_id', $cid)->whereYear('date', $year));
+                    $dY = (float) (clone $linesY)->sum('debit');
+                    $cY = (float) (clone $linesY)->sum('credit');
+                    $actual = in_array($a->type, ['Asset', 'Expense'], true) ? $dY - $cY : $cY - $dY;
+                    $rowsBg[] = [$a->name.' ('.$a->type.')', $this->money($planned), $this->money($actual), $this->money($actual - $planned)];
+                }
+                return $base + ['title' => 'Budget vs Actuals', 'subtitle' => 'Budget "'.$budget->name.'" ('.$year.') against the real journal balances of that year.', 'sections' => [[
+                    'headers' => ['Account', 'Budget', 'Actual', 'Difference'], 'rows' => $rowsBg,
+                ]]];
+            case 'expenses-by-project':
+                $rows = Expense::with('project')->where('company_id', $cid)->whereNotNull('project_id')->get()
+                    ->groupBy(fn ($e) => $e->project->name ?? 'Unknown project')
+                    ->map(fn ($g, $name) => [$name, (string) $g->count(), $this->money($g->sum('net')), $this->money($g->sum('vat_amount')), $this->money($g->sum('gross'))])
+                    ->sortByDesc(fn ($r) => $r[2])->values()->all();
+                $unassigned = Expense::where('company_id', $cid)->whereNull('project_id')->count();
+                return $base + ['title' => 'Expenses by Project', 'subtitle' => 'Expenses booked against a project, grouped by that project.', 'sections' => [[
+                    'headers' => ['Project', 'Expenses', 'Net', 'VAT', 'Gross'], 'rows' => $rows,
+                    'note' => $unassigned > 0 ? $unassigned.' expenses have no project and are not in this report.' : null,
+                ]]];
             case 'journal-report':
                 $rows = JournalEntry::with('lines')->where('company_id', $cid)->orderBy('date')->orderBy('id')->get()
                     ->map(fn ($e) => [$e->date->format('d M Y'), $e->number, $e->sourceLabel(), $e->notes ?? '', $this->money($e->lines->sum('debit')), $this->money($e->lines->sum('credit'))])->all();

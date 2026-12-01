@@ -61,10 +61,11 @@
           </div>
         </div>
 
-        <div class="grid3" style="margin-top:6px">
+        <div class="grid4" style="margin-top:6px">
           <div class="field"><label>Vendor</label><select name="vendor_id"><option value="">Select vendor</option>@foreach($vendors as $vd)<option value="{{ $vd->id }}" {{ (string) old('vendor_id', $e->vendor_id ?? '') === (string) $vd->id ? 'selected' : '' }}>{{ $vd->display_name ?: $vd->name }}</option>@endforeach</select></div>
           <div class="field"><label>Paid to (if no vendor)</label><input type="text" name="paid_to" value="{{ old('paid_to', $e->paid_to ?? '') }}" placeholder="Supplier or shop name"></div>
           <div class="field"><label>Customer name (billable)</label><select name="customer_id"><option value="">Not billable</option>@foreach($customers as $cu)<option value="{{ $cu->id }}" {{ (string) old('customer_id', $e->customer_id ?? '') === (string) $cu->id ? 'selected' : '' }}>{{ $cu->display_name ?: $cu->name }}</option>@endforeach</select></div>
+          <div class="field"><label>Project</label><select name="project_id"><option value="">No project</option>@foreach($projects ?? [] as $pj)<option value="{{ $pj->id }}" {{ (string) old('project_id', $e->project_id ?? '') === (string) $pj->id ? 'selected' : '' }}>{{ $pj->name }}</option>@endforeach</select></div>
         </div>
         <div class="grid2">
           <div class="field"><label>Tax treatment</label><select name="tax_treatment"><option value="">Select</option>@foreach($taxTreatments as $t)<option {{ old('tax_treatment', $e->tax_treatment ?? '') === $t ? 'selected' : '' }}>{{ $t }}</option>@endforeach</select></div>

@@ -31,19 +31,34 @@
     </div>
     </div>
 
+    <div class="nav-group" data-group-wrap="time">
+    <span class="nl grp" data-group="time">Time Tracking <span class="chev">▾</span></span>
+    <div class="nav-kids">
+    <div class="ni-row"><a class="ni kid {{ request()->routeIs('app.projects.*') ? 'on' : '' }}" href="{{ route('app.projects.index') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5"/></svg><span>Projects</span></a><a class="ni-plus" href="{{ route('app.projects.create') }}" title="New Project">+</a></div>
+    <div class="ni-row"><a class="ni kid {{ request()->routeIs('app.timesheets.*') ? 'on' : '' }}" href="{{ route('app.timesheets.index') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Timesheet</span></a><a class="ni-plus" href="{{ route('app.timesheets.create') }}" title="Log Time">+</a></div>
+    </div>
+    </div>
+
     <a class="ni {{ request()->routeIs('app.banking.*') ? 'on' : '' }}" href="{{ route('app.banking.index') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-6 9 6v11H3z"/><path d="M3 9h18M8 20v-6h8v6"/></svg><span data-i18n="ni_bank">Banking</span>@if(($unmatchedLines ?? 0) > 0)<span class="bdg">{{ $unmatchedLines }}</span>@endif</a>
 
     <div class="nav-group" data-group-wrap="accountant">
     <span class="nl grp" data-group="accountant">Accountant <span class="chev">▾</span></span>
     <div class="nav-kids">
     <div class="ni-row"><a class="ni kid {{ request()->routeIs('app.accounting.journals*') || request()->routeIs('app.accounting.journal*') ? 'on' : '' }}" href="{{ route('app.accounting.journals') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 0 2 2h13"/></svg><span>Manual Journals</span></a><a class="ni-plus" href="{{ route('app.accounting.journals.create') }}" title="New Journal">+</a></div>
+    <a class="ni kid {{ request()->routeIs('app.accounting.bulk-update*') ? 'on' : '' }}" href="{{ route('app.accounting.bulk-update') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"/></svg><span>Bulk Update</span></a>
+    <a class="ni kid {{ request()->routeIs('app.accounting.tax-payments*') ? 'on' : '' }}" href="{{ route('app.accounting.tax-payments') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v20M17 6.5c-.7-1-2.6-1.6-5-1.6-3 0-5 1.3-5 3.1 0 4.4 10 2.4 10 6.9 0 1.8-2 3.1-5 3.1-2.4 0-4.3-.6-5-1.6"/></svg><span>Tax Payments</span></a>
+    <a class="ni kid {{ request()->routeIs('app.accounting.tax-adjustments*') ? 'on' : '' }}" href="{{ route('app.accounting.tax-adjustments') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2"/><circle cx="10" cy="16" r="2"/></svg><span>Tax Adjustments</span></a>
+    <a class="ni kid {{ request()->routeIs('app.accounting.currency-adjustments*') ? 'on' : '' }}" href="{{ route('app.accounting.currency-adjustments') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span>Currency Adjustments</span></a>
     <div class="ni-row"><a class="ni kid {{ request()->routeIs('app.accounting.accounts*') ? 'on' : '' }}" href="{{ route('app.accounting.accounts') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Chart of Accounts</span></a><a class="ni-plus" href="{{ route('app.accounting.accounts.create') }}" title="New Account">+</a></div>
+    <div class="ni-row"><a class="ni kid {{ request()->routeIs('app.budgets.*') ? 'on' : '' }}" href="{{ route('app.budgets.index') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Budgets</span></a><a class="ni-plus" href="{{ route('app.budgets.create') }}" title="New Budget">+</a></div>
+    <a class="ni kid {{ request()->routeIs('app.accounting.locking*') ? 'on' : '' }}" href="{{ route('app.accounting.locking') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Transaction Locking</span></a>
     <a class="ni kid {{ request()->routeIs('app.taxes.*') ? 'on' : '' }}" href="{{ route('app.taxes.index') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9h.01M15 15h.01"/></svg><span data-i18n="n_taxes">Taxes</span></a>
     <a class="ni kid {{ request()->routeIs('app.vat.*') ? 'on' : '' }}" href="{{ route('app.vat.index') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg><span data-i18n="ni_vat">VAT Return</span></a>
     </div>
     </div>
 
     <a class="ni {{ request()->routeIs('app.reports.*') ? 'on' : '' }}" href="{{ route('app.reports.index') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span data-i18n="ni_reports">Reports</span></a>
+    <a class="ni {{ request()->routeIs('app.documents.*') ? 'on' : '' }}" href="{{ route('app.documents.index') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Documents</span></a>
 
     <div class="nl" data-i18n="nl_manage">Manage</div>
     <a class="ni {{ request()->routeIs('app.users.*') ? 'on' : '' }}" href="{{ route('app.users.index') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19M16 5.5a3.2 3.2 0 0 1 0 6M17.5 14.9c1.7.6 2.7 1.9 3 4.1"/></svg><span data-i18n="n_users">Users</span></a>

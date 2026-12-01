@@ -41,6 +41,12 @@ class Poster
         JournalEntry::where('source', $source)->where('source_id', $sourceId)->delete();
     }
 
+    /** Post (or re-post) a balanced manual entry for a non-document source, e.g. a tax payment. Lines: [Account, debit, credit]. */
+    public static function manual(int $companyId, string $date, string $notes, array $lines, string $source, int $sourceId): void
+    {
+        self::replace($companyId, $source, $sourceId, $date, $notes, $lines);
+    }
+
     /** Replace the entry for a source document with a fresh balanced one. Lines: [Account, debit, credit]. */
     private static function replace(int $companyId, string $source, int $sourceId, string $date, string $notes, array $lines): void
     {

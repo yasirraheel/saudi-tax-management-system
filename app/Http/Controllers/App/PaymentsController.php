@@ -11,6 +11,7 @@ use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\PaymentAllocation;
 use App\Support\CurrentCompany;
+use App\Support\Locks;
 use App\Support\Poster;
 use Illuminate\Http\Request;
 
@@ -76,6 +77,10 @@ class PaymentsController extends Controller
     public function store(Request $request)
     {
         $cid = CurrentCompany::id();
+        $lockModule = $request->input('kind') === 'made' ? 'Purchases' : 'Sales';
+        if (Locks::blocked($lockModule, $request->input('date'))) {
+            return back()->withInput()->with('error', Locks::message($lockModule));
+        }
         $data = $request->validate([
             'kind' => 'required|in:received,made',
             'contact_id' => 'required|integer',
@@ -219,6 +224,10 @@ class PaymentsController extends Controller
     public function destroy(int $id)
     {
         $payment = Payment::where('company_id', CurrentCompany::id())->findOrFail($id);
+        $lockModule = $payment->type === 'made' ? 'Purchases' : 'Sales';
+        if (Locks::blocked($lockModule, $payment->date)) {
+            return back()->with('error', Locks::message($lockModule));
+        }
         $touched = [];
         foreach ($payment->allocations as $alloc) {
             $doc = $alloc->invoice ?? $alloc->bill;
