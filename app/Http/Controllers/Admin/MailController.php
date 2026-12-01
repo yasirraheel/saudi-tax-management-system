@@ -81,7 +81,7 @@ class MailController extends Controller
             'default_subject' => $defs[$key]['subject'],
             'default_body' => $defs[$key]['body'],
         ];
-        return view('admin.mail.edit-template', ['key' => $key, 'tpl' => $tpl]);
+        return view('admin.mail.edit-template', ['key' => $key, 'tpl' => $tpl, 'samples' => MailTemplates::samples()]);
     }
 
     public function updateTemplate(Request $request, string $key)
@@ -112,6 +112,18 @@ class MailController extends Controller
         $body = strtr($body, $replace);
         if (! str_contains($body, '<')) {
             $body = nl2br(e($body));
+        }
+        if ($request->boolean('edit')) {
+            // Edit mode: the body region becomes directly editable in the
+            // preview frame, and the sample values get locked by the editor
+            // script so the placeholders survive the save.
+            $style = '<style>'
+                .'#tplBody{outline:none;border-radius:8px}'
+                .'#tplBody:hover{box-shadow:0 0 0 2px #33b5ec inset}'
+                .'#tplBody:focus{box-shadow:0 0 0 2px #00a1e4 inset}'
+                .'.ph{background:#f5b700;border-radius:5px;padding:0 3px;cursor:not-allowed}'
+                .'</style>';
+            $body = $style.'<div id="tplBody" contenteditable="true" spellcheck="false">'.$body.'</div>';
         }
         $html = view('emails.layout', [
             'body' => $body,

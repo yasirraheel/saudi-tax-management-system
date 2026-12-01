@@ -2,7 +2,7 @@
 @section('title', 'Email Templates - Mizan Admin')
 @section('content')
 
-      <div class="page-head"><div><h2>Email templates</h2><p>Every email the platform sends, with its own design. Open one to edit the subject and the HTML body and see a live preview before you save.</p></div></div>
+      <div class="page-head"><div><h2>Email templates</h2><p>Every email the platform sends, with its own design. Open one and click the preview to edit it directly, no code needed.</p></div></div>
 
       <div class="card">
         @foreach($items as $key => $tpl)

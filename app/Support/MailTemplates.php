@@ -85,7 +85,7 @@ class MailTemplates
         return [
             'name' => 'Ahmed Al Noor',
             'otp' => '483920',
-            'link' => '#',
+            'link' => 'https://mizan.example/reset-password?token=sample-token',
             'customer' => 'Riyadh Retail Co',
             'number' => 'INV-2086',
             'amount' => 'SAR 23,000.00',

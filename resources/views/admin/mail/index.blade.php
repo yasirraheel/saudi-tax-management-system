@@ -15,7 +15,7 @@
       <form method="POST" action="{{ route('admin.mail.update') }}">
         @csrf
         @method('PUT')
-        <div class="field"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" name="mail_enabled" value="1" style="width:auto" {{ $s['enabled'] ? 'checked' : '' }}> Enable email sending</label></div>
+        <div class="field"><label class="switch-row"><input type="checkbox" class="switch" name="mail_enabled" value="1" {{ $s['enabled'] ? 'checked' : '' }}><span class="switch-txt">Enable email sending</span><span class="switch-state" data-on="ON" data-off="OFF"></span></label></div>
         <div class="grid2">
           <div class="field"><label>SMTP host</label><input class="input" type="text" name="mail_host" value="{{ $s['host'] }}" placeholder="mail.yourdomain.com"></div>
           <div class="field"><label>SMTP port</label><input class="input" type="number" name="mail_port" value="{{ $s['port'] }}" min="1" max="65535"></div>
