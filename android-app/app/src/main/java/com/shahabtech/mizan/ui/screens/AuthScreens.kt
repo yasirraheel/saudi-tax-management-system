@@ -12,7 +12,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,17 +51,26 @@ fun LoginScreen(vm: MizanViewModel, onLoggedIn: () -> Unit) {
     val scope = rememberCoroutineScope()
 
     Column(
-        Modifier.fillMaxSize().background(c.background).padding(22.dp),
+        Modifier.fillMaxSize().background(c.background).verticalScroll(rememberScrollState()).padding(22.dp),
         verticalArrangement = Arrangement.Center
     ) {
         Box(
             Modifier.clip(RoundedCornerShape(18.dp)).background(c.green).padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
-            Text(stringResource(R.string.app_name), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = c.ink)
+            Text(stringResource(R.string.app_name), fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = c.ink)
         }
         Spacer(Modifier.height(6.dp))
         Text(stringResource(R.string.tagline), color = c.inkSoft, fontSize = 14.sp)
-        Spacer(Modifier.height(26.dp))
+        Spacer(Modifier.height(12.dp))
+        Box(Modifier.width(56.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(c.gold))
+        Spacer(Modifier.height(22.dp))
+
+        // The whole form sits on one surface card, like the web login.
+        Box(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.surface)
+                .border(1.dp, c.border, RoundedCornerShape(20.dp)).padding(18.dp)
+        ) {
+        Column {
 
         // Company / Admin switch: two areas, two sign-ins, same as the web app.
         // Custom segmented control: labels always stay on one line.
@@ -111,24 +123,51 @@ fun LoginScreen(vm: MizanViewModel, onLoggedIn: () -> Unit) {
         Spacer(Modifier.height(14.dp))
         // Demo logins: one tap fills the form, no typing needed.
         Row(Modifier.fillMaxWidth()) {
-            MizanButton("Demo company", {
+            DemoFillButton("Demo company", {
                 adminTab = false
                 email = "ahmed@alnoor.sa"
                 password = "password"
                 vm.showToast("Demo company login filled.")
-            }, Modifier.weight(1f), kind = BtnKind.Ghost)
+            }, Modifier.weight(1f))
             Spacer(Modifier.padding(4.dp))
-            MizanButton("Demo admin", {
+            DemoFillButton("Demo admin", {
                 adminTab = true
                 email = "admin@mizan.sa"
                 password = "password"
                 vm.showToast("Demo admin login filled.")
-            }, Modifier.weight(1f), kind = BtnKind.Ghost)
+            }, Modifier.weight(1f))
         }
         Spacer(Modifier.height(8.dp))
         Text(
             "Tap a demo button to auto fill. Demo password: password",
             color = c.inkSoft, fontSize = 11.5.sp
+        )
+        }
+        }
+    }
+}
+
+/** One demo fill chip on the login card. The label never wraps to a second line. */
+@Composable
+private fun DemoFillButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val c = MizanTheme.colors
+    Box(
+        modifier
+            .height(46.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(c.surfaceAlt)
+            .border(1.dp, c.border, RoundedCornerShape(12.dp))
+            .clickable { onClick() }
+            .padding(horizontal = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            label,
+            maxLines = 1,
+            softWrap = false,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = c.blueDark
         )
     }
 }
