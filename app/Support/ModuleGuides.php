@@ -1044,7 +1044,7 @@ class ModuleGuides
         'reports' => [
             'en' => [
                 'title' => 'Reports guide',
-                'intro' => 'Reports are the books, read fourteen ways: profit and loss, balance sheet, trial balance, general ledger, the VAT return and its reconciliation, sales and purchase summaries, receivables and payables aging, and more, each printable as PDF. A report never invents anything: it is the same journals and documents, grouped for a question.',
+                'intro' => 'Reports are the books, read forty seven ways, arranged in folders the way an accountant looks for them: Business Overview, Sales, Receivables, Payables, Purchases and Expenses, Taxes, Banking, Accountant and more. Profit and loss, balance sheet, trial balance, general ledger, aging summaries and details, VAT reports and forecasts, each printable as PDF. A folder can also list a report that belongs to a subsystem Mizan does not have yet; it is marked honestly instead of being filled with invented numbers. A report never invents anything: it is the same journals and documents, grouped for a question.',
                 'fields' => [
                     ['Profit and Loss', 'Income minus expenses for a period. It answers: did the business earn, and from what. Remember it is accrual: invoices count when issued, not when paid.'],
                     ['Balance Sheet', 'What the company owns, owes and is worth at a moment. Assets must equal liabilities plus capital; if they do not, something structural is wrong.'],
@@ -1065,7 +1065,7 @@ class ModuleGuides
             ],
             'ar' => [
                 'title' => 'دليل التقارير',
-                'intro' => 'التقارير هي الدفاتر مقروءة بأربع عشرة طريقة: قائمة الدخل، الميزانية، ميزان المراجعة، دفتر الأستاذ، الإقرار الضريبي وتسويته، ملخصات المبيعات والمشتريات، أعمار الذمم المدينة والدائنة، وأكثر، كل منها قابل للطباعة PDF. التقرير لا يخترع شيئًا أبدًا: هو نفس القيود والمستندات مجمعة لسؤال.',
+                'intro' => 'التقارير هي الدفاتر مقروءة بسبع وأربعين طريقة، مرتبة في مجلدات كما يبحث عنها المحاسب: نظرة عامة على العمل، المبيعات، الذمم المدينة، الذمم الدائنة، المشتريات والمصروفات، الضرائب، البنوك، المحاسب، وأكثر. قائمة الدخل، الميزانية، ميزان المراجعة، دفتر الأستاذ، ملخصات وتفاصيل الأعمار، تقارير الضريبة والتوقعات، كل منها قابل للطباعة PDF. وقد يعرض المجلد تقريرًا يخص نظامًا فرعيًا لا يملكه ميزان بعد؛ يُعلَّم بصراحة بدل ملئه بأرقام مخترعة. التقرير لا يخترع شيئًا أبدًا: هو نفس القيود والمستندات مجمعة لسؤال.',
                 'fields' => [
                     ['قائمة الدخل', 'الإيرادات ناقص المصروفات لفترة. تجيب: هل ربح العمل ومن ماذا. تذكّر أنها بالاستحقاق: الفواتير تُحسب عند الإصدار لا عند الدفع.'],
                     ['الميزانية', 'ما تملكه الشركة وما عليها وقيمتها في لحظة. الأصول يجب أن تساوي الخصوم زائد رأس المال؛ إن لم تتساوَ فثمة خطأ بنيوي.'],

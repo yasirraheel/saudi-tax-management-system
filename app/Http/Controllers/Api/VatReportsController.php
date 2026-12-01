@@ -8,34 +8,28 @@ use App\Support\Poster;
 use App\Support\VatCalculator;
 use Illuminate\Http\Request;
 
-/** VAT return (ZATCA 16 boxes) and the 14 reports over JSON. */
+/** VAT return (ZATCA 16 boxes) and the foldered report catalog over JSON. */
 class VatReportsController extends ApiController
 {
-    public const REPORTS = [
-        ['slug' => 'profit-and-loss', 'title' => 'Profit and Loss'],
-        ['slug' => 'balance-sheet', 'title' => 'Balance Sheet'],
-        ['slug' => 'trial-balance', 'title' => 'Trial Balance'],
-        ['slug' => 'general-ledger', 'title' => 'General Ledger'],
-        ['slug' => 'account-transactions', 'title' => 'Account Transactions'],
-        ['slug' => 'vat-reconciliation', 'title' => 'VAT Reconciliation'],
-        ['slug' => 'vat-audit', 'title' => 'VAT Audit Report'],
-        ['slug' => 'receivables-aging', 'title' => 'Receivables Aging'],
-        ['slug' => 'payables-aging', 'title' => 'Payables Aging'],
-        ['slug' => 'sales-by-customer', 'title' => 'Sales by Customer'],
-        ['slug' => 'sales-by-item', 'title' => 'Sales by Item'],
-        ['slug' => 'purchases-by-vendor', 'title' => 'Purchases by Vendor'],
-        ['slug' => 'expenses-by-category', 'title' => 'Expenses by Category'],
-        ['slug' => 'cash-flow', 'title' => 'Cash Flow'],
-    ];
+    public static function reportsList(): array
+    {
+        $list = [];
+        foreach (ReportsController::catalog() as $folder) {
+            foreach ($folder['reports'] as $report) {
+                $list[] = ['slug' => $report['slug'], 'title' => $report['title'], 'folder' => $folder['name'], 'available' => $report['na'] === null];
+            }
+        }
+        return $list;
+    }
 
     public function reports()
     {
-        return response()->json(['data' => self::REPORTS]);
+        return response()->json(['data' => self::reportsList()]);
     }
 
     public function report(Request $request, string $slug)
     {
-        abort_unless(collect(self::REPORTS)->contains('slug', $slug), 404);
+        abort_unless(in_array($slug, ReportsController::liveSlugs(), true), 404);
         $data = (new ReportsController)->apiData($slug, $this->cid($request));
         return response()->json(['data' => $data]);
     }

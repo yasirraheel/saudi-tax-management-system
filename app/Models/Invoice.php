@@ -15,6 +15,7 @@ class Invoice extends Model
     public function tax() { return $this->belongsTo(Tax::class); }
     public function lines() { return $this->hasMany(InvoiceLine::class)->orderBy('sort'); }
     public function payments() { return $this->hasMany(Payment::class)->orderByDesc('date'); }
+    public function allocations() { return $this->hasMany(PaymentAllocation::class); }
     public function creditApplications() { return $this->hasMany(CreditApplication::class); }
 
     public function balanceDue(): float
