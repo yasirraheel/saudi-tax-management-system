@@ -10,7 +10,12 @@
       </div>
 
       @if($accounts->isEmpty())
-      <div class="card" style="text-align:center;padding:38px 20px"><h3 style="margin-top:0">No bank accounts yet</h3><p style="color:var(--muted)">Add your first bank, card or cash account and start importing statements.</p><a class="btn btn-o" href="{{ route('app.banking.create') }}">+ Add account</a></div>
+      <div class="card empty-state">
+        <div class="empty-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 4l9 5.5"/><path d="M4.5 9.5V20h15V9.5"/><path d="M9.5 20v-5.5h5V20"/><path d="M2.5 20h19"/></svg></div>
+        <div class="empty-title">No bank accounts yet</div>
+        <p class="empty-sub">Add your first bank, card or cash account and start importing statements. Categorize or match each line here and the books stay honest.</p>
+        <a class="btn btn-o" href="{{ route('app.banking.create') }}">+ Add account</a>
+      </div>
       @else
       <div class="bank-grid">
         @foreach($accounts as $a)

@@ -685,3 +685,11 @@ input.switch:checked{background:var(--cyan);border-color:var(--cyan)}
 input.switch:checked::after{left:24px}
 .field label.switch-row input.switch:checked ~ .switch-state{background:var(--cyan);color:#053523;border-color:var(--cyan)}
 .field label.switch-row input.switch:checked ~ .switch-state::after{content:attr(data-on)}
+
+/* ---- Empty states (Asif, 2026-12-01): one shared designed empty state, centered icon, title, one line, action ---- */
+.empty-state{display:flex;flex-direction:column;align-items:center;text-align:center;padding:44px 20px}
+.empty-state .empty-ico{width:64px;height:64px;border-radius:50%;background:rgba(0,161,228,.13);color:var(--orange);display:grid;place-items:center;margin-bottom:16px}
+.empty-state .empty-ico svg{width:30px;height:30px}
+.empty-state .empty-title{font-family:'Trebuchet MS',Tahoma,sans-serif;font-size:17.5px;font-weight:800;color:var(--ink);margin:0 0 6px}
+.empty-state .empty-sub{color:var(--muted);font-size:13.5px;line-height:1.6;max-width:430px;margin:0}
+.empty-state .btn{margin-top:18px}
