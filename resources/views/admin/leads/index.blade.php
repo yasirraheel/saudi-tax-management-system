@@ -30,7 +30,7 @@
               @endforeach
             </select>
           </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-o" type="submit">Filter</button><a class="btn btn-line" href="{{ route('admin.leads.index') }}">Reset</a></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-line" href="{{ route('admin.leads.index') }}">Reset</a></div>
         </form>
       </div>
 
@@ -92,7 +92,22 @@
   function showLoading() { if (overlay) overlay.classList.remove('hide'); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hideLoading); else hideLoading();
   var filterForm = document.getElementById('leadFilterForm');
-  if (filterForm) filterForm.addEventListener('submit', showLoading);
+  if (filterForm) {
+    filterForm.addEventListener('submit', showLoading);
+    var searchTimer = null;
+    var submitFilters = function () {
+      showLoading();
+      if (filterForm.requestSubmit) filterForm.requestSubmit(); else filterForm.submit();
+    };
+    var searchInput = filterForm.querySelector('input[name="q"]');
+    if (searchInput) searchInput.addEventListener('input', function () {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(submitFilters, 450);
+    });
+    filterForm.querySelectorAll('select').forEach(function (select) {
+      select.addEventListener('change', submitFilters);
+    });
+  }
   var pager = document.getElementById('leadPager');
   if (pager) pager.addEventListener('click', function (e) { if (e.target.closest('a')) showLoading(); });
 })();
