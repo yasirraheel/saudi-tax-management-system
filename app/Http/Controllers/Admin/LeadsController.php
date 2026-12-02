@@ -66,11 +66,14 @@ class LeadsController extends Controller
         return redirect()->route('admin.leads.index')->with('success', 'Lead updated: ' . $lead->business_name . '.');
     }
 
-    /** Quick pipeline move from the list (status dropdown per row). */
+    /** Quick pipeline move from the list (status dropdown per row, AJAX). */
     public function status(Request $request, Lead $lead)
     {
         $status = (string) $request->input('status', 'new');
         if (! array_key_exists($status, Lead::STATUSES)) {
+            if ($request->expectsJson()) {
+                return response()->json(['ok' => false, 'message' => 'That status is not valid.'], 422);
+            }
             return back()->with('error', 'That status is not valid.');
         }
         $lead->status = $status;
@@ -78,7 +81,22 @@ class LeadsController extends Controller
             $lead->contacted_at = now()->toDateString();
         }
         $lead->save();
-        return back()->with('success', $lead->business_name . ' moved to ' . $lead->statusLabel() . '.');
+        $message = $lead->business_name . ' moved to ' . $lead->statusLabel() . '.';
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok' => true,
+                'message' => $message,
+                'contacted_at' => $lead->contacted_at?->toDateString(),
+                'stats' => [
+                    'total' => Lead::count(),
+                    'new' => Lead::where('status', 'new')->count(),
+                    'contacted' => Lead::whereIn('status', ['contacted', 'replied', 'interested'])->count(),
+                    'replied' => Lead::whereIn('status', ['replied', 'interested'])->count(),
+                    'deals' => Lead::where('status', 'deal_done')->count(),
+                ],
+            ]);
+        }
+        return back()->with('success', $message);
     }
 
     public function destroy(Lead $lead)

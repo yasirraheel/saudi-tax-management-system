@@ -1,15 +1,14 @@
 @extends('layouts.admin')
 @section('title', 'Leads - Mizan Admin')
 @section('content')
-@php($chipMap = ['new' => 'chip-o', 'contacted' => 'chip-n', 'replied' => 'chip-n', 'interested' => 'chip-c', 'deal_done' => 'chip-c', 'not_interested' => 'chip-o', 'invalid' => 'chip-o'])
       <div class="page-head"><div><h2>Leads</h2><p>Saudi businesses scraped from Google Maps. Track who was contacted, who replied, and which deals closed.</p></div><div class="sp"></div><a class="btn btn-o btn-sm" href="{{ route('admin.leads.create') }}">+ Add lead</a></div>
 
       <div class="kpis">
-        <div class="kpi"><div class="lbl">Total leads</div><div class="val num">{{ $stats['total'] }}</div><div class="sub">In the pipeline</div></div>
-        <div class="kpi"><div class="lbl">New</div><div class="val num">{{ $stats['new'] }}</div><div class="sub">Not contacted yet</div></div>
-        <div class="kpi"><div class="lbl">Contacted</div><div class="val num">{{ $stats['contacted'] }}</div><div class="sub">Message sent</div></div>
-        <div class="kpi"><div class="lbl">Replied</div><div class="val num">{{ $stats['replied'] }}</div><div class="sub">They answered</div></div>
-        <div class="kpi"><div class="lbl">Deals done</div><div class="val num">{{ $stats['deals'] }}</div><div class="sub">Closed and won</div></div>
+        <div class="kpi"><div class="lbl">Total leads</div><div class="val num" id="kpi-total">{{ $stats['total'] }}</div><div class="sub">In the pipeline</div></div>
+        <div class="kpi"><div class="lbl">New</div><div class="val num" id="kpi-new">{{ $stats['new'] }}</div><div class="sub">Not contacted yet</div></div>
+        <div class="kpi"><div class="lbl">Contacted</div><div class="val num" id="kpi-contacted">{{ $stats['contacted'] }}</div><div class="sub">Message sent</div></div>
+        <div class="kpi"><div class="lbl">Replied</div><div class="val num" id="kpi-replied">{{ $stats['replied'] }}</div><div class="sub">They answered</div></div>
+        <div class="kpi"><div class="lbl">Deals done</div><div class="val num" id="kpi-deals">{{ $stats['deals'] }}</div><div class="sub">Closed and won</div></div>
       </div>
 
       <div class="card" style="margin-bottom:14px">
@@ -44,18 +43,17 @@
           <td><span class="num">{{ $lead->phone }}</span>@if($lead->whatsappUrl())<br><a href="{{ $lead->whatsappUrl() }}" target="_blank" rel="noopener">WhatsApp</a>@endif @if($lead->email)<br><a href="mailto:{{ $lead->email }}">{{ $lead->email }}</a>@endif @if($lead->website)<br><a href="{{ $lead->website }}" target="_blank" rel="noopener">Website</a>@endif</td>
           <td class="num">{{ $lead->rating ? number_format($lead->rating, 1) : '-' }}@if($lead->reviews_count) <span style="color:var(--muted)">({{ $lead->reviews_count }})</span>@endif</td>
           <td>
-            <form method="POST" action="{{ route('admin.leads.status', $lead) }}" style="display:flex;gap:8px;align-items:center">
+            <form method="POST" action="{{ route('admin.leads.status', $lead) }}" class="lead-status-form">
               @csrf
               @method('PUT')
-              <span class="chip {{ $chipMap[$lead->status] ?? 'chip-c' }}">{{ $lead->statusLabel() }}</span>
-              <select class="input" name="status" onchange="this.form.submit()" style="max-width:150px">
+              <select class="input" name="status" style="max-width:170px">
                 @foreach($statuses as $key => $label)
                 <option value="{{ $key }}" @selected($lead->status === $key)>{{ $label }}</option>
                 @endforeach
               </select>
             </form>
           </td>
-          <td>{{ $lead->contacted_at?->toDateString() ?: '-' }}</td>
+          <td class="js-contacted">{{ $lead->contacted_at?->toDateString() ?: '-' }}</td>
           <td>{{ $lead->follow_up_at?->toDateString() ?: '-' }}</td>
           <td style="white-space:nowrap">
             <a class="act-btn" href="{{ route('admin.leads.edit', $lead) }}">Edit</a>
@@ -66,6 +64,61 @@
         <tr><td colspan="8" style="text-align:center;color:var(--muted)">No leads match. Add one manually or adjust the filters.</td></tr>
         @endforelse
       </table></div></div>
-      <div style="margin-top:12px">{{ $leads->links() }}</div>
+      @if($leads->lastPage() > 1)
+      <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        @if($leads->previousPageUrl())
+        <a class="btn btn-line btn-sm" href="{{ $leads->previousPageUrl() }}">Previous</a>
+        @else
+        <span class="btn btn-line btn-sm" style="opacity:.45;pointer-events:none">Previous</span>
+        @endif
+        <span style="color:var(--muted)">Page {{ $leads->currentPage() }} of {{ $leads->lastPage() }} · Showing {{ $leads->firstItem() }} to {{ $leads->lastItem() }} of {{ $leads->total() }} results</span>
+        @if($leads->nextPageUrl())
+        <a class="btn btn-line btn-sm" href="{{ $leads->nextPageUrl() }}">Next</a>
+        @else
+        <span class="btn btn-line btn-sm" style="opacity:.45;pointer-events:none">Next</span>
+        @endif
+      </div>
+      @endif
+
+<style>@keyframes leadspin{to{transform:rotate(360deg)}}</style>
+<script>
+document.querySelectorAll('.lead-status-form').forEach(function (form) {
+  var sel = form.querySelector('select[name="status"]');
+  var prev = sel.value;
+  sel.addEventListener('change', function () {
+    if (sel.value === prev) return;
+    var wrap = sel.closest('.cs-wrap');
+    var btn = wrap ? wrap.querySelector('.cs-btn') : null;
+    var spin = document.createElement('span');
+    spin.style.cssText = 'display:inline-block;width:14px;height:14px;margin-left:8px;vertical-align:-2px;border:2px solid var(--line);border-top-color:var(--orange);border-radius:50%;animation:leadspin .7s linear infinite';
+    if (btn) { btn.style.pointerEvents = 'none'; btn.style.opacity = '.65'; btn.appendChild(spin); }
+    var fd = new FormData(form);
+    sel.disabled = true;
+    fetch(form.action, { method: 'POST', body: fd, headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (!data.ok) throw new Error('failed');
+        prev = sel.value;
+        var row = form.closest('tr');
+        var cell = row ? row.querySelector('.js-contacted') : null;
+        if (cell && data.contacted_at) cell.textContent = data.contacted_at;
+        if (data.stats) {
+          var map = { total: 'kpi-total', new: 'kpi-new', contacted: 'kpi-contacted', replied: 'kpi-replied', deals: 'kpi-deals' };
+          Object.keys(map).forEach(function (k) { var el = document.getElementById(map[k]); if (el) el.textContent = data.stats[k]; });
+        }
+        showFlash('success', null, data.message);
+      })
+      .catch(function () {
+        sel.value = prev;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        showFlash('error', null, 'The status could not be updated. Please try again.');
+      })
+      .finally(function () {
+        sel.disabled = false;
+        if (btn) { btn.style.pointerEvents = ''; btn.style.opacity = ''; spin.remove(); }
+      });
+  });
+});
+</script>
 
 @endsection
