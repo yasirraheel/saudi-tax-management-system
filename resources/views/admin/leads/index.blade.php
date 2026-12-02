@@ -34,8 +34,9 @@
         </form>
       </div>
 
-      <div class="card" style="position:relative"><div class="lead-loading" id="leadLoading"><span class="lead-spin"></span><span>Loading leads...</span></div><div class="tbl-wrap"><table class="data">
-        <tr><th>Business</th><th>City</th><th>Phone / WhatsApp</th><th>Rating</th><th>Status</th><th>Contacted</th><th>Follow up</th><th>Actions</th></tr>
+      <div class="card lead-noreveal" style="position:relative"><div class="lead-loading" id="leadLoading"><span class="lead-spin"></span><span>Loading leads...</span></div><div class="tbl-wrap"><table class="data lead-table">
+        <colgroup><col style="width:16%"><col style="width:8%"><col style="width:14%"><col style="width:6%"><col style="width:14%"><col style="width:10%"><col style="width:9%"><col style="width:23%"></colgroup>
+        <tr><th>Business</th><th>City</th><th>PH / WhatsApp</th><th>Rating</th><th>Status</th><th>Contacted</th><th>Follow up</th><th>Actions</th></tr>
         @forelse($leads as $lead)
         <tr>
           <td><b>{{ $lead->business_name }}</b>@if($lead->category)<br><span style="color:var(--muted)">{{ $lead->category }}</span>@endif</td>
@@ -46,7 +47,7 @@
             <form method="POST" action="{{ route('admin.leads.status', $lead) }}" class="lead-status-form">
               @csrf
               @method('PUT')
-              <select class="input" name="status" style="max-width:170px">
+              <select class="input" name="status" style="width:100%">
                 @foreach($statuses as $key => $label)
                 <option value="{{ $key }}" @selected($lead->status === $key)>{{ $label }}</option>
                 @endforeach
@@ -84,7 +85,12 @@
 <style>@keyframes leadspin{to{transform:rotate(360deg)}}
 .lead-loading{position:absolute;inset:0;z-index:5;display:flex;gap:10px;align-items:center;justify-content:center;background:color-mix(in srgb, var(--surface) 84%, transparent);color:var(--ink);font-weight:600;border-radius:inherit}
 .lead-spin{display:inline-block;width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--orange);border-radius:50%;animation:leadspin .7s linear infinite}
-.lead-loading.hide{display:none}</style>
+.lead-loading.hide{display:none}
+.lead-noreveal{opacity:1 !important;transform:none !important;transition:none !important}
+table.data.lead-table{table-layout:fixed}
+table.data.lead-table th{color:var(--ink);font-weight:700;letter-spacing:.03em;white-space:nowrap}
+table.data.lead-table td{overflow-wrap:break-word;vertical-align:top}
+table.data.lead-table td:nth-child(2),table.data.lead-table td:nth-child(6),table.data.lead-table td:nth-child(7){white-space:nowrap}</style>
 <script>
 (function () {
   var overlay = document.getElementById('leadLoading');
