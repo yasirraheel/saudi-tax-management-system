@@ -74,8 +74,8 @@ fun VatScreen(vm: MizanViewModel) {
         Text("ZATCA boxes are computed live from the period documents.", color = c.inkSoft, fontSize = 12.sp)
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Column(Modifier.weight(1f)) { MizanTextField(start, { start = it }, "Period start") }
-            Column(Modifier.weight(1f)) { MizanTextField(end, { end = it }, "Period end") }
+            Column(Modifier.weight(1f)) { MizanDateField(start, { start = it }, "Period start") }
+            Column(Modifier.weight(1f)) { MizanDateField(end, { end = it }, "Period end") }
         }
         Spacer(Modifier.height(8.dp))
         MizanButton("Compute boxes", { scope.launch { load() } }, Modifier.fillMaxWidth(), loading = loading)

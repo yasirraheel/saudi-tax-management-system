@@ -48,6 +48,7 @@ import com.shahabtech.mizan.ui.components.MizanDropdown
 import com.shahabtech.mizan.ui.components.MizanEmptyState
 import com.shahabtech.mizan.ui.components.MizanOutlineButton
 import com.shahabtech.mizan.ui.components.MizanTextField
+import com.shahabtech.mizan.ui.components.MizanDateField
 import com.shahabtech.mizan.ui.components.StatusChip
 import kotlinx.coroutines.launch
 
@@ -217,8 +218,8 @@ fun AdminLeadsScreen(vm: MizanViewModel) {
                         MizanTextField(fServices, { fServices = it }, "Services (comma separated)", multiline = true)
                         MizanTextField(fMaps, { fMaps = it }, "Google Maps URL")
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Column(Modifier.weight(1f)) { MizanTextField(fContacted, { fContacted = it }, "Contacted on (YYYY-MM-DD)") }
-                            Column(Modifier.weight(1f)) { MizanTextField(fFollowUp, { fFollowUp = it }, "Follow up on (YYYY-MM-DD)") }
+                            Column(Modifier.weight(1f)) { MizanDateField(fContacted, { fContacted = it }, "Contacted on") }
+                            Column(Modifier.weight(1f)) { MizanDateField(fFollowUp, { fFollowUp = it }, "Follow up on") }
                         }
                         MizanTextField(fNotes, { fNotes = it }, "Notes", multiline = true)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, alignment = androidx.compose.ui.Alignment.End)) {

@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
@@ -32,6 +33,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -130,6 +137,64 @@ fun MizanTextField(
             cursorColor = c.blue
         )
     )
+}
+
+/** Date field: tap to pick from a calendar, never typed by hand. The value stays ISO yyyy-MM-dd. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MizanDateField(
+    value: String,
+    onChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier
+) {
+    val c = MizanTheme.colors
+    var open by remember { mutableStateOf(false) }
+    val pickerState = rememberDatePickerState()
+    LaunchedEffect(open) {
+        if (open) pickerState.selectedDateMillis = runCatching {
+            java.time.LocalDate.parse(value).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+        }.getOrNull()
+    }
+    Column(modifier = modifier.fillMaxWidth()) {
+        Text(label, fontSize = 11.5.sp, color = c.inkSoft, modifier = Modifier.padding(start = 4.dp, bottom = 3.dp))
+        Box(
+            modifier = Modifier.fillMaxWidth().height(52.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(c.surface)
+                .border(1.dp, if (open) c.blue else c.border, RoundedCornerShape(12.dp))
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = ripple(color = c.blueSoft)
+                ) { open = true }
+                .padding(horizontal = 14.dp),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text(value.ifBlank { "Select date" }, fontSize = 14.5.sp, color = if (value.isBlank()) c.inkSoft else c.ink, maxLines = 1, softWrap = false)
+                Icon(Icons.Filled.DateRange, contentDescription = null, tint = c.blueDark)
+            }
+        }
+    }
+    if (open) {
+        DatePickerDialog(
+            onDismissRequest = { open = false },
+            colors = DatePickerDefaults.colors(containerColor = c.surface),
+            confirmButton = {
+                Row {
+                    if (value.isNotBlank()) TextButton(onClick = { onChange(""); open = false }) { Text("Clear", color = c.magentaDark) }
+                    TextButton(onClick = {
+                        val millis = pickerState.selectedDateMillis
+                        if (millis != null) onChange(java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneOffset.UTC).toLocalDate().toString())
+                        open = false
+                    }) { Text("OK", color = c.blueDark) }
+                }
+            },
+            dismissButton = { TextButton(onClick = { open = false }) { Text("Cancel", color = c.inkSoft) } }
+        ) {
+            DatePicker(state = pickerState, showModeToggle = false)
+        }
+    }
 }
 
 /** Custom dropdown (spinner): palette styled, never the plain native look. */

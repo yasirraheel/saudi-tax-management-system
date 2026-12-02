@@ -51,6 +51,7 @@ import com.shahabtech.mizan.ui.components.MizanConfirmDialog
 import com.shahabtech.mizan.ui.components.MizanDropdown
 import com.shahabtech.mizan.ui.components.MizanOutlineButton
 import com.shahabtech.mizan.ui.components.MizanTextField
+import com.shahabtech.mizan.ui.components.MizanDateField
 import com.shahabtech.mizan.ui.components.StatusChip
 import kotlinx.coroutines.launch
 
@@ -181,7 +182,7 @@ fun RecurringFormScreen(vm: MizanViewModel, onDone: () -> Unit) {
             Column(Modifier.weight(1f)) { MizanTextField(every, { every = it }, "Every", numeric = true) }
             Column(Modifier.weight(1f)) { MizanDropdown("Unit", units[unitIdx], units, { unitIdx = it }) }
         }
-        MizanTextField(startsOn, { startsOn = it }, "Start date (YYYY-MM-DD)")
+        MizanDateField(startsOn, { startsOn = it }, "Start date")
         MizanTextField(limit, { limit = it }, "Run limit (optional)", numeric = true)
         MizanButton("Save profile", {
             busy = true

@@ -47,6 +47,7 @@ import com.shahabtech.mizan.ui.components.MizanCard
 import com.shahabtech.mizan.ui.components.MizanDropdown
 import com.shahabtech.mizan.ui.components.MizanEmptyState
 import com.shahabtech.mizan.ui.components.MizanTextField
+import com.shahabtech.mizan.ui.components.MizanDateField
 import com.shahabtech.mizan.ui.components.StatusChip
 import kotlinx.coroutines.launch
 
@@ -182,7 +183,7 @@ fun LogTimeScreen(vm: MizanViewModel, onDone: () -> Unit) {
     val tasks = project?.tasks ?: emptyList()
     Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("Log time", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = c.ink)
-        MizanTextField(date, { date = it }, "Date (YYYY-MM-DD)")
+        MizanDateField(date, { date = it }, "Date")
         MizanDropdown("Project", project?.name ?: "Select a project", projects.map { it.name ?: "" }, { projectIdx = it; taskIdx = 0 })
         MizanDropdown("Task", if (taskIdx == 0) "No task" else tasks.getOrNull(taskIdx - 1)?.name ?: "No task", listOf("No task") + tasks.map { it.name ?: "" }, { taskIdx = it })
         MizanTextField(time, { time = it }, "Time spent (HH:MM)")

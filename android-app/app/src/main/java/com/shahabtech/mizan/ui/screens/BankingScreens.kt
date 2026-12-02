@@ -50,6 +50,7 @@ import com.shahabtech.mizan.ui.components.MizanConfirmDialog
 import com.shahabtech.mizan.ui.components.MizanDropdown
 import com.shahabtech.mizan.ui.components.MizanOutlineButton
 import com.shahabtech.mizan.ui.components.MizanTextField
+import com.shahabtech.mizan.ui.components.MizanDateField
 import com.shahabtech.mizan.ui.components.StatusChip
 import kotlinx.coroutines.launch
 
@@ -142,7 +143,7 @@ fun BankTxnsScreen(vm: MizanViewModel, accountId: Int) {
                 MizanTextField(desc, { desc = it }, "Description")
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(1f)) { MizanTextField(amount, { amount = it }, "Amount", numeric = true) }
-                    Column(Modifier.weight(1f)) { MizanTextField(date, { date = it }, "Date") }
+                    Column(Modifier.weight(1f)) { MizanDateField(date, { date = it }, "Date") }
                 }
                 MizanButton("Add line", {
                     scope.launch {

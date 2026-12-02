@@ -50,6 +50,7 @@ import androidx.compose.ui.Alignment
 import com.shahabtech.mizan.ui.components.MizanDropdown
 import com.shahabtech.mizan.ui.components.MizanOutlineButton
 import com.shahabtech.mizan.ui.components.MizanTextField
+import com.shahabtech.mizan.ui.components.MizanDateField
 import kotlinx.coroutines.launch
 
 @Composable
@@ -152,7 +153,7 @@ fun JournalsScreen(vm: MizanViewModel) {
         MizanCard {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("New manual journal", fontWeight = FontWeight.SemiBold, color = c.ink)
-                MizanTextField(date, { date = it }, "Date (YYYY-MM-DD)")
+                MizanDateField(date, { date = it }, "Date")
                 MizanTextField(description, { description = it }, "Description")
                 lines.forEachIndexed { idx, line ->
                     MizanDropdown("Account", chart.getOrNull(line.first)?.name ?: "", chart.map { it.name ?: "" }, { sel -> lines[idx] = sel to line.second })

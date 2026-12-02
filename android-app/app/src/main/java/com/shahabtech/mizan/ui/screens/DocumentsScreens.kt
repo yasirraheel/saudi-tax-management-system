@@ -58,6 +58,7 @@ import com.shahabtech.mizan.ui.components.MizanCard
 import com.shahabtech.mizan.ui.components.MizanConfirmDialog
 import com.shahabtech.mizan.ui.components.MizanDropdown
 import com.shahabtech.mizan.ui.components.MizanTextField
+import com.shahabtech.mizan.ui.components.MizanDateField
 import com.shahabtech.mizan.ui.components.StatusChip
 import kotlinx.coroutines.launch
 
@@ -262,7 +263,7 @@ fun DocDetailScreen(
                     MizanTextField(payAmount, { payAmount = it }, "Amount (max ${money(d.balanceDue ?: 0.0)})", numeric = true)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Box(Modifier.weight(1f)) { MizanDropdown("Mode", payModes[payModeIdx], payModes, { payModeIdx = it }) }
-                        Box(Modifier.weight(1f)) { MizanTextField(payDate, { payDate = it }, "Date") }
+                        Box(Modifier.weight(1f)) { MizanDateField(payDate, { payDate = it }, "Date") }
                     }
                     MizanDropdown("Bank account", if (bankIdx == 0) "None" else bankAccounts.getOrNull(bankIdx - 1)?.bankName ?: "None", listOf("None") + bankAccounts.map { it.bankName ?: "" }, { bankIdx = it })
                     MizanButton("Save payment", {
@@ -509,9 +510,9 @@ fun DocFormScreen(vm: MizanViewModel, kind: String, number: String?, onDone: () 
         Text(if (number == null) "New ${cfg.title.dropLast(1)}" else "Edit $number", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = c.ink)
         MizanDropdown(cfg.partyLabel, contacts.getOrNull(contactIdx)?.name ?: "", contacts.map { it.name ?: "" }, { contactIdx = it })
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.weight(1f)) { MizanTextField(date, { date = it }, "Date (YYYY-MM-DD)") }
+            Box(Modifier.weight(1f)) { MizanDateField(date, { date = it }, "Date") }
             if (cfg.hasDueDate) {
-                Box(Modifier.weight(1f)) { MizanTextField(dueDate, { dueDate = it }, "Due date") }
+                Box(Modifier.weight(1f)) { MizanDateField(dueDate, { dueDate = it }, "Due date") }
             }
         }
         MizanDropdown("Tax mode", if (taxModeIdx == 1) "Tax Inclusive" else "Tax Exclusive", listOf("Tax Exclusive", "Tax Inclusive"), { taxModeIdx = it })

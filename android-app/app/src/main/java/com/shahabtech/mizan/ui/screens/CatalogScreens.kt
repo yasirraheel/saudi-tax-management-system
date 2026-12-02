@@ -55,6 +55,7 @@ import com.shahabtech.mizan.ui.components.MizanConfirmDialog
 import com.shahabtech.mizan.ui.components.MizanDropdown
 import com.shahabtech.mizan.ui.components.MizanOutlineButton
 import com.shahabtech.mizan.ui.components.MizanTextField
+import com.shahabtech.mizan.ui.components.MizanDateField
 import com.shahabtech.mizan.ui.components.StatusChip
 import kotlinx.coroutines.launch
 
@@ -417,7 +418,7 @@ fun ExpenseFormScreen(vm: MizanViewModel, onDone: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("New expense", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = c.ink)
         MizanTextField(paidTo, { paidTo = it }, "Paid to")
-        MizanTextField(date, { date = it }, "Date (YYYY-MM-DD)")
+        MizanDateField(date, { date = it }, "Date")
         MizanDropdown("Category", category, categories, { category = categories[it] })
         MizanTextField(gross, { gross = it }, "Amount (incl. VAT)", numeric = true)
         MizanDropdown("Tax", if (taxIdx == 0) "No tax" else taxes.getOrNull(taxIdx - 1)?.name ?: "", listOf("No tax") + taxes.map { "${it.name} (${it.rate}%)" }, { taxIdx = it })
