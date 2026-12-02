@@ -1,5 +1,6 @@
 package com.shahabtech.mizan.ui.admin
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -52,7 +53,7 @@ import com.shahabtech.mizan.ui.components.StatusChip
 import kotlinx.coroutines.launch
 
 @Composable
-fun AdminDashboardScreen(vm: MizanViewModel) {
+fun AdminDashboardScreen(vm: MizanViewModel, onOpenTenants: () -> Unit) {
     val c = MizanTheme.colors
     var data by remember { mutableStateOf<JsonObject?>(null) }
     LaunchedEffect(Unit) {
@@ -76,7 +77,7 @@ fun AdminDashboardScreen(vm: MizanViewModel) {
         val tenants = d.getAsJsonArray("tenants") ?: JsonArray()
         LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
             items(tenants.map { it.asJsonObject }) { t ->
-                MizanCard {
+                MizanCard(modifier = Modifier.clickable { onOpenTenants() }) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Column(Modifier.weight(1f)) {
                             Text(t.str("company"), fontWeight = FontWeight.Bold, color = c.ink)

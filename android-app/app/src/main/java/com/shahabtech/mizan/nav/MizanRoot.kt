@@ -743,7 +743,7 @@ private fun AdminShell(vm: MizanViewModel) {
         onSignOut = { vm.logout {} }
     ) {
         NavHost(nav, startDestination = "admin/dashboard") {
-            composable("admin/dashboard") { AdminDashboardScreen(vm) }
+            composable("admin/dashboard") { AdminDashboardScreen(vm) { goTop("admin/tenants") } }
             composable("admin/tenants") { AdminTenantsScreen(vm) }
             composable("admin/users") { AdminUsersScreen(vm) }
             composable("admin/plans") { AdminPlansScreen(vm) }
