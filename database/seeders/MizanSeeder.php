@@ -35,6 +35,7 @@ class MizanSeeder extends Seeder
 
         Admin::create(['name' => 'Platform Admin', 'email' => 'admin@mizan.sa', 'password' => Hash::make('password')]);
         User::create(['name' => 'Ahmed Al Noor', 'email' => 'ahmed@alnoor.sa', 'password' => Hash::make('password'), 'company_id' => $alNoor->id, 'role' => 'Owner', 'email_verified_at' => now()]);
+        User::create(['name' => 'Mizan User', 'email' => 'user@mizan.sa', 'password' => Hash::make('password'), 'company_id' => $alNoor->id, 'role' => 'Owner', 'email_verified_at' => now()]);
         User::create(['name' => 'Fatima Zahra', 'email' => 'fatima@alnoor.sa', 'password' => Hash::make('password'), 'company_id' => $alNoor->id, 'role' => 'Accountant', 'email_verified_at' => now()]);
         User::create(['name' => 'Sara Khan', 'email' => 'sara@jeddahfoods.sa', 'password' => Hash::make('password'), 'company_id' => $jeddah->id, 'role' => 'Owner', 'email_verified_at' => now()]);
 

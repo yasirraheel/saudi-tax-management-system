@@ -26,10 +26,10 @@
 
 <div class="flash-stack" id="flashStack" aria-live="polite"></div>
 @if(session('success'))
-<script>window.addEventListener('DOMContentLoaded',function(){ showFlash('success', @json(session('success'))); });</script>
+<script>window.addEventListener('DOMContentLoaded',function(){ showFlash('success', null, @json(session('success'))); });</script>
 @endif
 @if(session('error'))
-<script>window.addEventListener('DOMContentLoaded',function(){ showFlash('error', @json(session('error'))); });</script>
+<script>window.addEventListener('DOMContentLoaded',function(){ showFlash('error', null, @json(session('error'))); });</script>
 @endif
 @include('partials.confirm-dialog')
 <script src="{{ asset('js/app.js') }}"></script>
