@@ -284,6 +284,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/tenants', [AdminTenantsController::class, 'index'])->name('tenants.index');
     Route::get('/tenants/create', [AdminTenantsController::class, 'create'])->name('tenants.create');
     Route::post('/tenants', [AdminTenantsController::class, 'store'])->name('tenants.store');
+    Route::get('/leads', [\App\Http\Controllers\Admin\LeadsController::class, 'index'])->name('leads.index');
+    Route::get('/leads/create', [\App\Http\Controllers\Admin\LeadsController::class, 'create'])->name('leads.create');
+    Route::post('/leads', [\App\Http\Controllers\Admin\LeadsController::class, 'store'])->name('leads.store');
+    Route::get('/leads/{lead}/edit', [\App\Http\Controllers\Admin\LeadsController::class, 'edit'])->name('leads.edit');
+    Route::put('/leads/{lead}', [\App\Http\Controllers\Admin\LeadsController::class, 'update'])->name('leads.update');
+    Route::put('/leads/{lead}/status', [\App\Http\Controllers\Admin\LeadsController::class, 'status'])->name('leads.status');
+    Route::delete('/leads/{lead}', [\App\Http\Controllers\Admin\LeadsController::class, 'destroy'])->name('leads.destroy');
     Route::get('/users', [AdminUsersController::class, 'index'])->name('users.index');
     Route::get('/users/{id}/edit', [AdminUsersController::class, 'edit'])->name('users.edit');
     Route::put('/users/{id}', [AdminUsersController::class, 'update'])->name('users.update');
