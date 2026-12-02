@@ -13,21 +13,24 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',func
 (function(){ var m='light'; try{ m = localStorage.getItem('mizan8-theme') || 'light'; }catch(e){} applyTheme(m); })();
 
 
-/* flash messages: the body is ALWAYS the real message passed by the
-   server for that exact action. There is no preset body text, so a
-   login error can never show invoice wording (or the other way round). */
+/* flash messages: the toast shows the REAL message passed by the server
+   for that exact action, and nothing else. There is no preset title or
+   body: a login can never be labelled "Saved successfully", and no
+   invented wording can appear under a real message. The per-type titles
+   below are neutral fallbacks used only when no message is passed. */
 var FLASH_DATA={
-  success:{t:"Saved successfully",m:"",icon:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'},
+  success:{t:"Done",m:"",icon:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'},
   error:{t:"Something went wrong",m:"",icon:'<path d="M6 6l12 12M18 6L6 18"/>'},
   warning:{t:"Please check",m:"",icon:'<path d="M12 5v9M12 18.5h.01"/>'},
   info:{t:"For your information",m:"",icon:'<path d="M12 11v6M12 6.5h.01"/>'}
 };
 function showFlash(type,title,msg){
   var d=FLASH_DATA[type]||FLASH_DATA.info;
-  var body=msg||d.m;
+  var head=title||msg||d.t;
+  var body=(title&&msg)?msg:'';
   var el=document.createElement('div');
   el.className='flash '+type;
-  el.innerHTML='<span class="fi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">'+d.icon+'</svg></span><span style="flex:1"><b>'+(title||d.t)+'</b>'+(body?'<p>'+body+'</p>':'')+'</span><button class="fx" aria-label="Dismiss">✕</button>';
+  el.innerHTML='<span class="fi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">'+d.icon+'</svg></span><span style="flex:1"><b>'+head+'</b>'+(body?'<p>'+body+'</p>':'')+'</span><button class="fx" aria-label="Dismiss">✕</button>';
   document.getElementById('flashStack').appendChild(el);
   var kill=function(){ el.classList.add('hide'); setTimeout(function(){ el.remove(); },320); };
   el.querySelector('.fx').addEventListener('click',kill);
@@ -130,7 +133,7 @@ aexp_t:"تم إنشاء مسودة مصروف",aexp_m:"أرفق الإيصال �
 };
 var FLASH_EN=FLASH_DATA;
 var FLASH_AR={
-  success:{t:"تم الحفظ بنجاح",m:"",icon:FLASH_EN.success.icon},
+  success:{t:"تم",m:"",icon:FLASH_EN.success.icon},
   error:{t:"حدث خطأ ما",m:"",icon:FLASH_EN.error.icon},
   warning:{t:"يرجى التحقق",m:"",icon:FLASH_EN.warning.icon},
   info:{t:"للعلم",m:"",icon:FLASH_EN.info.icon}
@@ -151,11 +154,6 @@ function setLang(l){
 }
 document.querySelectorAll('[data-lang]').forEach(function(b){ b.addEventListener('click',function(){ setLang(b.getAttribute('data-lang')); }); });
 document.querySelectorAll('[data-theme-toggle]').forEach(function(b){ b.addEventListener('click',function(){ var order=['light','dark','auto']; applyTheme(order[(order.indexOf(themeMode)+1)%3]); }); });
-var _showFlash=showFlash;
-showFlash=function(type,title,msg){
-  if(curLang==='ar'&&title==='Welcome back, Ahmed'){ title=I18N_AR.fw_t; msg=I18N_AR.fw_m; }
-  return _showFlash(type,title,msg);
-};
 var savedLang='en'; try{ savedLang=localStorage.getItem('mizan-lang')||'en'; }catch(e){}
 setLang(savedLang==='ar'?'ar':'en');
 
