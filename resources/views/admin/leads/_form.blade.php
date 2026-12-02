@@ -20,6 +20,8 @@
   <div class="field"><label>Google Maps URL</label><input class="input" type="text" name="maps_url" value="{{ old('maps_url', $lead?->maps_url) }}"></div>
 </div>
 <div class="field"><label>Address</label><input class="input" type="text" name="address" value="{{ old('address', $lead?->address) }}"></div>
+<div class="field"><label>Description</label><textarea class="input" name="description" rows="3" placeholder="What this business does">{{ old('description', $lead?->description) }}</textarea></div>
+<div class="field"><label>Services</label><textarea class="input" name="services" rows="2" placeholder="Services they offer, separated by commas">{{ old('services', $lead?->services) }}</textarea></div>
 <div class="grid3">
   <div class="field"><label>Rating</label><input class="input" type="number" name="rating" step="0.1" min="0" max="5" value="{{ old('rating', $lead?->rating) }}"></div>
   <div class="field"><label>Reviews count</label><input class="input" type="number" name="reviews_count" min="0" value="{{ old('reviews_count', $lead?->reviews_count) }}"></div>

@@ -94,6 +94,7 @@ import com.shahabtech.mizan.data.MizanViewModel
 import com.shahabtech.mizan.theme.MizanTheme
 import com.shahabtech.mizan.ui.admin.AdminContentScreen
 import com.shahabtech.mizan.ui.admin.AdminDashboardScreen
+import com.shahabtech.mizan.ui.admin.AdminLeadsScreen
 import com.shahabtech.mizan.ui.admin.AdminPlansScreen
 import com.shahabtech.mizan.ui.admin.AdminTenantsScreen
 import com.shahabtech.mizan.ui.admin.AdminUsersScreen
@@ -702,7 +703,8 @@ private fun AdminShell(vm: MizanViewModel) {
         "Manage" to listOf(
             DrawerEntry("admin/tenants", stringResource(R.string.tenants), Icons.Filled.Business),
             DrawerEntry("admin/users", stringResource(R.string.users), Icons.Filled.People),
-            DrawerEntry("admin/plans", stringResource(R.string.plans), Icons.Filled.Wallet)
+            DrawerEntry("admin/plans", stringResource(R.string.plans), Icons.Filled.Wallet),
+            DrawerEntry("admin/leads", stringResource(R.string.leads), Icons.Filled.Contacts)
         ),
         "Platform" to listOf(
             DrawerEntry("admin/content", stringResource(R.string.content), Icons.Filled.Settings),
@@ -715,6 +717,7 @@ private fun AdminShell(vm: MizanViewModel) {
         "admin/tenants" -> stringResource(R.string.tenants)
         "admin/users" -> stringResource(R.string.users)
         "admin/plans" -> stringResource(R.string.plans)
+        "admin/leads" -> stringResource(R.string.leads)
         "admin/content" -> stringResource(R.string.content)
         "appearance" -> stringResource(R.string.appearance)
         else -> stringResource(R.string.app_name)
@@ -744,6 +747,7 @@ private fun AdminShell(vm: MizanViewModel) {
             composable("admin/tenants") { AdminTenantsScreen(vm) }
             composable("admin/users") { AdminUsersScreen(vm) }
             composable("admin/plans") { AdminPlansScreen(vm) }
+            composable("admin/leads") { AdminLeadsScreen(vm) }
             composable("admin/content") { AdminContentScreen(vm) }
             composable("appearance") { AppearanceScreen(vm) }
         }

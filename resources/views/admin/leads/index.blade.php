@@ -12,7 +12,7 @@
       </div>
 
       <div class="card" style="margin-bottom:14px">
-        <form method="GET" action="{{ route('admin.leads.index') }}" class="grid3" style="align-items:end">
+        <form method="GET" action="{{ route('admin.leads.index') }}" class="grid3" style="align-items:end" id="leadFilterForm">
           <div class="field"><label>Search</label><input class="input" type="text" name="q" value="{{ $filters['q'] }}" placeholder="Business, phone or category"></div>
           <div class="field"><label>Status</label>
             <select class="input" name="status">
@@ -34,7 +34,7 @@
         </form>
       </div>
 
-      <div class="card"><div class="tbl-wrap"><table class="data">
+      <div class="card" style="position:relative"><div class="lead-loading" id="leadLoading"><span class="lead-spin"></span><span>Loading leads...</span></div><div class="tbl-wrap"><table class="data">
         <tr><th>Business</th><th>City</th><th>Phone / WhatsApp</th><th>Rating</th><th>Status</th><th>Contacted</th><th>Follow up</th><th>Actions</th></tr>
         @forelse($leads as $lead)
         <tr>
@@ -56,6 +56,7 @@
           <td class="js-contacted">{{ $lead->contacted_at?->toDateString() ?: '-' }}</td>
           <td>{{ $lead->follow_up_at?->toDateString() ?: '-' }}</td>
           <td style="white-space:nowrap">
+            <a class="act-btn" href="{{ route('admin.leads.show', $lead) }}">View</a>
             <a class="act-btn" href="{{ route('admin.leads.edit', $lead) }}">Edit</a>
             <form method="POST" action="{{ route('admin.leads.destroy', $lead) }}" style="display:inline" data-confirm="Remove this lead?">@csrf @method('DELETE')<button type="submit" class="act-btn danger">Delete</button></form>
           </td>
@@ -65,7 +66,7 @@
         @endforelse
       </table></div></div>
       @if($leads->lastPage() > 1)
-      <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <div id="leadPager" style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
         @if($leads->previousPageUrl())
         <a class="btn btn-line btn-sm" href="{{ $leads->previousPageUrl() }}">Previous</a>
         @else
@@ -80,8 +81,21 @@
       </div>
       @endif
 
-<style>@keyframes leadspin{to{transform:rotate(360deg)}}</style>
+<style>@keyframes leadspin{to{transform:rotate(360deg)}}
+.lead-loading{position:absolute;inset:0;z-index:5;display:flex;gap:10px;align-items:center;justify-content:center;background:color-mix(in srgb, var(--surface) 84%, transparent);color:var(--ink);font-weight:600;border-radius:inherit}
+.lead-spin{display:inline-block;width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--orange);border-radius:50%;animation:leadspin .7s linear infinite}
+.lead-loading.hide{display:none}</style>
 <script>
+(function () {
+  var overlay = document.getElementById('leadLoading');
+  function hideLoading() { if (overlay) overlay.classList.add('hide'); }
+  function showLoading() { if (overlay) overlay.classList.remove('hide'); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hideLoading); else hideLoading();
+  var filterForm = document.getElementById('leadFilterForm');
+  if (filterForm) filterForm.addEventListener('submit', showLoading);
+  var pager = document.getElementById('leadPager');
+  if (pager) pager.addEventListener('click', function (e) { if (e.target.closest('a')) showLoading(); });
+})();
 document.querySelectorAll('.lead-status-form').forEach(function (form) {
   var sel = form.querySelector('select[name="status"]');
   var prev = sel.value;

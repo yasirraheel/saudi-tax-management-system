@@ -19,6 +19,7 @@ class Lead extends Model
 
     protected $fillable = [
         'business_name', 'category', 'city', 'phone', 'email', 'website', 'address',
+        'description', 'services',
         'rating', 'reviews_count', 'maps_url', 'source', 'status', 'notes',
         'contacted_at', 'follow_up_at',
     ];

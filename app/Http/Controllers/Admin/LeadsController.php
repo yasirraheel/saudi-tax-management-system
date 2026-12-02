@@ -43,6 +43,11 @@ class LeadsController extends Controller
         ]);
     }
 
+    public function show(Lead $lead)
+    {
+        return view('admin.leads.show', ['lead' => $lead, 'statuses' => Lead::STATUSES]);
+    }
+
     public function create()
     {
         return view('admin.leads.create', ['statuses' => Lead::STATUSES]);
@@ -116,6 +121,8 @@ class LeadsController extends Controller
             'email' => ['nullable', 'email', 'max:255'],
             'website' => ['nullable', 'string', 'max:255'],
             'address' => ['nullable', 'string', 'max:500'],
+            'description' => ['nullable', 'string'],
+            'services' => ['nullable', 'string'],
             'rating' => ['nullable', 'numeric', 'min:0', 'max:5'],
             'reviews_count' => ['nullable', 'integer', 'min:0'],
             'maps_url' => ['nullable', 'string', 'max:1000'],

@@ -37,6 +37,7 @@
     <string name="appearance">Appearance</string>
     <string name="language">Language</string>
     <string name="tenants">Tenants</string>
+    <string name="leads">Leads</string>
     <string name="plans">Plans</string>
     <string name="content">Site Content</string>
     <string name="save">Save</string>

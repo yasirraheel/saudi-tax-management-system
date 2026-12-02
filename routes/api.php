@@ -175,6 +175,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/content', [AdminController::class, 'updateContent']);
         Route::get('/settings', [AdminController::class, 'settings']);
         Route::put('/settings', [AdminController::class, 'updateSettings']);
+        Route::get('/leads', [\App\Http\Controllers\Api\AdminLeadsController::class, 'index']);
+        Route::post('/leads', [\App\Http\Controllers\Api\AdminLeadsController::class, 'store']);
+        Route::put('/leads/{id}', [\App\Http\Controllers\Api\AdminLeadsController::class, 'update']);
+        Route::put('/leads/{id}/status', [\App\Http\Controllers\Api\AdminLeadsController::class, 'status']);
+        Route::delete('/leads/{id}', [\App\Http\Controllers\Api\AdminLeadsController::class, 'destroy']);
         Route::get('/mail-settings', [AdminController::class, 'mailSettings']);
         Route::put('/mail-settings', [AdminController::class, 'updateMailSettings']);
         Route::post('/mail-settings/test', [AdminController::class, 'testMail']);

@@ -172,4 +172,9 @@ interface ApiService {
     @PUT("admin/content") suspend fun adminUpdateContent(@Body body: JsonObject): JsonObject
     @GET("admin/settings") suspend fun adminSettings(): ObjectResponse<JsonObject>
     @PUT("admin/settings") suspend fun adminUpdateSettings(@Body body: JsonObject): JsonObject
+    @GET("admin/leads") suspend fun adminLeads(): ObjectResponse<JsonObject>
+    @POST("admin/leads") suspend fun adminCreateLead(@Body body: JsonObject): JsonObject
+    @PUT("admin/leads/{id}") suspend fun adminUpdateLead(@Path("id") id: Int, @Body body: JsonObject): JsonObject
+    @PUT("admin/leads/{id}/status") suspend fun adminLeadStatus(@Path("id") id: Int, @Body body: JsonObject): JsonObject
+    @DELETE("admin/leads/{id}") suspend fun adminDeleteLead(@Path("id") id: Int): JsonObject
 }

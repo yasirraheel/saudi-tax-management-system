@@ -286,6 +286,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::post('/tenants', [AdminTenantsController::class, 'store'])->name('tenants.store');
     Route::get('/leads', [\App\Http\Controllers\Admin\LeadsController::class, 'index'])->name('leads.index');
     Route::get('/leads/create', [\App\Http\Controllers\Admin\LeadsController::class, 'create'])->name('leads.create');
+    Route::get('/leads/{lead}', [\App\Http\Controllers\Admin\LeadsController::class, 'show'])->name('leads.show');
     Route::post('/leads', [\App\Http\Controllers\Admin\LeadsController::class, 'store'])->name('leads.store');
     Route::get('/leads/{lead}/edit', [\App\Http\Controllers\Admin\LeadsController::class, 'edit'])->name('leads.edit');
     Route::put('/leads/{lead}', [\App\Http\Controllers\Admin\LeadsController::class, 'update'])->name('leads.update');
