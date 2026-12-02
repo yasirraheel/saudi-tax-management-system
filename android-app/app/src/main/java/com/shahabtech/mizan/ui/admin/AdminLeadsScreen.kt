@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material3.Text
@@ -61,6 +62,7 @@ fun AdminLeadsScreen(vm: MizanViewModel) {
     var cityFilter by remember { mutableStateOf(0) }
     var page by remember { mutableStateOf(1) }
     var busy by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
 
     // Form state (shared by add and edit)
     var formOpen by remember { mutableStateOf(false) }
@@ -88,6 +90,11 @@ fun AdminLeadsScreen(vm: MizanViewModel) {
             onFailure = { vm.showToast(it.message ?: "Failed.", ok = false) })
     }
     LaunchedEffect(Unit) { reload() }
+    // The add/edit form sits near the top of the list: when it opens from a card
+    // further down, scroll it into view so the user lands on the form itself.
+    LaunchedEffect(formOpen) {
+        if (formOpen) listState.animateScrollToItem(6)
+    }
 
     val p = payload
     if (p == null) { LoadingBox(); return }
@@ -157,7 +164,7 @@ fun AdminLeadsScreen(vm: MizanViewModel) {
         }
     }
 
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize().padding(16.dp), state = listState, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 KpiCard("Total leads", "${stats?.int("total") ?: 0}", Modifier.weight(1f), accent = c.green)
