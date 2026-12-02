@@ -415,9 +415,14 @@ private fun UserShell(vm: MizanViewModel) {
         // No saveState/restoreState here on purpose: with them, routes that share one
         // pattern (docs/{kind}, payments/{type}) kept the first opened arguments, so
         // Purchases opened Sales and Quotes opened Invoices.
+        // launchSingleTop has the same trap: it compares the route PATTERN, so
+        // navigating docs/invoice -> docs/bill was swallowed and the old kind stayed.
+        // popUpTo already prevents duplicates, so only keep singleTop for the
+        // start destination itself; parameterized routes always get a fresh entry.
+        val parameterized = route.startsWith("docs/") || route.startsWith("payments/")
         nav.navigate(route) {
             popUpTo(nav.graph.startDestinationId)
-            launchSingleTop = true
+            launchSingleTop = !parameterized
         }
     }
 
