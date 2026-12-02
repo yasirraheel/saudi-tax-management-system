@@ -75,12 +75,7 @@ fun AdminLeadsScreen(vm: MizanViewModel) {
     var fCategory by remember { mutableStateOf("") }
     var fCity by remember { mutableStateOf("") }
     var fStatus by remember { mutableStateOf(0) }
-    var fRating by remember { mutableStateOf("") }
-    var fReviews by remember { mutableStateOf("") }
     var fAddress by remember { mutableStateOf("") }
-    var fDescription by remember { mutableStateOf("") }
-    var fServices by remember { mutableStateOf("") }
-    var fMaps by remember { mutableStateOf("") }
     var fContacted by remember { mutableStateOf("") }
     var fFollowUp by remember { mutableStateOf("") }
     var fNotes by remember { mutableStateOf("") }
@@ -129,12 +124,7 @@ fun AdminLeadsScreen(vm: MizanViewModel) {
         fCategory = lead?.str("category") ?: ""
         fCity = lead?.str("city") ?: ""
         fStatus = statuses.indexOfFirst { it.first == (lead?.str("status") ?: "new") }.coerceAtLeast(0)
-        fRating = lead?.let { if (it.has("rating") && !it.get("rating").isJsonNull) it.dbl("rating").toString() else "" } ?: ""
-        fReviews = lead?.let { if (it.has("reviews_count") && !it.get("reviews_count").isJsonNull) "${it.int("reviews_count")}" else "" } ?: ""
         fAddress = lead?.str("address") ?: ""
-        fDescription = lead?.str("description") ?: ""
-        fServices = lead?.str("services") ?: ""
-        fMaps = lead?.str("maps_url") ?: ""
         fContacted = lead?.str("contacted_at") ?: ""
         fFollowUp = lead?.str("follow_up_at") ?: ""
         fNotes = lead?.str("notes") ?: ""
@@ -150,9 +140,7 @@ fun AdminLeadsScreen(vm: MizanViewModel) {
                 "email" to fEmail.trim().ifBlank { null }, "website" to fWebsite.trim().ifBlank { null },
                 "category" to fCategory.trim().ifBlank { null }, "city" to fCity.trim().ifBlank { null },
                 "status" to (statuses.getOrNull(fStatus)?.first ?: "new"),
-                "rating" to fRating.toDoubleOrNull(), "reviews_count" to fReviews.toIntOrNull(),
-                "address" to fAddress.trim().ifBlank { null }, "maps_url" to fMaps.trim().ifBlank { null },
-                "description" to fDescription.trim().ifBlank { null }, "services" to fServices.trim().ifBlank { null },
+                "address" to fAddress.trim().ifBlank { null },
                 "source" to "Manual",
                 "contacted_at" to fContacted.trim().ifBlank { null }, "follow_up_at" to fFollowUp.trim().ifBlank { null },
                 "notes" to fNotes.trim().ifBlank { null })
@@ -209,14 +197,7 @@ fun AdminLeadsScreen(vm: MizanViewModel) {
                             Column(Modifier.weight(1f)) { MizanTextField(fCity, { fCity = it }, "City") }
                         }
                         MizanDropdown("Status", statusLabels.getOrNull(fStatus) ?: "", statusLabels, { fStatus = it })
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Column(Modifier.weight(1f)) { MizanTextField(fRating, { fRating = it }, "Rating", numeric = true) }
-                            Column(Modifier.weight(1f)) { MizanTextField(fReviews, { fReviews = it }, "Reviews", numeric = true) }
-                        }
                         MizanTextField(fAddress, { fAddress = it }, "Address")
-                        MizanTextField(fDescription, { fDescription = it }, "Description", multiline = true)
-                        MizanTextField(fServices, { fServices = it }, "Services (comma separated)", multiline = true)
-                        MizanTextField(fMaps, { fMaps = it }, "Google Maps URL")
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Column(Modifier.weight(1f)) { MizanDateField(fContacted, { fContacted = it }, "Contacted on") }
                             Column(Modifier.weight(1f)) { MizanDateField(fFollowUp, { fFollowUp = it }, "Follow up on") }
