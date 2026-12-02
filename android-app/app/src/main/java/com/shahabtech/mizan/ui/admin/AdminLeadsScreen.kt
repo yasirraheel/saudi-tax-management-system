@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,6 +59,7 @@ fun AdminLeadsScreen(vm: MizanViewModel) {
     var query by remember { mutableStateOf("") }
     var statusFilter by remember { mutableStateOf(0) }
     var cityFilter by remember { mutableStateOf(0) }
+    var page by remember { mutableStateOf(1) }
     var busy by remember { mutableStateOf(false) }
 
     // Form state (shared by add and edit)
@@ -103,6 +105,12 @@ fun AdminLeadsScreen(vm: MizanViewModel) {
         val matchC = cityFilter == 0 || l.str("city") == cities.getOrNull(cityFilter - 1)
         matchQ && matchS && matchC
     }
+
+    // Paged list, 20 leads at a time like the web module, never an endless scroll.
+    val pageSize = 20
+    val totalPages = maxOf(1, (filtered.size + pageSize - 1) / pageSize)
+    val currentPage = page.coerceIn(1, totalPages)
+    val paged = filtered.drop((currentPage - 1) * pageSize).take(pageSize)
 
     fun openForm(lead: JsonObject?) {
         editingId = lead?.int("id")
@@ -164,15 +172,15 @@ fun AdminLeadsScreen(vm: MizanViewModel) {
         }
         item { KpiCard("Deals done", "${stats?.int("deals") ?: 0}", Modifier.fillMaxWidth(), accent = c.magenta) }
         item {
-            MizanTextField(query, { query = it }, "Search business, phone or category")
+            MizanTextField(query, { query = it; page = 1 }, "Search business, phone or category")
         }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f)) {
-                    MizanDropdown("Status", if (statusFilter == 0) "All statuses" else statusLabels.getOrNull(statusFilter - 1) ?: "", listOf("All statuses") + statusLabels, { statusFilter = it })
+                    MizanDropdown("Status", if (statusFilter == 0) "All statuses" else statusLabels.getOrNull(statusFilter - 1) ?: "", listOf("All statuses") + statusLabels, { statusFilter = it; page = 1 })
                 }
                 Column(Modifier.weight(1f)) {
-                    MizanDropdown("City", if (cityFilter == 0) "All cities" else cities.getOrNull(cityFilter - 1) ?: "", listOf("All cities") + cities, { cityFilter = it })
+                    MizanDropdown("City", if (cityFilter == 0) "All cities" else cities.getOrNull(cityFilter - 1) ?: "", listOf("All cities") + cities, { cityFilter = it; page = 1 })
                 }
             }
         }
@@ -226,7 +234,7 @@ fun AdminLeadsScreen(vm: MizanViewModel) {
         if (filtered.isEmpty()) {
             item { MizanEmptyState(Icons.Filled.Contacts, "No leads match", "Try a different search or filter, or add a lead.") }
         } else {
-            items(filtered) { lead ->
+            items(paged) { lead ->
                 MizanCard {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -271,6 +279,15 @@ fun AdminLeadsScreen(vm: MizanViewModel) {
                             MizanOutlineButton("Edit", { openForm(lead) }, kind = BtnKind.Primary)
                         }
                     }
+                }
+            }
+        }
+        if (filtered.isNotEmpty() && totalPages > 1) {
+            item {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    MizanOutlineButton("Previous", { if (currentPage > 1) page = currentPage - 1 }, modifier = Modifier.alpha(if (currentPage > 1) 1f else 0.45f), kind = BtnKind.Primary)
+                    Text("Page $currentPage of $totalPages · ${(currentPage - 1) * pageSize + 1} to ${minOf(currentPage * pageSize, filtered.size)} of ${filtered.size}", color = c.inkSoft, fontSize = 12.sp)
+                    MizanOutlineButton("Next", { if (currentPage < totalPages) page = currentPage + 1 }, modifier = Modifier.alpha(if (currentPage < totalPages) 1f else 0.45f), kind = BtnKind.Primary)
                 }
             }
         }
