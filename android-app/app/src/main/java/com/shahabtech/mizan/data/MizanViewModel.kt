@@ -14,6 +14,19 @@ class MizanViewModel(private val app: AppViewModel) : ViewModel() {
     private val _toast = MutableStateFlow<ToastMsg?>(null)
     val toast: StateFlow<ToastMsg?> = _toast
 
+    init {
+        ApiClient.onUnauthorized = { expireSession() }
+    }
+
+    /** A 401 means the saved token is dead: drop it so the root sends the user to sign in. */
+    fun expireSession() {
+        if (session.value.token.isBlank()) return
+        viewModelScope.launch {
+            app.storeRef.clearLogin()
+            _toast.value = ToastMsg("Session expired. Please sign in again.", false)
+        }
+    }
+
     fun api(): ApiService {
         val s = session.value
         return ApiClient.api(s.serverUrl, s.token)

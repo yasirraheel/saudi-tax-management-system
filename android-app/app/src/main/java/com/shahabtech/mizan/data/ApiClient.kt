@@ -18,8 +18,13 @@ object ApiClient {
     @Volatile private var cachedBase: String = ""
     @Volatile private var cachedToken: String = ""
     @Volatile private var service: ApiService? = null
+    @Volatile private var unauthorizedHandledToken: String = ""
+
+    /** Set by the view model: clears the saved session when the server rejects its token. */
+    @Volatile var onUnauthorized: (() -> Unit)? = null
 
     fun api(baseUrl: String, token: String): ApiService {
+        if (token != unauthorizedHandledToken) unauthorizedHandledToken = ""
         if (service != null && baseUrl == cachedBase && token == cachedToken) return service!!
         val client = OkHttpClient.Builder()
             .connectTimeout(30, TimeUnit.SECONDS)
@@ -57,6 +62,10 @@ object ApiClient {
                     else -> "Request failed (${e.code()})."
                 }
             } catch (_: Exception) { "Request failed (${e.code()})." }
+            if (e.code() == 401 && cachedToken.isNotBlank() && unauthorizedHandledToken != cachedToken) {
+                unauthorizedHandledToken = cachedToken
+                onUnauthorized?.invoke()
+            }
             Result.failure(Exception(msg))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Could not reach the server. Check the server URL and your connection."))
