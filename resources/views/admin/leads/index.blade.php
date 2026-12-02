@@ -41,7 +41,7 @@
         <tr>
           <td><b>{{ $lead->business_name }}</b>@if($lead->category)<br><span style="color:var(--muted)">{{ $lead->category }}</span>@endif</td>
           <td>{{ $lead->city ?: '-' }}</td>
-          <td><span class="num">{{ $lead->phone }}</span>@if($lead->whatsappUrl())<br><a href="{{ $lead->whatsappUrl() }}" target="_blank" rel="noopener">WhatsApp</a>@endif</td>
+          <td><span class="num">{{ $lead->phone }}</span>@if($lead->whatsappUrl())<br><a href="{{ $lead->whatsappUrl() }}" target="_blank" rel="noopener">WhatsApp</a>@endif @if($lead->email)<br><a href="mailto:{{ $lead->email }}">{{ $lead->email }}</a>@endif @if($lead->website)<br><a href="{{ $lead->website }}" target="_blank" rel="noopener">Website</a>@endif</td>
           <td class="num">{{ $lead->rating ? number_format($lead->rating, 1) : '-' }}@if($lead->reviews_count) <span style="color:var(--muted)">({{ $lead->reviews_count }})</span>@endif</td>
           <td>
             <form method="POST" action="{{ route('admin.leads.status', $lead) }}" style="display:flex;gap:8px;align-items:center">

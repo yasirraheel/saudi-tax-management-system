@@ -95,6 +95,7 @@ class LeadsController extends Controller
             'category' => ['nullable', 'string', 'max:255'],
             'city' => ['nullable', 'string', 'max:255'],
             'phone' => ['required', 'string', 'max:40'],
+            'email' => ['nullable', 'email', 'max:255'],
             'website' => ['nullable', 'string', 'max:255'],
             'address' => ['nullable', 'string', 'max:500'],
             'rating' => ['nullable', 'numeric', 'min:0', 'max:5'],

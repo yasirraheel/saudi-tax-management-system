@@ -14,8 +14,9 @@
     </select>
   </div>
 </div>
-<div class="grid2">
+<div class="grid3">
   <div class="field"><label>Website</label><input class="input" type="text" name="website" value="{{ old('website', $lead?->website) }}" placeholder="https://"></div>
+  <div class="field"><label>Email</label><input class="input" type="email" name="email" value="{{ old('email', $lead?->email) }}" placeholder="info@company.sa"></div>
   <div class="field"><label>Google Maps URL</label><input class="input" type="text" name="maps_url" value="{{ old('maps_url', $lead?->maps_url) }}"></div>
 </div>
 <div class="field"><label>Address</label><input class="input" type="text" name="address" value="{{ old('address', $lead?->address) }}"></div>
