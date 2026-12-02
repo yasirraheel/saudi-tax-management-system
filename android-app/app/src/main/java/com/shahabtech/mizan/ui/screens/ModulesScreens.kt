@@ -56,7 +56,7 @@ private fun money(v: Double): String = "SAR %,.2f".format(v)
 private fun hhmm(minutes: Int): String = "%d:%02d".format(minutes / 60, minutes % 60)
 
 @Composable
-fun ProjectsScreen(vm: MizanViewModel, onNew: () -> Unit) {
+fun ProjectsScreen(vm: MizanViewModel, onNew: () -> Unit, onEdit: (Int) -> Unit) {
     val c = MizanTheme.colors
     var rows by remember { mutableStateOf<List<ProjectRow>?>(null) }
     LaunchedEffect(Unit) {
@@ -71,7 +71,7 @@ fun ProjectsScreen(vm: MizanViewModel, onNew: () -> Unit) {
             else if (list.isEmpty()) MizanEmptyState(Icons.Filled.Schedule, "No projects yet", "Create a project to start tracking time for a customer job.")
             else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(list) { p ->
-                    MizanCard {
+                    MizanCard(Modifier.clickable { p.id?.let(onEdit) }) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(p.name ?: "", fontWeight = FontWeight.Bold, color = c.ink)
@@ -88,7 +88,7 @@ fun ProjectsScreen(vm: MizanViewModel, onNew: () -> Unit) {
 }
 
 @Composable
-fun ProjectFormScreen(vm: MizanViewModel, onDone: () -> Unit) {
+fun ProjectFormScreen(vm: MizanViewModel, editingId: Int?, onDone: () -> Unit) {
     val c = MizanTheme.colors
     val methods = listOf("Fixed Cost for Project", "Based on Project Hours", "Based on Task Hours", "Based on Staff Hours")
     var name by remember { mutableStateOf("") }
@@ -97,21 +97,37 @@ fun ProjectFormScreen(vm: MizanViewModel, onDone: () -> Unit) {
     var customers by remember { mutableStateOf<List<ContactRow>>(emptyList()) }
     var customerIdx by remember { mutableStateOf(0) }
     var methodIdx by remember { mutableStateOf(0) }
+    var pendingContactId by remember { mutableStateOf<Int?>(null) }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
         ApiClient.call { vm.api().contacts() }.onSuccess { resp ->
             customers = (resp.data ?: emptyList()).filter { it.type == "Customer" || it.type == "Both" }
         }
+        if (editingId != null) {
+            ApiClient.call { vm.api().projects() }.onSuccess { resp ->
+                val row = (resp.data ?: emptyList()).firstOrNull { it.id == editingId } ?: return@onSuccess
+                name = row.name ?: ""
+                code = row.code ?: ""
+                amount = if (row.billingAmount != 0.0) row.billingAmount.toString() else ""
+                methodIdx = methods.indexOf(row.billingMethod ?: "").coerceAtLeast(0)
+                pendingContactId = row.contactId
+            }
+        }
+    }
+    LaunchedEffect(customers, pendingContactId) {
+        val target = pendingContactId ?: return@LaunchedEffect
+        val idx = customers.indexOfFirst { it.id == target }
+        if (idx >= 0) customerIdx = idx
     }
     Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("New project", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = c.ink)
+        Text(if (editingId != null) "Edit project" else "New project", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = c.ink)
         MizanTextField(name, { name = it }, "Project name")
         MizanTextField(code, { code = it }, "Project code")
         MizanDropdown("Customer", customers.getOrNull(customerIdx)?.displayName ?: customers.getOrNull(customerIdx)?.name ?: "Select a customer", customers.map { it.displayName ?: it.name ?: "" }, { customerIdx = it })
         MizanDropdown("Billing method", methods[methodIdx], methods, { methodIdx = it })
         MizanTextField(amount, { amount = it }, if (methodIdx == 0) "Project cost (SAR)" else "Rate per hour (SAR)", numeric = true)
-        MizanButton("Create project", {
+        MizanButton(if (editingId != null) "Save changes" else "Create project", {
             val customer = customers.getOrNull(customerIdx)
             if (name.isBlank() || customer?.id == null) { vm.showToast("Name and customer are required.", ok = false) }
             else {
@@ -119,8 +135,10 @@ fun ProjectFormScreen(vm: MizanViewModel, onDone: () -> Unit) {
                 scope.launch {
                     val body = jsonOf("name" to name, "code" to code, "contact_id" to customer.id,
                         "billing_method" to methods[methodIdx], "billing_amount" to (amount.toDoubleOrNull() ?: 0.0))
-                    ApiClient.call { vm.api().createProject(body) }.fold(
-                        onSuccess = { vm.showToast("Project created."); onDone() },
+                    val result = if (editingId == null) ApiClient.call { vm.api().createProject(body) }
+                    else ApiClient.call { vm.api().updateProject(editingId, body) }
+                    result.fold(
+                        onSuccess = { vm.showToast(if (editingId == null) "Project created." else "Project updated."); onDone() },
                         onFailure = { vm.showToast(it.message ?: "Save failed.", ok = false) })
                     busy = false
                 }
@@ -130,7 +148,7 @@ fun ProjectFormScreen(vm: MizanViewModel, onDone: () -> Unit) {
 }
 
 @Composable
-fun TimesheetsScreen(vm: MizanViewModel, onNew: () -> Unit) {
+fun TimesheetsScreen(vm: MizanViewModel, onNew: () -> Unit, onEdit: (Int) -> Unit) {
     val c = MizanTheme.colors
     var rows by remember { mutableStateOf<List<TimesheetRow>?>(null) }
     LaunchedEffect(Unit) {
@@ -145,7 +163,7 @@ fun TimesheetsScreen(vm: MizanViewModel, onNew: () -> Unit) {
             else if (list.isEmpty()) MizanEmptyState(Icons.Filled.Schedule, "No time logged yet", "Log the first entry with the + button.")
             else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(list) { t ->
-                    MizanCard {
+                    MizanCard(Modifier.clickable { t.id?.let(onEdit) }) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text("${t.project ?: ""} · ${t.task ?: ""}", fontWeight = FontWeight.Bold, color = c.ink)
@@ -165,7 +183,7 @@ fun TimesheetsScreen(vm: MizanViewModel, onNew: () -> Unit) {
 }
 
 @Composable
-fun LogTimeScreen(vm: MizanViewModel, onDone: () -> Unit) {
+fun LogTimeScreen(vm: MizanViewModel, editingId: Int?, onDone: () -> Unit) {
     val c = MizanTheme.colors
     var projects by remember { mutableStateOf<List<ProjectRow>>(emptyList()) }
     var projectIdx by remember { mutableStateOf(0) }
@@ -174,15 +192,37 @@ fun LogTimeScreen(vm: MizanViewModel, onDone: () -> Unit) {
     var time by remember { mutableStateOf("") }
     var notes by remember { mutableStateOf("") }
     var billableIdx by remember { mutableStateOf(0) }
+    var pendingProjectId by remember { mutableStateOf<Int?>(null) }
+    var pendingTaskId by remember { mutableStateOf<Int?>(null) }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
-        ApiClient.call { vm.api().projects() }.onSuccess { projects = (it.data ?: emptyList()).filter { p -> p.status == "Active" } }
+        ApiClient.call { vm.api().projects() }.onSuccess { projects = it.data ?: emptyList() }
+        if (editingId != null) {
+            ApiClient.call { vm.api().timesheets() }.onSuccess { resp ->
+                val row = (resp.data ?: emptyList()).firstOrNull { it.id == editingId } ?: return@onSuccess
+                date = row.date ?: ""
+                time = hhmm(row.minutes)
+                notes = row.notes ?: ""
+                billableIdx = if (row.billable == true) 0 else 1
+                pendingProjectId = row.projectId
+                pendingTaskId = row.taskId
+            }
+        }
     }
     val project = projects.getOrNull(projectIdx)
     val tasks = project?.tasks ?: emptyList()
+    LaunchedEffect(projects, pendingProjectId) {
+        val target = pendingProjectId ?: return@LaunchedEffect
+        val idx = projects.indexOfFirst { it.id == target }
+        if (idx >= 0) projectIdx = idx
+    }
+    LaunchedEffect(tasks, pendingTaskId) {
+        val target = pendingTaskId ?: return@LaunchedEffect
+        taskIdx = tasks.indexOfFirst { it.id == target } + 1
+    }
     Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Log time", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = c.ink)
+        Text(if (editingId != null) "Edit time entry" else "Log time", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = c.ink)
         MizanDateField(date, { date = it }, "Date")
         MizanDropdown("Project", project?.name ?: "Select a project", projects.map { it.name ?: "" }, { projectIdx = it; taskIdx = 0 })
         MizanDropdown("Task", if (taskIdx == 0) "No task" else tasks.getOrNull(taskIdx - 1)?.name ?: "No task", listOf("No task") + tasks.map { it.name ?: "" }, { taskIdx = it })
@@ -199,8 +239,10 @@ fun LogTimeScreen(vm: MizanViewModel, onDone: () -> Unit) {
                     val body = jsonOf("date" to date, "project_id" to project.id,
                         "task_id" to if (taskIdx == 0) null else tasks.getOrNull(taskIdx - 1)?.id,
                         "minutes" to minutes, "billable" to (billableIdx == 0), "notes" to notes)
-                    ApiClient.call { vm.api().createTimesheet(body) }.fold(
-                        onSuccess = { vm.showToast("Time logged."); onDone() },
+                    val result = if (editingId == null) ApiClient.call { vm.api().createTimesheet(body) }
+                    else ApiClient.call { vm.api().updateTimesheet(editingId, body) }
+                    result.fold(
+                        onSuccess = { vm.showToast(if (editingId == null) "Time logged." else "Entry updated."); onDone() },
                         onFailure = { vm.showToast(it.message ?: "Save failed.", ok = false) })
                     busy = false
                 }

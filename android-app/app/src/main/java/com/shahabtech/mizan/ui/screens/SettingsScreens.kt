@@ -47,7 +47,9 @@ import com.shahabtech.mizan.ui.components.BtnKind
 import com.shahabtech.mizan.ui.components.LoadingBox
 import com.shahabtech.mizan.ui.components.MizanButton
 import com.shahabtech.mizan.ui.components.MizanCard
+import com.shahabtech.mizan.ui.components.MizanConfirmDialog
 import com.shahabtech.mizan.ui.components.MizanDropdown
+import com.shahabtech.mizan.ui.components.MizanOutlineButton
 import com.shahabtech.mizan.ui.components.MizanTextField
 import com.shahabtech.mizan.ui.components.StatusChip
 import kotlinx.coroutines.launch
@@ -190,30 +192,63 @@ fun CompanyUsersScreen(vm: MizanViewModel) {
     var password by remember { mutableStateOf("") }
     var roleIdx by remember { mutableStateOf(2) }
     var deleteId by remember { mutableStateOf<Int?>(null) }
+    var editingId by remember { mutableStateOf<Int?>(null) }
+    var statusIdx by remember { mutableStateOf(0) }
+    val scrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
     val roles = listOf("Owner", "Admin", "Accountant", "Viewer")
+    val statuses = listOf("Active", "Inactive")
     suspend fun reload() { ApiClient.call { vm.api().users() }.fold(onSuccess = { users = it.data ?: emptyList() }, onFailure = { users = emptyList() }) }
     LaunchedEffect(Unit) { reload() }
-    Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
+    LaunchedEffect(editingId) { if (editingId != null) scrollState.animateScrollTo(0) }
+    fun openUser(u: JsonObject) {
+        editingId = u.int("id")
+        name = u.str("name")
+        email = u.str("email")
+        password = ""
+        roleIdx = roles.indexOf(u.str("role")).coerceAtLeast(0)
+        statusIdx = statuses.indexOf(u.str("status")).coerceAtLeast(0)
+    }
+    fun resetForm() {
+        editingId = null
+        name = ""; email = ""; password = ""; roleIdx = 2; statusIdx = 0
+    }
+    Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(scrollState)) {
         MizanCard {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (editingId != null) Text("Edit user", fontWeight = FontWeight.SemiBold, color = c.ink)
                 MizanTextField(name, { name = it }, "Name")
                 MizanTextField(email, { email = it }, "Email")
-                MizanTextField(password, { password = it }, "Password (min 8)")
-                MizanDropdown("Role", roles[roleIdx], roles, { roleIdx = it })
-                MizanButton("Add user", {
+                MizanTextField(password, { password = it }, if (editingId != null) "New password (optional)" else "Password (min 8)")
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.weight(1f)) { MizanDropdown("Role", roles[roleIdx], roles, { roleIdx = it }) }
+                    if (editingId != null) Column(Modifier.weight(1f)) { MizanDropdown("Status", statuses[statusIdx], statuses, { statusIdx = it }) }
+                }
+                MizanButton(if (editingId != null) "Save changes" else "Add user", {
                     scope.launch {
-                        ApiClient.call { vm.api().createUser(jsonOf("name" to name, "email" to email, "password" to password, "role" to roles[roleIdx])) }.fold(
-                            onSuccess = { vm.showToast("User added."); name = ""; email = ""; password = ""; reload() },
-                            onFailure = { vm.showToast(it.message ?: "Failed.", ok = false) })
+                        if (editingId == null) {
+                            ApiClient.call { vm.api().createUser(jsonOf("name" to name, "email" to email, "password" to password, "role" to roles[roleIdx])) }.fold(
+                                onSuccess = { vm.showToast("User added."); resetForm(); reload() },
+                                onFailure = { vm.showToast(it.message ?: "Failed.", ok = false) })
+                        } else {
+                            ApiClient.call { vm.api().updateUser(editingId!!, jsonOf("name" to name, "email" to email, "role" to roles[roleIdx], "status" to statuses[statusIdx], "password" to password.ifBlank { null })) }.fold(
+                                onSuccess = { vm.showToast("User updated."); resetForm(); reload() },
+                                onFailure = { vm.showToast(it.message ?: "Failed.", ok = false) })
+                        }
                     }
                 }, Modifier.fillMaxWidth(), kind = BtnKind.Confirm)
+                if (editingId != null) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, alignment = androidx.compose.ui.Alignment.End)) {
+                        MizanOutlineButton("Delete", { deleteId = editingId }, kind = BtnKind.Danger)
+                        MizanOutlineButton("Cancel", { resetForm() }, kind = BtnKind.Primary)
+                    }
+                }
             }
         }
         Spacer(Modifier.height(12.dp))
         val list = users
         if (list == null) LoadingBox() else list.forEach { u ->
-            MizanCard {
+            MizanCard(modifier = Modifier.clickable { openUser(u) }) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Column(Modifier.weight(1f)) {
                         Text(u.str("name"), fontWeight = FontWeight.Medium, color = c.ink)
@@ -224,6 +259,17 @@ fun CompanyUsersScreen(vm: MizanViewModel) {
             }
             Spacer(Modifier.height(8.dp))
         }
+        MizanConfirmDialog(deleteId != null, "Are you sure?", "Delete this user? They will no longer be able to sign in.", "Yes, delete",
+            onConfirm = {
+                val target = deleteId
+                deleteId = null
+                if (target != null) scope.launch {
+                    ApiClient.call { vm.api().deleteUser(target) }.fold(
+                        onSuccess = { vm.showToast("User deleted."); resetForm(); reload() },
+                        onFailure = { vm.showToast(it.message ?: "Failed.", ok = false) })
+                }
+            },
+            onDismiss = { deleteId = null })
     }
 }
 

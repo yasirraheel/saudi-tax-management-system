@@ -127,6 +127,16 @@ class AdminController extends ApiController
         return response()->json(['data' => $this->planArray($plan->fresh())]);
     }
 
+    public function destroyPlan(string $name)
+    {
+        $plan = Plan::where('name', $name)->firstOrFail();
+        if (\App\Models\Company::where('plan_id', $plan->id)->exists()) {
+            return response()->json(['message' => 'This plan is assigned to companies and cannot be deleted. Move those companies to another plan first.'], 422);
+        }
+        $plan->delete();
+        return response()->json(['data' => ['deleted' => $name]]);
+    }
+
     public function content()
     {
         return response()->json(['data' => SiteSetting::pluck('value', 'key')]);

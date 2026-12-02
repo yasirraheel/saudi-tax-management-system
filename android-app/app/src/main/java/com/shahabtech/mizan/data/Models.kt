@@ -128,6 +128,7 @@ data class ProjectRow(
 data class TimesheetRow(
     val id: Int?, val date: String?, val project: String?,
     @SerializedName("project_id") val projectId: Int?, val task: String?,
+    @SerializedName("task_id") val taskId: Int?,
     val user: String?, val minutes: Int = 0, val hours: Double = 0.0,
     val billable: Boolean?, val status: String?, val notes: String?
 )

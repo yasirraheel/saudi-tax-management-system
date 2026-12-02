@@ -145,8 +145,10 @@ interface ApiService {
     // Time tracking, budgets and documents
     @GET("projects") suspend fun projects(): ListResponse<ProjectRow>
     @POST("projects") suspend fun createProject(@Body body: JsonObject): JsonObject
+    @PUT("projects/{id}") suspend fun updateProject(@Path("id") id: Int, @Body body: JsonObject): JsonObject
     @GET("timesheets") suspend fun timesheets(): ListResponse<TimesheetRow>
     @POST("timesheets") suspend fun createTimesheet(@Body body: JsonObject): JsonObject
+    @PUT("timesheets/{id}") suspend fun updateTimesheet(@Path("id") id: Int, @Body body: JsonObject): JsonObject
     @GET("budgets") suspend fun budgets(): ListResponse<BudgetRow>
     @GET("documents") suspend fun documents(): ListResponse<DocumentFileRow>
 
@@ -168,6 +170,7 @@ interface ApiService {
     @GET("admin/plans") suspend fun adminPlans(): ListResponse<JsonObject>
     @POST("admin/plans") suspend fun adminCreatePlan(@Body body: JsonObject): JsonObject
     @PUT("admin/plans/{name}") suspend fun adminUpdatePlan(@Path("name") name: String, @Body body: JsonObject): JsonObject
+    @DELETE("admin/plans/{name}") suspend fun adminDeletePlan(@Path("name") name: String): JsonObject
     @GET("admin/content") suspend fun adminContent(): ObjectResponse<JsonObject>
     @PUT("admin/content") suspend fun adminUpdateContent(@Body body: JsonObject): JsonObject
     @GET("admin/settings") suspend fun adminSettings(): ObjectResponse<JsonObject>

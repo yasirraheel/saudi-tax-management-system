@@ -504,10 +504,13 @@ private fun UserShell(vm: MizanViewModel) {
         "report/{slug}" -> "Report"
         "recurring" -> stringResource(R.string.recurring)
         "recurringform" -> "New Recurring Profile"
+        "recurringform/{id}" -> "Edit Recurring Profile"
         "projects" -> stringResource(R.string.projects)
         "projectform" -> "New Project"
+        "projectform/{id}" -> "Edit Project"
         "timesheets" -> stringResource(R.string.timesheet)
         "logtime" -> stringResource(R.string.log_time)
+        "logtime/{id}" -> "Edit Time Entry"
         "budgets" -> stringResource(R.string.budgets)
         "files" -> stringResource(R.string.documents)
         "users" -> stringResource(R.string.users)
@@ -523,7 +526,7 @@ private fun UserShell(vm: MizanViewModel) {
         "doc/{kind}/{number}", "docform/{kind}", "docform/{kind}/{number}",
         "itemform", "itemform/{id}", "contactform", "contactform/{id}", "expenseform",
         "bankaccountform", "bankaccount/{id}", "ledger/{id}", "journals", "report/{slug}", "recurringform",
-        "projectform", "logtime"
+        "recurringform/{id}", "projectform", "projectform/{id}", "logtime", "logtime/{id}"
     )
     val isDetail = pattern in detailPatterns
 
@@ -546,7 +549,9 @@ private fun UserShell(vm: MizanViewModel) {
         "itemform", "itemform/{id}" -> "items"
         "contactform", "contactform/{id}" -> "contacts"
         "expenseform" -> "expenses"
-        "recurringform" -> "recurring"
+        "recurringform", "recurringform/{id}" -> "recurring"
+        "projectform", "projectform/{id}" -> "projects"
+        "logtime", "logtime/{id}" -> "timesheets"
         else -> pattern
     }
 
@@ -609,12 +614,15 @@ private fun UserShell(vm: MizanViewModel) {
             composable("vat") { VatScreen(vm) }
             composable("reports") { ReportsScreen(vm) { slug -> nav.navigate("report/$slug") } }
             composable("report/{slug}", arguments = listOf(navArgument("slug") { type = NavType.StringType })) { e -> ReportDetailScreen(vm, e.arguments!!.getString("slug")!!) }
-            composable("recurring") { RecurringScreen(vm, onNew = { nav.navigate("recurringform") }) }
-            composable("recurringform") { RecurringFormScreen(vm) { nav.popBackStack() } }
-            composable("projects") { ProjectsScreen(vm, onNew = { nav.navigate("projectform") }) }
-            composable("projectform") { ProjectFormScreen(vm) { nav.popBackStack() } }
-            composable("timesheets") { TimesheetsScreen(vm, onNew = { nav.navigate("logtime") }) }
-            composable("logtime") { LogTimeScreen(vm) { nav.popBackStack() } }
+            composable("recurring") { RecurringScreen(vm, onNew = { nav.navigate("recurringform") }, onEdit = { nav.navigate("recurringform/$it") }) }
+            composable("recurringform") { RecurringFormScreen(vm, null) { nav.popBackStack() } }
+            composable("recurringform/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) { e -> RecurringFormScreen(vm, e.arguments!!.getInt("id")) { nav.popBackStack() } }
+            composable("projects") { ProjectsScreen(vm, onNew = { nav.navigate("projectform") }, onEdit = { nav.navigate("projectform/$it") }) }
+            composable("projectform") { ProjectFormScreen(vm, null) { nav.popBackStack() } }
+            composable("projectform/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) { e -> ProjectFormScreen(vm, e.arguments!!.getInt("id")) { nav.popBackStack() } }
+            composable("timesheets") { TimesheetsScreen(vm, onNew = { nav.navigate("logtime") }, onEdit = { nav.navigate("logtime/$it") }) }
+            composable("logtime") { LogTimeScreen(vm, null) { nav.popBackStack() } }
+            composable("logtime/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) { e -> LogTimeScreen(vm, e.arguments!!.getInt("id")) { nav.popBackStack() } }
             composable("budgets") { BudgetsScreen(vm) }
             composable("files") { FilesScreen(vm) }
             composable("users") { CompanyUsersScreen(vm) }

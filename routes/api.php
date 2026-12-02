@@ -131,8 +131,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/reports/{slug}', [VatReportsController::class, 'report']);
     Route::get('/projects', [ModulesController::class, 'projects']);
     Route::post('/projects', [ModulesController::class, 'storeProject']);
+    Route::put('/projects/{id}', [ModulesController::class, 'updateProject']);
     Route::get('/timesheets', [ModulesController::class, 'timesheets']);
     Route::post('/timesheets', [ModulesController::class, 'storeTimesheet']);
+    Route::put('/timesheets/{id}', [ModulesController::class, 'updateTimesheet']);
     Route::get('/budgets', [ModulesController::class, 'budgets']);
     Route::get('/documents', [ModulesController::class, 'documents']);
 
@@ -171,6 +173,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/plans', [AdminController::class, 'plans']);
         Route::post('/plans', [AdminController::class, 'storePlan']);
         Route::put('/plans/{name}', [AdminController::class, 'updatePlan']);
+        Route::delete('/plans/{name}', [AdminController::class, 'destroyPlan']);
         Route::get('/content', [AdminController::class, 'content']);
         Route::put('/content', [AdminController::class, 'updateContent']);
         Route::get('/settings', [AdminController::class, 'settings']);

@@ -1,5 +1,6 @@
 package com.shahabtech.mizan.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,6 +40,7 @@ import com.shahabtech.mizan.data.ContactRow
 import com.shahabtech.mizan.data.MizanViewModel
 import com.shahabtech.mizan.data.RecurringRow
 import com.shahabtech.mizan.data.TaxRow
+import com.shahabtech.mizan.data.int
 import com.shahabtech.mizan.data.str
 import com.shahabtech.mizan.theme.MizanTheme
 import com.shahabtech.mizan.ui.components.BtnKind
@@ -56,7 +58,7 @@ import com.shahabtech.mizan.ui.components.StatusChip
 import kotlinx.coroutines.launch
 
 @Composable
-fun RecurringScreen(vm: MizanViewModel, onNew: () -> Unit) {
+fun RecurringScreen(vm: MizanViewModel, onNew: () -> Unit, onEdit: (Int) -> Unit) {
     val c = MizanTheme.colors
     var rows by remember { mutableStateOf<List<RecurringRow>?>(null) }
     var tab by remember { mutableStateOf(0) }
@@ -88,7 +90,7 @@ fun RecurringScreen(vm: MizanViewModel, onNew: () -> Unit) {
                 if (shown.isEmpty()) MizanEmptyState(Icons.Filled.Repeat, "No profiles here", "Create a recurring profile with the + button.")
                 else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(shown) { p ->
-                        MizanCard {
+                        MizanCard(Modifier.clickable { p.id?.let(onEdit) }) {
                             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                     Text(p.name ?: "", fontWeight = FontWeight.Bold, color = c.ink)
@@ -126,7 +128,7 @@ fun RecurringScreen(vm: MizanViewModel, onNew: () -> Unit) {
 }
 
 @Composable
-fun RecurringFormScreen(vm: MizanViewModel, onDone: () -> Unit) {
+fun RecurringFormScreen(vm: MizanViewModel, editingId: Int?, onDone: () -> Unit) {
     val c = MizanTheme.colors
     var name by remember { mutableStateOf("") }
     var typeIdx by remember { mutableStateOf(0) }
@@ -152,8 +154,39 @@ fun RecurringFormScreen(vm: MizanViewModel, onDone: () -> Unit) {
         ApiClient.call { vm.api().taxes() }.onSuccess { taxes = it.data ?: emptyList() }
     }
 
+    var pendingContactId by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(editingId) {
+        if (editingId != null) {
+            ApiClient.call { vm.api().recurring() }.onSuccess { resp ->
+                val row = (resp.data ?: emptyList()).firstOrNull { it.id == editingId } ?: return@onSuccess
+                name = row.name ?: ""
+                typeIdx = types.indexOf(row.type ?: "").coerceAtLeast(0)
+                paidTo = row.paidTo ?: ""
+                gross = row.grossAmount?.toString() ?: ""
+                unitIdx = units.indexOf(row.frequencyUnit ?: "").coerceAtLeast(0)
+                every = (row.frequencyEvery ?: 1).toString()
+                startsOn = row.startsOn ?: startsOn
+                limit = row.occurrencesLimit?.toString() ?: ""
+                pendingContactId = row.contactId
+                val rowLines = row.lines ?: emptyList()
+                if (rowLines.isNotEmpty()) {
+                    lines.clear()
+                    rowLines.forEach { l ->
+                        lines.add(LineState(null, l.str("description"), l.str("quantity").ifBlank { "1" }, l.str("rate"), "0",
+                            if (l.has("tax_id") && !l.get("tax_id").isJsonNull) l.int("tax_id") else null))
+                    }
+                }
+            }
+        }
+    }
+    LaunchedEffect(contacts, pendingContactId) {
+        val target = pendingContactId ?: return@LaunchedEffect
+        val idx = contacts.indexOfFirst { it.id == target }
+        if (idx >= 0) contactIdx = idx
+    }
+
     Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("New recurring profile", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = c.ink)
+        Text(if (editingId != null) "Edit recurring profile" else "New recurring profile", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = c.ink)
         MizanTextField(name, { name = it }, "Profile name")
         MizanDropdown("Type", types[typeIdx].replaceFirstChar { it.uppercase() }, types.map { it.replaceFirstChar { ch -> ch.uppercase() } }, { typeIdx = it })
         if (types[typeIdx] == "expense") {
@@ -212,8 +245,10 @@ fun RecurringFormScreen(vm: MizanViewModel, onDone: () -> Unit) {
                     }
                     body.add("lines", arr)
                 }
-                ApiClient.call { vm.api().createRecurring(body) }.fold(
-                    onSuccess = { vm.showToast("Profile saved."); onDone() },
+                val result = if (editingId == null) ApiClient.call { vm.api().createRecurring(body) }
+                else ApiClient.call { vm.api().updateRecurring(editingId, body) }
+                result.fold(
+                    onSuccess = { vm.showToast(if (editingId == null) "Profile saved." else "Profile updated."); onDone() },
                     onFailure = { vm.showToast(it.message ?: "Save failed.", ok = false) })
                 busy = false
             }

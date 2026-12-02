@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -47,7 +48,9 @@ import com.shahabtech.mizan.ui.components.KpiCard
 import com.shahabtech.mizan.ui.components.LoadingBox
 import com.shahabtech.mizan.ui.components.MizanButton
 import com.shahabtech.mizan.ui.components.MizanCard
+import com.shahabtech.mizan.ui.components.MizanConfirmDialog
 import com.shahabtech.mizan.ui.components.MizanDropdown
+import com.shahabtech.mizan.ui.components.MizanOutlineButton
 import com.shahabtech.mizan.ui.components.MizanTextField
 import com.shahabtech.mizan.ui.components.StatusChip
 import kotlinx.coroutines.launch
@@ -100,13 +103,52 @@ fun AdminTenantsScreen(vm: MizanViewModel) {
     var email by remember { mutableStateOf("") }
     var plans by remember { mutableStateOf<List<JsonObject>>(emptyList()) }
     var planIdx by remember { mutableStateOf(0) }
+    var editingId by remember { mutableStateOf<Int?>(null) }
+    var tName by remember { mutableStateOf("") }
+    var tPlanIdx by remember { mutableStateOf(0) }
+    var tStatusIdx by remember { mutableStateOf(0) }
+    var tBusy by remember { mutableStateOf(false) }
+    val tStatuses = listOf("Active", "Suspended")
+    val scrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
     suspend fun reload() {
         ApiClient.call { vm.api().adminTenants() }.fold(onSuccess = { rows = it.data ?: emptyList() }, onFailure = { rows = emptyList() })
         ApiClient.call { vm.api().adminPlans() }.fold(onSuccess = { plans = it.data ?: emptyList() }, onFailure = {})
     }
     LaunchedEffect(Unit) { reload() }
-    Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
+    LaunchedEffect(editingId) { if (editingId != null) scrollState.animateScrollTo(0) }
+    fun openTenant(t: JsonObject) {
+        editingId = t.int("id")
+        tName = t.str("name")
+        tPlanIdx = plans.indexOfFirst { it.str("name") == t.str("plan") }.coerceAtLeast(0)
+        tStatusIdx = tStatuses.indexOf(t.str("status")).coerceAtLeast(0)
+    }
+    Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(scrollState)) {
+        if (editingId != null) {
+            MizanCard {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Edit tenant", fontWeight = FontWeight.SemiBold, color = c.ink)
+                    MizanTextField(tName, { tName = it }, "Company name")
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(Modifier.weight(1f)) { MizanDropdown("Plan", plans.getOrNull(tPlanIdx)?.str("name") ?: "", plans.map { it.str("name") }, { tPlanIdx = it }) }
+                        Column(Modifier.weight(1f)) { MizanDropdown("Status", tStatuses[tStatusIdx], tStatuses, { tStatusIdx = it }) }
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, alignment = androidx.compose.ui.Alignment.End)) {
+                        MizanOutlineButton("Cancel", { editingId = null }, kind = BtnKind.Primary)
+                        MizanButton("Save changes", {
+                            tBusy = true
+                            scope.launch {
+                                ApiClient.call { vm.api().adminUpdateTenant(editingId!!, jsonOf("name" to tName.trim(), "status" to tStatuses[tStatusIdx], "plan" to (plans.getOrNull(tPlanIdx)?.str("name") ?: ""))) }.fold(
+                                    onSuccess = { vm.showToast("Tenant updated."); editingId = null; reload() },
+                                    onFailure = { vm.showToast(it.message ?: "Failed.", ok = false) })
+                                tBusy = false
+                            }
+                        }, kind = BtnKind.Confirm, loading = tBusy)
+                    }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+        }
         MizanCard {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("New tenant", fontWeight = FontWeight.SemiBold, color = c.ink)
@@ -127,7 +169,7 @@ fun AdminTenantsScreen(vm: MizanViewModel) {
         val list = rows
         if (list == null) LoadingBox() else if (list.isEmpty()) MizanEmptyState(Icons.Filled.Business, "No tenants yet")
         else list.forEach { t ->
-            MizanCard {
+            MizanCard(modifier = Modifier.clickable { openTenant(t) }) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(t.str("name"), fontWeight = FontWeight.Bold, color = c.ink)
@@ -154,21 +196,72 @@ fun AdminTenantsScreen(vm: MizanViewModel) {
 fun AdminUsersScreen(vm: MizanViewModel) {
     val c = MizanTheme.colors
     var rows by remember { mutableStateOf<List<JsonObject>?>(null) }
-    LaunchedEffect(Unit) {
+    var editingId by remember { mutableStateOf<Int?>(null) }
+    var fName by remember { mutableStateOf("") }
+    var fEmail by remember { mutableStateOf("") }
+    var fRole by remember { mutableStateOf(2) }
+    var fStatus by remember { mutableStateOf(0) }
+    var busy by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val listState = rememberLazyListState()
+    val roles = listOf("Owner", "Admin", "Accountant", "Viewer")
+    val statuses = listOf("Active", "Inactive")
+    suspend fun reload() {
         ApiClient.call { vm.api().adminUsers() }.fold(onSuccess = { rows = it.data ?: emptyList() }, onFailure = { rows = emptyList() })
+    }
+    LaunchedEffect(Unit) { reload() }
+    LaunchedEffect(editingId) { if (editingId != null) listState.animateScrollToItem(0) }
+    fun openUser(u: JsonObject) {
+        editingId = u.int("id")
+        fName = u.str("name")
+        fEmail = u.str("email")
+        fRole = roles.indexOf(u.str("role")).coerceAtLeast(0)
+        fStatus = statuses.indexOf(u.str("status")).coerceAtLeast(0)
     }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         val list = rows
-        if (list == null) LoadingBox() else if (list.isEmpty()) MizanEmptyState(Icons.Filled.People, "No users yet")
-        else LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            items(list) { u ->
-                MizanCard {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Column(Modifier.weight(1f)) {
-                            Text(u.str("name"), fontWeight = FontWeight.Bold, color = c.ink)
-                            Text("${u.str("email")} · ${u.str("company")}", color = c.inkSoft, fontSize = 12.sp)
+        if (list == null) LoadingBox()
+        else LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            if (editingId != null) {
+                item {
+                    MizanCard {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Edit user", fontWeight = FontWeight.SemiBold, color = c.ink)
+                            MizanTextField(fName, { fName = it }, "Name")
+                            MizanTextField(fEmail, { fEmail = it }, "Email")
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Column(Modifier.weight(1f)) { MizanDropdown("Role", roles[fRole], roles, { fRole = it }) }
+                                Column(Modifier.weight(1f)) { MizanDropdown("Status", statuses[fStatus], statuses, { fStatus = it }) }
+                            }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, alignment = androidx.compose.ui.Alignment.End)) {
+                                MizanOutlineButton("Cancel", { editingId = null }, kind = BtnKind.Primary)
+                                MizanButton("Save changes", {
+                                    busy = true
+                                    scope.launch {
+                                        ApiClient.call { vm.api().adminUpdateUser(editingId!!, jsonOf("name" to fName.trim(), "email" to fEmail.trim(), "role" to roles[fRole], "status" to statuses[fStatus])) }.fold(
+                                            onSuccess = { vm.showToast("User updated."); editingId = null; reload() },
+                                            onFailure = { vm.showToast(it.message ?: "Failed.", ok = false) })
+                                        busy = false
+                                    }
+                                }, kind = BtnKind.Confirm, loading = busy)
+                            }
                         }
-                        StatusChip(u.str("role"))
+                    }
+                }
+            }
+            if (list.isEmpty()) {
+                item { MizanEmptyState(Icons.Filled.People, "No users yet") }
+            } else {
+                items(list) { u ->
+                    MizanCard(modifier = Modifier.clickable { openUser(u) }) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Column(Modifier.weight(1f)) {
+                                Text(u.str("name"), fontWeight = FontWeight.Bold, color = c.ink)
+                                Text("${u.str("email")} · ${u.str("company")}", color = c.inkSoft, fontSize = 12.sp)
+                                Text(u.str("status"), color = c.inkSoft, fontSize = 12.sp)
+                            }
+                            StatusChip(u.str("role"))
+                        }
                     }
                 }
             }
@@ -185,10 +278,55 @@ fun AdminPlansScreen(vm: MizanViewModel) {
     var companies by remember { mutableStateOf("") }
     var users by remember { mutableStateOf("") }
     var scans by remember { mutableStateOf("") }
+    var editingName by remember { mutableStateOf<String?>(null) }
+    var pPrice by remember { mutableStateOf("") }
+    var pCompanies by remember { mutableStateOf("") }
+    var pUsers by remember { mutableStateOf("") }
+    var pScans by remember { mutableStateOf("") }
+    var pBusy by remember { mutableStateOf(false) }
+    var deleteConfirm by remember { mutableStateOf(false) }
+    val pScrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
     suspend fun reload() { ApiClient.call { vm.api().adminPlans() }.fold(onSuccess = { rows = it.data ?: emptyList() }, onFailure = { rows = emptyList() }) }
     LaunchedEffect(Unit) { reload() }
-    Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
+    LaunchedEffect(editingName) { if (editingName != null) pScrollState.animateScrollTo(0) }
+    fun openPlan(p: JsonObject) {
+        editingName = p.str("name")
+        pPrice = "${p.int("price")}"
+        pCompanies = "${p.int("companies")}"
+        pUsers = "${p.int("users")}"
+        pScans = "${p.int("scans")}"
+    }
+    Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(pScrollState)) {
+        if (editingName != null) {
+            MizanCard {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Edit plan: ${editingName}", fontWeight = FontWeight.SemiBold, color = c.ink)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(Modifier.weight(1f)) { MizanTextField(pPrice, { pPrice = it }, "Price SAR", numeric = true) }
+                        Column(Modifier.weight(1f)) { MizanTextField(pCompanies, { pCompanies = it }, "Companies", numeric = true) }
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(Modifier.weight(1f)) { MizanTextField(pUsers, { pUsers = it }, "Users", numeric = true) }
+                        Column(Modifier.weight(1f)) { MizanTextField(pScans, { pScans = it }, "Scans", numeric = true) }
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, alignment = androidx.compose.ui.Alignment.End)) {
+                        MizanOutlineButton("Delete", { deleteConfirm = true }, kind = BtnKind.Danger)
+                        MizanOutlineButton("Cancel", { editingName = null }, kind = BtnKind.Primary)
+                        MizanButton("Save changes", {
+                            pBusy = true
+                            scope.launch {
+                                ApiClient.call { vm.api().adminUpdatePlan(editingName!!, jsonOf("name" to editingName, "price" to (pPrice.toIntOrNull() ?: 0), "companies" to (pCompanies.toIntOrNull() ?: 0), "users" to (pUsers.toIntOrNull() ?: 0), "scans" to (pScans.toIntOrNull() ?: 0))) }.fold(
+                                    onSuccess = { vm.showToast("Plan updated."); editingName = null; reload() },
+                                    onFailure = { vm.showToast(it.message ?: "Failed.", ok = false) })
+                                pBusy = false
+                            }
+                        }, kind = BtnKind.Confirm, loading = pBusy)
+                    }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+        }
         MizanCard {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("New plan", fontWeight = FontWeight.SemiBold, color = c.ink)
@@ -213,7 +351,7 @@ fun AdminPlansScreen(vm: MizanViewModel) {
         Spacer(Modifier.height(12.dp))
         val list = rows
         if (list == null) LoadingBox() else list.forEach { p ->
-            MizanCard {
+            MizanCard(modifier = Modifier.clickable { openPlan(p) }) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Column {
                         Text(p.str("name"), fontWeight = FontWeight.Bold, color = c.ink)
@@ -224,6 +362,17 @@ fun AdminPlansScreen(vm: MizanViewModel) {
             }
             Spacer(Modifier.height(9.dp))
         }
+        MizanConfirmDialog(deleteConfirm, "Are you sure?", "Delete the plan ${editingName ?: ""}? A plan that companies are using cannot be deleted.", "Yes, delete",
+            onConfirm = {
+                deleteConfirm = false
+                val target = editingName ?: return@MizanConfirmDialog
+                scope.launch {
+                    ApiClient.call { vm.api().adminDeletePlan(target) }.fold(
+                        onSuccess = { vm.showToast("Plan deleted."); editingName = null; reload() },
+                        onFailure = { vm.showToast(it.message ?: "Failed.", ok = false) })
+                }
+            },
+            onDismiss = { deleteConfirm = false })
     }
 }
 

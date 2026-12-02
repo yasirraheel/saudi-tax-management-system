@@ -39,6 +39,22 @@ class ModulesController extends ApiController
         return response()->json(['data' => ['id' => $project->id, 'name' => $project->name]], 201);
     }
 
+    public function updateProject(Request $request, int $id)
+    {
+        $project = Project::where('company_id', $this->cid($request))->findOrFail($id);
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'code' => ['nullable', 'string', 'max:60'],
+            'contact_id' => ['required', 'integer'],
+            'billing_method' => ['required', 'in:'.implode(',', Project::BILLING_METHODS)],
+            'billing_amount' => ['nullable', 'numeric', 'min:0'],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'status' => ['nullable', 'in:Active,Inactive,Completed'],
+        ]);
+        $project->update($data);
+        return response()->json(['data' => ['id' => $project->id, 'name' => $project->name]]);
+    }
+
     public function timesheets(Request $request)
     {
         $entries = Timesheet::with(['project', 'task', 'user'])->where('company_id', $this->cid($request))
@@ -46,7 +62,7 @@ class ModulesController extends ApiController
             ->map(fn ($t) => [
                 'id' => $t->id, 'date' => $t->date->toDateString(),
                 'project' => $t->project->name ?? '', 'project_id' => $t->project_id,
-                'task' => $t->task->name ?? '', 'user' => $t->user->name ?? '',
+                'task' => $t->task->name ?? '', 'task_id' => $t->task_id, 'user' => $t->user->name ?? '',
                 'minutes' => $t->minutes, 'hours' => round($t->minutes / 60, 2),
                 'billable' => (bool) $t->billable, 'status' => $t->billingStatus(), 'notes' => $t->notes,
             ]);
@@ -72,6 +88,25 @@ class ModulesController extends ApiController
             'billable' => $data['billable'] ?? true, 'notes' => $data['notes'] ?? null,
         ]);
         return response()->json(['data' => ['id' => $entry->id]], 201);
+    }
+
+    public function updateTimesheet(Request $request, int $id)
+    {
+        $entry = Timesheet::where('company_id', $this->cid($request))->findOrFail($id);
+        $data = $request->validate([
+            'date' => ['required', 'date'],
+            'project_id' => ['required', 'integer'],
+            'task_id' => ['nullable', 'integer'],
+            'minutes' => ['required', 'integer', 'min:1'],
+            'billable' => ['nullable', 'boolean'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+        $entry->update([
+            'project_id' => $data['project_id'], 'task_id' => $data['task_id'] ?? null,
+            'date' => $data['date'], 'minutes' => $data['minutes'],
+            'billable' => $data['billable'] ?? true, 'notes' => $data['notes'] ?? null,
+        ]);
+        return response()->json(['data' => ['id' => $entry->id]]);
     }
 
     public function budgets(Request $request)
